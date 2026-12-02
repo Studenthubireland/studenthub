@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Hub - Support Tickets</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.ticket-container {
+    width: min(950px, 94%);
+    margin: 35px auto;
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.ticket-panel {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.04);
+}
+
+.ticket-panel h2 {
+    margin-top: 0;
+}
+
+.ticket-container input,
+.ticket-container select,
+.ticket-container textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0 16px;
+    background: #080808;
+    border: 1px solid #444;
+    border-radius: 7px;
+    color: white;
+    font: inherit;
+}
+
+.ticket-container textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.ticket-container button {
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 4px;
+}
+
+.ticket-container button:hover {
+    background: #ccc;
+}
+
+.ticket-container button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ticket-container .secondary {
+    background: #252525;
+    color: white;
+    border: 1px solid #555;
+}
+
+.ticket-card {
+    background: #191919;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.ticket-card h3 {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.ticket-status {
+    display: inline-block;
+    background: #292929;
+    border: 1px solid #555;
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.ticket-message {
+    background: #080808;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 13px;
+    margin: 10px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ticket-staff {
+    border-left: 3px solid #75d995;
+}
+
+.ticket-student {
+    border-left: 3px solid #777;
+}
+
+.ticket-detail {
+    border-top: 1px solid #444;
+    margin-top: 18px;
+    padding-top: 18px;
+}
+
+.ticket-muted {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.ticket-error {
+    color: #ff7777;
+    margin: 10px 0;
+}
+
+.ticket-success {
+    color: #75d995;
+    margin: 10px 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#ticketList {
+    margin-top: 15px;
+}
+
+@media(max-width:600px) {
+    .ticket-panel {
+        padding: 15px;
+    }
+
+    .ticket-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="ticket-container">
+
+    <header class="ticket-header">
+        <div>
+            <h1>🎫 Support Tickets</h1>
+            <p class="ticket-muted">
+                Get help from the Student Hub staff team.
+            </p>
+        </div>
+
+        <button class="secondary" onclick="window.location.href='index.html'">
+            Back to Home
+        </button>
+    </header>
+
+    <section class="ticket-panel">
+        <h2>Create a Ticket</h2>
+
+        <form id="createTicketForm">
+            <label for="ticketSubject">Subject</label>
+            <input
+                id="ticketSubject"
+                type="text"
+                minlength="3"
+                maxlength="120"
+                placeholder="Briefly describe your issue"
+                required
+            >
+
+            <label for="ticketCategory">Category</label>
+            <select id="ticketCategory" required>
+                <option value="">Choose a category</option>
+                <option value="General question">General question</option>
+                <option value="Bug report">Bug report</option>
+                <option value="Account issue">Account issue</option>
+                <option value="Payment issue">Payment issue</option>
+                <option value="Report a user">Report a user</option>
+                <option value="Ban appeal">Ban appeal</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="ticketDescription">Describe your issue</label>
+            <textarea
+                id="ticketDescription"
+                minlength="1"
+                maxlength="5000"
+                placeholder="Explain what happened and what help you need..."
+                required
+            ></textarea>
+
+            <button type="submit" id="createTicketButton">
+                Submit Ticket
+            </button>
+
+            <div id="createTicketMessage" aria-live="polite"></div>
+        </form>
+    </section>
+
+    <section class="ticket-panel">
+        <h2>My Tickets</h2>
+
+        <button class="secondary" id="refreshTickets">
+            Refresh Tickets
+        </button>
+
+        <div id="ticketList">
+            Loading tickets...
+        </div>
+
+        <div id="ticketDetail" class="ticket-detail hidden"></div>
+    </section>
+
+</main>
+
+<script>
+const client = window.studentHubClient ||
+    window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let selectedTicket = null;
+
+const byId = id => document.getElementById(id);
+
+function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = type || "";
+}
+
+function makeElement(tag, text, className) {
+    const element = document.createElement(tag);
+
+    if (text !== undefined && text !== null) {
+        element.textContent = text;
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+function formatDate(value) {
+    if (!value) return "Unknown date";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "Unknown date";
+
+    return date.toLocaleString();
+}
+
+function readableStatus(status) {
+    if (status === "in_progress") return "In Progress";
+
+    return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+async function start() {
+    try {
+        const { data, error } = await client.auth.getUser();
+
+        if (error || !data.user) {
+            alert("Please log in to use support tickets.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        currentUser = data.user;
+
+        await loadTickets();
+    } catch (error) {
+        console.error(error);
+        byId("ticketList").textContent =
+            "Could not load your account. Please refresh the page.";
+    }
+}
+
+async function loadTickets() {
+    const list = byId("ticketList");
+    list.replaceChildren(makeElement("p", "Loading tickets..."));
+
+    const { data, error } = await client
+        .from("support_tickets")
+        .select(`
+            id,
+            ticket_number,
+            subject,
+            category,
+            status,
+            resolved,
+            closing_note,
+            closed_at,
+            created_at,
+            updated_at
+        `)
+        .order("updated_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        list.replaceChildren(
+            makeElement("p", "Could not load tickets: " + error.message, "ticket-error")
+        );
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+        list.appendChild(
+            makeElement("p", "You haven't created any support tickets yet.")
+        );
+        byId("ticketDetail").classList.add("hidden");
+        return;
+    }
+
+    data.forEach(ticket => {
+        const card = makeElement("div", undefined, "ticket-card");
+
+        card.appendChild(
+            makeElement("h3", "#" + ticket.ticket_number + " — " + ticket.subject)
+        );
+
+        card.appendChild(
+            makeElement("p", "Category: " + ticket.category)
+        );
+
+        card.appendChild(
+            makeElement("span", readableStatus(ticket.status), "ticket-status")
+        );
+
+        card.appendChild(
+            makeElement("p", "Last updated: " + formatDate(ticket.updated_at), "ticket-muted")
+        );
+
+        const openButton = makeElement("button", "View Ticket");
+        openButton.addEventListener("click", () => openTicket(ticket));
+
+        card.appendChild(openButton);
+        list.appendChild(card);
+    });
+}
+
+async function createTicket(event) {
+    event.preventDefault();
+
+    const button = byId("createTicketButton");
+    const message = byId("createTicketMessage");
+
+    const subject = byId("ticketSubject").value.trim();
+    const category = byId("ticketCategory").value;
+    const description = byId("ticketDescription").value.trim();
+
+    if (subject.length < 3 || subject.length > 120) {
+        showMessage(message, "Subject must be between 3 and 120 characters.", "ticket-error");
+        return;
+    }
+
+    if (!description || description.length > 5000) {
+        showMessage(message, "Description must be between 1 and 5000 characters.", "ticket-error");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        const { data: ticket, error } = await client
+            .from("support_tickets")
+            .insert({
+                user_id: currentUser.id,
+                subject,
+                category
+            })
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        const { error: replyError } = await client.rpc(
+            "reply_to_support_ticket",
+            {
+                p_ticket_id: ticket.id,
+                p_message: description
+            }
+        );
+
+        if (replyError) {
+            console.error(replyError);
+
+            showMessage(
+                message,
+                "Your ticket was created, but its first message could not be saved. Open the ticket and try sending your message again.",
+                "ticket-error"
+            );
+
+            await loadTickets();
+            await openTicket(ticket);
+            return;
+        }
+
+        byId("createTicketForm").reset();
+
+        showMessage(
+            message,
+            "Your ticket was submitted successfully!",
+            "ticket-success"
+        );
+
+        await loadTickets();
+        await openTicket(ticket);
+
+    } catch (error) {
+        console.error(error);
+
+        showMessage(
+            message,
+            "Could not create ticket: " + error.message,
+            "ticket-error"
+        );
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Ticket";
+    }
+}
+
+async function openTicket(ticket) {
+    selectedTicket = ticket;
+
+    const detail = byId("ticketDetail");
+    detail.classList.remove("hidden");
+    detail.replaceChildren(makeElement("p", "Loading conversation..."));
+
+    const { data: replies, error } = await client
+        .from("support_ticket_replies")
+        .select("id, user_id, message, is_staff_reply, created_at")
+        .eq("ticket_id", ticket.id)
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        console.error(error);
+        detail.replaceChildren(
+            makeElement("p", "Could not load replies: " + error.message, "ticket-error")
+        );
+        return;
+    }
+
+    detail.replaceChildren();
+
+    detail.appendChild(
+        makeElement("h2", "Ticket #" + ticket.ticket_number)
+    );
+
+    detail.appendChild(
+        makeElement("h3", ticket.subject)
+    );
+
+    detail.appendChild(
+        makeElement("p", "Category: " + ticket.category)
+    );
+
+    detail.appendChild(
+        makeElement("span", readableStatus(ticket.status), "ticket-status")
+    );
+
+    detail.appendChild(
+        makeElement("p", "Created: " + formatDate(ticket.created_at), "ticket-muted")
+    );
+
+    const conversation = makeElement("div");
+
+    conversation.appendChild(makeElement("h3", "Conversation"));
+
+    if (!replies || replies.length === 0) {
+        conversation.appendChild(makeElement("p", "No messages yet."));
+    }
+
+    (replies || []).forEach(reply => {
+        const isStaff = reply.is_staff_reply;
+
+        const messageCard = makeElement(
+            "div",
+            undefined,
+            "ticket-message " + (isStaff ? "ticket-staff" : "ticket-student")
+        );
+
+        messageCard.appendChild(
+            makeElement("strong", isStaff ? "Staff reply" : "Your message")
+        );
+
+        messageCard.appendChild(
+            makeElement("p", reply.message)
+        );
+
+        messageCard.appendChild(
+            makeElement("small", formatDate(reply.created_at), "ticket-muted")
+        );
+
+        conversation.appendChild(messageCard);
+    });
+
+    detail.appendChild(conversation);
+
+    if (ticket.status === "closed") {
+        const closedInfo = makeElement("div", undefined, "ticket-card");
+
+        closedInfo.appendChild(makeElement("h3", "Ticket Closed"));
+
+        closedInfo.appendChild(
+            makeElement(
+                "p",
+                ticket.resolved ? "Marked as resolved." : "Closed without being marked as resolved."
+            )
+        );
+
+        if (ticket.closing_note) {
+            closedInfo.appendChild(
+                makeElement("p", "Closing note: " + ticket.closing_note)
+            );
+        }
+
+        if (ticket.closed_at) {
+            closedInfo.appendChild(
+                makeElement("p", "Closed: " + formatDate(ticket.closed_at), "ticket-muted")
+            );
+        }
+
+        detail.appendChild(closedInfo);
+    } else {
+        const replyArea = makeElement("div");
+        replyArea.appendChild(makeElement("h3", "Send a Reply"));
+
+        const textarea = makeElement("textarea");
+        textarea.placeholder = "Write your reply...";
+        textarea.maxLength = 5000;
+        textarea.id = "ticketReplyText";
+
+        replyArea.appendChild(textarea);
+
+        const replyButton = makeElement("button", "Send Reply");
+
+        replyButton.addEventListener("click", async () => {
+            await sendReply(ticket.id, textarea, replyButton);
+        });
+
+        replyArea.appendChild(replyButton);
+        detail.appendChild(replyArea);
+    }
+}
+
+async function sendReply(ticketId, textarea, button) {
+    const message = textarea.value.trim();
+
+    if (!message || message.length > 5000) {
+        alert("Your reply must be between 1 and 5000 characters.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const { error } = await client.rpc(
+            "reply_to_support_ticket",
+            {
+                p_ticket_id: ticketId,
+                p_message: message
+            }
+        );
+
+        if (error) throw error;
+
+        await loadTickets();
+
+        const { data: updatedTicket, error: fetchError } = await client
+            .from("support_tickets")
+            .select("*")
+            .eq("id", ticketId)
+            .single();
+
+        if (fetchError) throw fetchError;
+
+        await openTicket(updatedTicket);
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not send reply: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Send Reply";
+    }
+}
+
+byId("createTicketForm").addEventListener("submit", createTicket);
+
+byId("refreshTickets").addEventListener("click", loadTickets);
+
+start();
+</script>
+
+</body>
+</html>

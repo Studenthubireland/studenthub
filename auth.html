@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Hub - Login</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+</head>
+<body>
+
+    <main>
+        <section class="welcome" style="max-width: 500px; margin: 40px auto;">
+            <h1>Student Hub</h1>
+            <p>Your space to learn, connect and achieve more.</p>
+
+            <div id="loginForm">
+                <h2>Welcome Back</h2>
+                <br>
+
+                <input id="loginEmail" type="email"
+                    placeholder="Email address" required>
+
+                <br><br>
+
+                <input id="loginPassword" type="password"
+                    placeholder="Password" required>
+
+                <br><br>
+
+                <button id="loginButton" type="button">Log In</button>
+
+                <p style="margin-top: 20px;">
+                    Don't have an account?
+                    <a href="#" onclick="showSignup(); return false;">Sign Up</a>
+                </p>
+            </div>
+
+            <div id="signupForm" style="display: none;">
+                <h2>Create Your Account</h2>
+                <br>
+
+                <input id="signupUsername" type="text"
+                    placeholder="Username" minlength="3" maxlength="20" required>
+
+                <br><br>
+
+                <input id="signupEmail" type="email"
+                    placeholder="Email address" required>
+
+                <br><br>
+
+                <input id="signupPassword" type="password"
+                    placeholder="Password (at least 8 characters)"
+                    minlength="8" required>
+
+                <br><br>
+
+                <button id="signupButton" type="button">Sign Up</button>
+
+                <p style="margin-top: 20px;">
+                    Already have an account?
+                    <a href="#" onclick="showLogin(); return false;">Log In</a>
+                </p>
+            </div>
+
+            <p id="message" style="margin-top: 20px;"></p>
+        </section>
+    </main>
+
+    <script>
+        const client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const message = document.getElementById("message");
+
+        function showSignup() {
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("signupForm").style.display = "block";
+            message.textContent = "";
+        }
+
+        function showLogin() {
+            document.getElementById("signupForm").style.display = "none";
+            document.getElementById("loginForm").style.display = "block";
+            message.textContent = "";
+        }
+
+        async function checkSuspension() {
+            const { data, error } = await client.rpc(
+                "get_my_account_status"
+            );
+
+            if (error) {
+                message.textContent =
+                    "Account status error: " + error.message;
+
+                await client.auth.signOut();
+                return false;
+            }
+
+            const status = Array.isArray(data) ? data[0] : data;
+
+            if (!status) {
+                message.textContent =
+                    "Your account profile could not be found.";
+
+                await client.auth.signOut();
+                return false;
+            }
+
+            if (status.is_suspended) {
+                message.textContent =
+                    "Your Student Hub account is currently suspended. " +
+                    (status.suspension_reason ||
+                    "Please contact the Student Hub Owner.");
+
+                await client.auth.signOut();
+                return false;
+            }
+
+            return true;
+        }
+
+        async function checkExistingSession() {
+            const { data, error } = await client.auth.getSession();
+
+            if (error) {
+                message.textContent = "Session error: " + error.message;
+                return;
+            }
+
+            if (data.session) {
+                const active = await checkSuspension();
+
+                if (active) {
+                    window.location.href = "index.html";
+                }
+            }
+        }
+
+        document.getElementById("signupButton").addEventListener("click", async () => {
+            const username = document.getElementById("signupUsername").value.trim();
+            const email = document.getElementById("signupEmail").value.trim();
+            const password = document.getElementById("signupPassword").value;
+
+            if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+                message.textContent =
+                    "Username must be 3–20 letters, numbers or underscores.";
+                return;
+            }
+
+            if (password.length < 8) {
+                message.textContent =
+                    "Password must be at least 8 characters.";
+                return;
+            }
+
+            message.textContent = "Creating your account...";
+
+            const { data, error } = await client.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        username: username
+                    }
+                }
+            });
+
+            if (error) {
+                message.textContent = "Signup error: " + error.message;
+                return;
+            }
+
+            if (data.session) {
+                const active = await checkSuspension();
+
+                if (active) {
+                    window.location.href = "index.html";
+                }
+            } else {
+                message.textContent =
+                    "Account created! Check your email if confirmation is required, then log in.";
+                showLogin();
+            }
+        });
+
+        document.getElementById("loginButton").addEventListener("click", async () => {
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            if (!email || !password) {
+                message.textContent = "Enter your email and password.";
+                return;
+            }
+
+            message.textContent = "Logging in...";
+
+            const { error } = await client.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) {
+                message.textContent = "Login error: " + error.message;
+                return;
+            }
+
+            message.textContent = "Checking account status...";
+
+            const active = await checkSuspension();
+
+            if (active) {
+                message.textContent = "Login successful! Redirecting...";
+                window.location.href = "index.html";
+            }
+        });
+
+        checkExistingSession();
+    </script>
+
+</body>
+</html>

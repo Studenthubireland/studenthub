@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Hub - Plans</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        body {
+            background: #080808;
+            color: white;
+        }
+
+        .plans-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .plans-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .plans-heading h1 {
+            font-size: 42px;
+            text-shadow: 0 0 18px #ffffff55;
+        }
+
+        .plans-heading p {
+            color: #aaa;
+            margin-top: 12px;
+        }
+
+        .trial-status {
+            text-align: center;
+            background: #111;
+            border: 1px solid #444;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px #ffffff0c;
+        }
+
+        #currentPlan {
+            color: #bbb;
+            margin-top: 10px;
+        }
+
+        #trialCountdown {
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .plan-card {
+            background: #111;
+            border: 1px solid #333;
+            padding: 28px;
+            border-radius: 16px;
+            transition: 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-card:hover {
+            border-color: white;
+            box-shadow: 0 0 25px #ffffff20;
+            transform: translateY(-5px);
+        }
+
+        .plan-card.featured {
+            border-color: white;
+            box-shadow: 0 0 22px #ffffff18;
+        }
+
+        .plan-card h2 {
+            font-size: 25px;
+        }
+
+        .plan-description {
+            color: #999;
+            margin-top: 8px;
+            min-height: 40px;
+        }
+
+        .price {
+            font-size: 34px;
+            font-weight: bold;
+            margin: 22px 0;
+        }
+
+        .price span {
+            font-size: 14px;
+            color: #999;
+            font-weight: normal;
+        }
+
+        .plan-card ul {
+            color: #ccc;
+            padding-left: 20px;
+            line-height: 2;
+            flex: 1;
+        }
+
+        .plan-card button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .plan-card button:hover {
+            background: #ccc;
+            box-shadow: 0 0 15px #ffffff55;
+        }
+
+        .plan-card button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .plan-tag {
+            display: inline-block;
+            border: 1px solid #555;
+            color: #ddd;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            width: fit-content;
+        }
+
+        .plans-note {
+            text-align: center;
+            color: #888;
+            margin-top: 35px;
+            font-size: 13px;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 25px;
+            color: #ddd;
+        }
+
+        @media (max-width: 900px) {
+            .plans-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .plans-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .plans-heading h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Student Hub</h2>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="index.html">Home</a>
+    </nav>
+</header>
+
+<main class="plans-container">
+
+    <section class="plans-heading">
+        <h1>Choose Your Plan</h1>
+        <p>Get more out of Student Hub with the plan that suits you.</p>
+    </section>
+
+    <section class="trial-status">
+        <h2>Your Account</h2>
+        <p id="currentPlan">Loading your subscription...</p>
+        <div id="trialCountdown"></div>
+    </section>
+
+    <section class="plans-grid">
+
+        <!-- BASIC -->
+        <article class="plan-card">
+
+            <span class="plan-tag">Basic</span>
+
+            <h2>Basic</h2>
+
+            <p class="plan-description">
+                Everything you need to get started.
+            </p>
+
+            <div class="price">
+                €3 <span>/ month</span>
+            </div>
+
+            <ul>
+                <li>30 AI questions per day</li>
+                <li>Student Hub website access</li>
+                <li>AI homework assistance</li>
+                <li>Student communities</li>
+                <li>Friends and messaging</li>
+            </ul>
+
+            <button onclick="selectPlan('basic')">
+                Choose Basic
+            </button>
+
+        </article>
+
+        <!-- PREMIUM -->
+        <article class="plan-card featured">
+
+            <span class="plan-tag">Most Features</span>
+
+            <h2>Premium</h2>
+
+            <p class="plan-description">
+                More AI access and browser extension features.
+            </p>
+
+            <div class="price">
+                €10 <span>/ month</span>
+            </div>
+
+            <ul>
+                <li>100 AI questions per day</li>
+                <li>Everything in Basic</li>
+                <li>Browser extension access</li>
+                <li>Premium AI access</li>
+                <li>All standard student features</li>
+            </ul>
+
+            <button onclick="selectPlan('premium')">
+                Choose Premium
+            </button>
+
+        </article>
+
+        <!-- LIFETIME -->
+        <article class="plan-card">
+
+            <span class="plan-tag">Limited Availability</span>
+
+            <h2>Lifetime Premium</h2>
+
+            <p class="plan-description">
+                One payment for lifetime Premium access.
+            </p>
+
+            <div class="price">
+                €60 <span>/ one-time</span>
+            </div>
+
+            <ul>
+                <li>Premium features</li>
+                <li>100 AI questions per day</li>
+                <li>Browser extension access</li>
+                <li>No monthly subscription</li>
+                <li>Only 3 lifetime spots</li>
+            </ul>
+
+            <button onclick="selectPlan('founder')">
+                Choose Lifetime
+            </button>
+
+        </article>
+
+    </section>
+
+    <p class="plans-note">
+        Your 24-hour free trial is available to eligible new accounts.
+        Payments are not connected on this page yet.
+    </p>
+
+    <p id="message"></p>
+
+</main>
+
+<script>
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const currentPlan = document.getElementById("currentPlan");
+    const trialCountdown = document.getElementById("trialCountdown");
+    const message = document.getElementById("message");
+
+    let profile = null;
+
+    function formatPlan(plan) {
+        const names = {
+            trial: "Free Trial",
+            free: "Free",
+            basic: "Basic",
+            premium: "Premium",
+            founder: "Lifetime Premium"
+        };
+
+        return names[plan] || plan || "Unknown";
+    }
+
+    async function loadPlan() {
+        const { data: userData, error: userError } =
+            await client.auth.getUser();
+
+        if (userError || !userData.user) {
+            currentPlan.textContent = "Please log in to view your plan.";
+            return;
+        }
+
+        const { data, error } = await client
+            .from("profiles")
+            .select("plan, trial_ends_at")
+            .eq("id", userData.user.id)
+            .single();
+
+        if (error || !data) {
+            currentPlan.textContent =
+                "Could not load subscription information.";
+
+            return;
+        }
+
+        profile = data;
+
+        currentPlan.textContent =
+            "Current plan: " + formatPlan(data.plan);
+
+        if (data.plan === "trial" && data.trial_ends_at) {
+            updateCountdown(data.trial_ends_at);
+        } else {
+            trialCountdown.textContent = "";
+        }
+    }
+
+    function updateCountdown(endDate) {
+        function update() {
+            const remaining =
+                new Date(endDate).getTime() - Date.now();
+
+            if (remaining <= 0) {
+                trialCountdown.textContent = "Your trial has ended.";
+                return;
+            }
+
+            const days = Math.floor(
+                remaining / (1000 * 60 * 60 * 24)
+            );
+
+            const hours = Math.floor(
+                (remaining / (1000 * 60 * 60)) % 24
+            );
+
+            const minutes = Math.floor(
+                (remaining / (1000 * 60)) % 60
+            );
+
+            const seconds = Math.floor(
+                (remaining / 1000) % 60
+            );
+
+            trialCountdown.textContent =
+                days + "d " +
+                hours + "h " +
+                minutes + "m " +
+                seconds + "s remaining";
+        }
+
+        update();
+        setInterval(update, 1000);
+    }
+
+    function selectPlan(plan) {
+        if (!profile) {
+            message.textContent =
+                "Please log in before selecting a plan.";
+            return;
+        }
+
+        message.textContent =
+            "Payment setup is not connected yet. " +
+            "Your subscription has not been changed.";
+    }
+
+    loadPlan();
+</script>
+
+</body>
+</html>

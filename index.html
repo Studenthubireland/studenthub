@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Hub | Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="messages.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        .menu-icon,
+        .card-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 20px;
+        }
+
+        .menu-icon svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .card-icon svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .menu-icon svg,
+        .card-icon svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <h2>Student <span>Hub</span></h2>
+            <p>YOUR STUDENT SPACE</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="index.html" class="active">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="homework.html">
+                <span class="menu-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 7v14"/>
+                        <path d="M12 7C9 4.5 5.5 4 2.5 5v14c3-1 6.5-.5 9.5 2"/>
+                        <path d="M12 7c3-2.5 6.5-3 9.5-2v14c-3-1-6.5-.5-9.5 2"/>
+                    </svg>
+                </span> Homework Bot
+            </a>
+
+            <a href="general.html">
+                <span>☰</span> General
+            </a>
+
+            <a href="communities.html">
+                <span>◈</span> Communities
+            </a>
+
+            <a href="friends.html">
+                <span class="menu-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3.5"/>
+                        <path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+                        <path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/>
+                        <path d="M18 14a5.5 5.5 0 0 1 3.5 5.1V20"/>
+                    </svg>
+                </span> Friends
+            </a>
+
+            <p class="nav-heading">EXTRAS</p>
+
+            <a href="giveaways.html">
+                <span class="menu-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="9" width="18" height="12" rx="1.5"/>
+                        <path d="M12 9v12M3 13h18"/>
+                        <path d="M12 9H7.5a2.5 2.5 0 1 1 2.4-3.2C10.4 7.3 12 9 12 9Z"/>
+                        <path d="M12 9h4.5a2.5 2.5 0 1 0-2.4-3.2C13.6 7.3 12 9 12 9Z"/>
+                    </svg>
+                </span> Giveaways
+            </a>
+
+            <a href="tickets.html">
+                <span class="menu-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/>
+                        <path d="M14 6v2m0 3v2m0 3v2"/>
+                    </svg>
+                </span> Support Tickets
+            </a>
+
+            <p class="nav-heading">ACCOUNT</p>
+
+            <a href="plans.html">
+                <span>◇</span> Plans
+            </a>
+
+            <a href="account.html">
+                <span>◎</span> Account
+            </a>
+
+            <a href="appearance.html">
+                <span>◐</span> Appearance
+            </a>
+
+            <a href="general.html">
+                <span>⚙</span> General Settings
+            </a>
+
+            <!-- Rank-specific dashboard link -->
+            <a href="admin.html" id="staffDashboardLink" style="display:none;">
+                <span id="staffDashboardIcon">♛</span>
+                <span id="staffDashboardText">Owner Dashboard</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>STUDENT HUB</p>
+            <span>Learn. Connect. Achieve.</span>
+        </div>
+    </aside>
+
+    <div class="dashboard-content">
+
+        <header class="dashboard-topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Your Student Hub overview</p>
+            </div>
+
+            <div class="topbar-account">
+                <span id="studentName">Loading...</span>
+                <button id="logoutButton">Log Out</button>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+
+            <section class="dashboard-welcome">
+                <div>
+                    <p class="welcome-label">WELCOME TO STUDENT HUB</p>
+                    <h1>Your space to <span>learn and grow.</span></h1>
+                    <p class="welcome-description">
+                        Everything you need to study, connect with friends
+                        and make the most of your school experience.
+                    </p>
+
+                    <a href="homework.html" class="primary-link">
+                        Open Homework Bot →
+                    </a>
+                </div>
+
+                <div class="welcome-decoration">
+                    <span>SH</span>
+                </div>
+            </section>
+
+            <section class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Your Student Hub</h2>
+                        <p>Quick access to your favourite features.</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+
+                    <a href="homework.html" class="dashboard-card">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 7v14"/>
+                                <path d="M12 7C9 4.5 5.5 4 2.5 5v14c3-1 6.5-.5 9.5 2"/>
+                                <path d="M12 7c3-2.5 6.5-3 9.5-2v14c-3-1-6.5-.5-9.5 2"/>
+                            </svg>
+                        </span>
+                        <h3>Homework Bot</h3>
+                        <p>Get help understanding homework with AI.</p>
+                        <span class="card-link">Open feature →</span>
+                    </a>
+
+                    <a href="plans.html" class="dashboard-card">
+                        <span class="card-icon">◇</span>
+                        <h3>My Plans</h3>
+                        <p>View your current plan and available features.</p>
+                        <span class="card-link">View plans →</span>
+                    </a>
+
+                    <a href="general.html" class="dashboard-card">
+                        <span class="card-icon">☰</span>
+                        <h3>General Channel</h3>
+                        <p>Join the shared Student Hub discussion.</p>
+                        <span class="card-link">Open channel →</span>
+                    </a>
+
+                    <a href="communities.html" class="dashboard-card">
+                        <span class="card-icon">◈</span>
+                        <h3>Communities</h3>
+                        <p>Discover and create study communities.</p>
+                        <span class="card-link">Explore →</span>
+                    </a>
+
+                    <a href="friends.html" class="dashboard-card">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="9" cy="8" r="3.5"/>
+                                <path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+                                <path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/>
+                                <path d="M18 14a5.5 5.5 0 0 1 3.5 5.1V20"/>
+                            </svg>
+                        </span>
+                        <h3>Friends</h3>
+                        <p>Connect with friends and study partners.</p>
+                        <span class="card-link">Find friends →</span>
+                    </a>
+
+                    <a href="giveaways.html" class="dashboard-card">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="9" width="18" height="12" rx="1.5"/>
+                                <path d="M12 9v12M3 13h18"/>
+                                <path d="M12 9H7.5a2.5 2.5 0 1 1 2.4-3.2C10.4 7.3 12 9 12 9Z"/>
+                                <path d="M12 9h4.5a2.5 2.5 0 1 0-2.4-3.2C13.6 7.3 12 9 12 9Z"/>
+                            </svg>
+                        </span>
+                        <h3>Giveaways</h3>
+                        <p>See current giveaways and enter.</p>
+                        <span class="card-link">View giveaways →</span>
+                    </a>
+
+                    <a href="tickets.html" class="dashboard-card">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/>
+                                <path d="M14 6v2m0 3v2m0 3v2"/>
+                            </svg>
+                        </span>
+                        <h3>Support Tickets</h3>
+                        <p>Contact the staff team if you need help.</p>
+                        <span class="card-link">Get support →</span>
+                    </a>
+
+                    <a href="account.html" class="dashboard-card">
+                        <span class="card-icon">◎</span>
+                        <h3>Account Settings</h3>
+                        <p>Manage your Student Hub account.</p>
+                        <span class="card-link">Manage account →</span>
+                    </a>
+
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>© Student Hub. Made for students.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        window.studentHubClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const client = window.studentHubClient;
+
+        async function loadStudent() {
+            const { data: { user }, error } =
+                await client.auth.getUser();
+
+            if (error || !user) {
+                window.location.href = "auth.html";
+                return;
+            }
+
+            const username = user.user_metadata?.username;
+
+            document.getElementById("studentName").textContent =
+                username ? "Welcome, " + username : "Welcome, Student";
+
+            const { data: profile, error: profileError } = await client
+                .from("profiles")
+                .select("staff_role")
+                .eq("id", user.id)
+                .single();
+
+            const staffDashboardLink =
+                document.getElementById("staffDashboardLink");
+
+            const staffDashboardIcon =
+                document.getElementById("staffDashboardIcon");
+
+            const staffDashboardText =
+                document.getElementById("staffDashboardText");
+
+            const staffRanks = {
+                owner: {
+                    icon: "♛",
+                    name: "Owner Dashboard"
+                },
+                admin: {
+                    icon: "✦",
+                    name: "Admin Dashboard"
+                },
+                helper: {
+                    icon: "♢",
+                    name: "Helper Dashboard"
+                }
+            };
+
+            const rank = !profileError && profile
+                ? staffRanks[profile.staff_role]
+                : null;
+
+            if (rank) {
+                staffDashboardIcon.textContent = rank.icon;
+                staffDashboardText.textContent = rank.name;
+                staffDashboardLink.style.display = "flex";
+            } else {
+                staffDashboardLink.style.display = "none";
+            }
+        }
+
+        document.getElementById("logoutButton")
+            .addEventListener("click", async () => {
+                const { error } = await client.auth.signOut();
+
+                if (error) {
+                    alert("Could not log out. Please try again.");
+                    return;
+                }
+
+                window.location.href = "auth.html";
+            });
+
+        loadStudent();
+    </script>
+
+    <script src="messages-sidebar.js"></script>
+
+</body>
+</html>

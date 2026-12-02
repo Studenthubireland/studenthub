@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends | Student Hub</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        .friends-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .friends-section {
+            margin: 22px 0;
+            padding: 22px;
+            border: 1px solid #444;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .friends-section h2 {
+            margin-top: 0;
+        }
+
+        .friends-section input,
+        .friends-section select,
+        .friends-section textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #555;
+            border-radius: 7px;
+            background: #171717;
+            color: white;
+        }
+
+        .friends-section button {
+            margin: 5px;
+            padding: 9px 14px;
+            cursor: pointer;
+        }
+
+        .friend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .friend-item:last-child {
+            border-bottom: none;
+        }
+
+        .friend-name {
+            font-weight: bold;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            color: #aaa;
+        }
+
+        .status-message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 7px;
+            background: #222;
+        }
+
+        .friend-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .friends-container {
+                padding: 10px;
+            }
+
+            .friends-section {
+                padding: 15px;
+            }
+
+            .friend-item {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Student Hub</h2>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="homework.html">Homework Bot</a>
+        <a href="plans.html">Plans</a>
+        <a href="account.html">Account</a>
+        <a href="general.html">General</a>
+        <a href="communities.html">Communities</a>
+        <a href="giveaways.html">Giveaways</a>
+        <a href="friends.html">Friends</a>
+        <a href="admin.html" id="adminLink" style="display:none;">
+            Admin Dashboard
+        </a>
+    </nav>
+
+    <div>
+        <span id="studentName">Loading...</span>
+        <button id="logoutButton">Log Out</button>
+    </div>
+</header>
+
+<main class="friends-container">
+
+    <section class="welcome">
+        <h1>Friends</h1>
+        <p>Find friends and connect with other Student Hub members.</p>
+    </section>
+
+    <div id="statusMessage" class="status-message" hidden></div>
+
+    <section class="friends-section">
+        <h2>Find Students</h2>
+        <p>Search for students using their searchable username.</p>
+
+        <input
+            id="searchUsername"
+            type="text"
+            maxlength="30"
+            placeholder="Enter a username..."
+        >
+
+        <button id="searchButton">Search</button>
+
+        <div id="searchResults">
+            <p class="empty-message">Search for a student to get started.</p>
+        </div>
+    </section>
+
+    <section class="friends-section">
+        <h2>Friend Requests</h2>
+        <div id="incomingRequests">
+            <p class="empty-message">Loading requests...</p>
+        </div>
+    </section>
+
+    <section class="friends-section">
+        <h2>Sent Requests</h2>
+        <div id="sentRequests">
+            <p class="empty-message">Loading sent requests...</p>
+        </div>
+    </section>
+
+    <section class="friends-section">
+        <h2>My Friends</h2>
+        <div id="myFriends">
+            <p class="empty-message">Loading friends...</p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    let currentUser = null;
+
+    const statusMessage = document.getElementById("statusMessage");
+
+    function showMessage(message) {
+        statusMessage.textContent = message;
+        statusMessage.hidden = false;
+    }
+
+    function hideMessage() {
+        statusMessage.hidden = true;
+    }
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+    function getRoleBadge(account) {
+        const badge = createElement("span", "rank-badge");
+
+        const roles = {
+            owner: ["♛ OWNER", "#e7c75a"],
+            admin: ["✦ ADMIN", "#d5d5d5"],
+            helper: ["♢ HELPER", "#b9a2ff"]
+        };
+
+        if (roles[account.staff_role]) {
+            badge.textContent = roles[account.staff_role][0];
+            badge.style.color = roles[account.staff_role][1];
+            return badge;
+        }
+
+        const ranks = {
+            free: ["FREE", "#aaa"],
+            basic: ["BASIC", "#55aaff"],
+            premium: ["PREMIUM", "#fff"],
+            founder: ["FOUNDER", "#e7c75a"]
+        };
+
+        const rank = ranks[account.subscription_rank];
+
+        if (rank) {
+            badge.textContent = rank[0];
+            badge.style.color = rank[1];
+        }
+
+        return badge;
+    }
+
+    function createUserName(account) {
+        const wrapper = createElement("span", "friend-name");
+        const username = createElement(
+            "span",
+            "",
+            account.username || "Student"
+        );
+
+        if (account.username_colour) {
+            username.style.color = account.username_colour;
+        }
+
+        if (account.profile_font) {
+            username.style.fontFamily = account.profile_font;
+        }
+
+        wrapper.appendChild(username);
+        wrapper.appendChild(getRoleBadge(account));
+
+        return wrapper;
+    }
+
+    async function callRPC(name, parameters = {}) {
+        const { data, error } = await client.rpc(name, parameters);
+
+        if (error) {
+            console.error(name, error);
+            throw error;
+        }
+
+        return data;
+    }
+
+    async function loadProfile() {
+        const { data: { user }, error } =
+            await client.auth.getUser();
+
+        if (error || !user) {
+            window.location.href = "auth.html";
+            return false;
+        }
+
+        currentUser = user;
+
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("username, staff_role")
+            .eq("id", user.id)
+            .single();
+
+        if (profileError) {
+            showMessage("Could not load your profile.");
+            return false;
+        }
+
+        document.getElementById("studentName").textContent =
+            "Welcome, " + (profile.username || "Student");
+
+        if (["owner", "admin"].includes(profile.staff_role)) {
+            document.getElementById("adminLink").style.display =
+                "inline-block";
+        }
+
+        return true;
+    }
+
+    async function searchStudents() {
+        hideMessage();
+
+        const username = document
+            .getElementById("searchUsername")
+            .value.trim();
+
+        const results = document.getElementById("searchResults");
+        results.replaceChildren();
+
+        if (username.length < 3) {
+            showMessage("Enter at least 3 characters to search.");
+            return;
+        }
+
+        results.appendChild(
+            createElement("p", "empty-message", "Searching...")
+        );
+
+        try {
+            const accounts = await callRPC(
+                "search_community_users",
+                { p_username: username }
+            );
+
+            results.replaceChildren();
+
+            if (!accounts || accounts.length === 0) {
+                results.appendChild(
+                    createElement(
+                        "p",
+                        "empty-message",
+                        "No searchable student found."
+                    )
+                );
+                return;
+            }
+
+            accounts.forEach(account => {
+                const item = createElement("div", "friend-item");
+                const name = createUserName(account);
+                const actions = createElement("div", "friend-actions");
+                const button = createElement("button", "", "Add Friend");
+
+                button.addEventListener("click", async () => {
+                    button.disabled = true;
+
+                    try {
+                        await callRPC("send_friend_request", {
+                            p_username: account.username
+                        });
+
+                        showMessage("Friend request sent!");
+                        button.textContent = "Request Sent";
+                    } catch (error) {
+                        showMessage(
+                            error.message || "Could not send friend request."
+                        );
+                        button.disabled = false;
+                    }
+                });
+
+                actions.appendChild(button);
+                item.appendChild(name);
+                item.appendChild(actions);
+                results.appendChild(item);
+            });
+
+        } catch (error) {
+            results.replaceChildren();
+            showMessage(
+                error.message || "Student search is currently unavailable."
+            );
+        }
+    }
+
+    async function loadIncomingRequests() {
+        const container = document.getElementById("incomingRequests");
+        container.replaceChildren();
+
+        try {
+            const requests = await callRPC(
+                "get_incoming_friend_requests"
+            );
+
+            if (!requests || requests.length === 0) {
+                container.appendChild(
+                    createElement("p", "empty-message", "No incoming requests.")
+                );
+                return;
+            }
+
+            requests.forEach(request => {
+                const item = createElement("div", "friend-item");
+                const name = createUserName(request);
+                const actions = createElement("div", "friend-actions");
+
+                const accept = createElement("button", "", "Accept");
+                const reject = createElement("button", "", "Decline");
+
+                accept.addEventListener("click", async () => {
+                    accept.disabled = true;
+
+                    try {
+                        await callRPC("accept_friend_request", {
+                            p_request_id: request.request_id
+                        });
+
+                        showMessage("Friend request accepted!");
+                        await refreshFriends();
+                    } catch (error) {
+                        showMessage(error.message || "Could not accept request.");
+                        accept.disabled = false;
+                    }
+                });
+
+                reject.addEventListener("click", async () => {
+                    reject.disabled = true;
+
+                    try {
+                        await callRPC("reject_friend_request", {
+                            p_request_id: request.request_id
+                        });
+
+                        showMessage("Friend request declined.");
+                        await loadIncomingRequests();
+                    } catch (error) {
+                        showMessage(error.message || "Could not decline request.");
+                        reject.disabled = false;
+                    }
+                });
+
+                actions.appendChild(accept);
+                actions.appendChild(reject);
+                item.appendChild(name);
+                item.appendChild(actions);
+                container.appendChild(item);
+            });
+
+        } catch (error) {
+            container.textContent = "Could not load incoming requests.";
+            console.error(error);
+        }
+    }
+
+    async function loadSentRequests() {
+        const container = document.getElementById("sentRequests");
+        container.replaceChildren();
+
+        try {
+            const requests = await callRPC("get_sent_friend_requests");
+
+            if (!requests || requests.length === 0) {
+                container.appendChild(
+                    createElement("p", "empty-message", "No pending sent requests.")
+                );
+                return;
+            }
+
+            requests.forEach(request => {
+                const item = createElement("div", "friend-item");
+                item.appendChild(createUserName(request));
+                item.appendChild(
+                    createElement("span", "empty-message", "Pending")
+                );
+                container.appendChild(item);
+            });
+
+        } catch (error) {
+            container.textContent = "Could not load sent requests.";
+            console.error(error);
+        }
+    }
+
+    async function loadMyFriends() {
+        const container = document.getElementById("myFriends");
+        container.replaceChildren();
+
+        try {
+            const friends = await callRPC("get_my_friends");
+
+            if (!friends || friends.length === 0) {
+                container.appendChild(
+                    createElement("p", "empty-message", "You haven't added any friends yet.")
+                );
+                return;
+            }
+
+            friends.forEach(friend => {
+                const item = createElement("div", "friend-item");
+                const name = createUserName(friend);
+                const actions = createElement("div", "friend-actions");
+
+                const remove = createElement("button", "", "Remove Friend");
+                const block = createElement("button", "", "Block");
+                const report = createElement("button", "", "Report");
+
+                remove.addEventListener("click", async () => {
+                    if (!confirm("Are you sure you want to remove this friend?")) {
+                        return;
+                    }
+
+                    remove.disabled = true;
+
+                    try {
+                        await callRPC("remove_friend", {
+                            p_friend_id: friend.friend_id
+                        });
+
+                        showMessage("Friend removed.");
+                        await loadMyFriends();
+                    } catch (error) {
+                        showMessage(error.message || "Could not remove friend.");
+                        remove.disabled = false;
+                    }
+                });
+
+                block.addEventListener("click", async () => {
+                    if (!confirm("Block this user? This will prevent unwanted contact.")) {
+                        return;
+                    }
+
+                    block.disabled = true;
+
+                    try {
+                        await callRPC("block_student", {
+                            p_blocked_user_id: friend.friend_id
+                        });
+
+                        // Also remove the friendship if it still exists.
+                        await callRPC("remove_friend", {
+                            p_friend_id: friend.friend_id
+                        });
+
+                        showMessage("User blocked.");
+                        await loadMyFriends();
+                    } catch (error) {
+                        showMessage(error.message || "Could not block user.");
+                        block.disabled = false;
+                    }
+                });
+
+                report.addEventListener("click", async () => {
+                    const reason = prompt(
+                        "Why are you reporting this user? Keep it brief."
+                    );
+
+                    if (!reason || !reason.trim()) return;
+
+                    try {
+                        await callRPC("report_student", {
+                            p_reported_user_id: friend.friend_id,
+                            p_reason: reason.trim(),
+                            p_details: ""
+                        });
+
+                        showMessage("Your report has been submitted.");
+                    } catch (error) {
+                        showMessage(error.message || "Could not submit report.");
+                    }
+                });
+
+                actions.appendChild(remove);
+                actions.appendChild(block);
+                actions.appendChild(report);
+
+                item.appendChild(name);
+                item.appendChild(actions);
+                container.appendChild(item);
+            });
+
+        } catch (error) {
+            container.textContent = "Could not load your friends.";
+            console.error(error);
+        }
+    }
+
+    async function refreshFriends() {
+        await Promise.all([
+            loadIncomingRequests(),
+            loadSentRequests(),
+            loadMyFriends()
+        ]);
+    }
+
+    document.getElementById("searchButton")
+        .addEventListener("click", searchStudents);
+
+    document.getElementById("searchUsername")
+        .addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                searchStudents();
+            }
+        });
+
+    document.getElementById("logoutButton")
+        .addEventListener("click", async () => {
+            const { error } = await client.auth.signOut();
+
+            if (error) {
+                showMessage("Could not log out. Please try again.");
+                return;
+            }
+
+            window.location.href = "auth.html";
+        });
+
+    async function startFriendsPage() {
+        const loggedIn = await loadProfile();
+
+        if (!loggedIn) return;
+
+        await refreshFriends();
+    }
+
+    startFriendsPage();
+</script>
+
+</body>
+</html>

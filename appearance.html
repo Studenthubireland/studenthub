@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appearance - Student Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        .appearance-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 14px;
+        }
+
+        .appearance-container label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        .appearance-container input,
+        .appearance-container select {
+            width: 100%;
+            padding: 12px;
+            background: #222;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 8px;
+        }
+
+        #appearancePreview {
+            margin-top: 25px;
+            padding: 20px;
+            background: #1c1c1c;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        #appearanceMessage {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>Student Hub</h2>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="account.html">Account</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="appearance-container">
+            <h1>Appearance Settings</h1>
+            <p>Customise how your username and rank badge appear.</p>
+
+            <label for="usernameColour">Username colour</label>
+            <select id="usernameColour">
+    <option value="#FFFFFF">White</option>
+    <option value="#AAAAAA">Grey</option>
+    <option value="#55AAFF">Blue</option>
+    <option value="#55FF55">Green</option>
+    <option value="#FFAA00">Orange</option>
+    <option value="#FF55FF">Pink</option>
+    <option value="#FF5555">Red</option>
+    <option value="#00FFFF">Cyan</option>
+</select>
+
+            <label for="badgeColour">Rank badge colour</label>
+           <select id="badgeColour">
+    <option value="#FFFFFF">White</option>
+    <option value="#AAAAAA">Grey</option>
+    <option value="#55AAFF">Blue</option>
+    <option value="#55FF55">Green</option>
+    <option value="#FFAA00">Orange</option>
+    <option value="#FF55FF">Pink</option>
+    <option value="#FF5555">Red</option>
+    <option value="#00FFFF">Cyan</option>
+</select>
+
+            <label for="profileFont">Profile font</label>
+            <select id="profileFont">
+                <option value="default">Default</option>
+                <option value="arial">Arial</option>
+                <option value="georgia">Georgia</option>
+                <option value="courier">Courier New</option>
+                <option value="verdana">Verdana</option>
+                <option value="trebuchet">Trebuchet MS</option>
+            </select>
+
+            <div id="appearancePreview">
+                <h2 id="previewUsername">Your Username</h2>
+                <p id="previewBadge">♛ Owner</p>
+                <p>Appearance preview</p>
+            </div>
+
+            <button id="saveAppearance">Save Appearance</button>
+            <p id="appearanceMessage"></p>
+        </section>
+    </main>
+
+    <script>
+        const client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const usernameColour = document.getElementById("usernameColour");
+        const badgeColour = document.getElementById("badgeColour");
+        const profileFont = document.getElementById("profileFont");
+        const previewUsername = document.getElementById("previewUsername");
+        const previewBadge = document.getElementById("previewBadge");
+        const message = document.getElementById("appearanceMessage");
+
+        let currentUser = null;
+
+        const fonts = {
+            default: "inherit",
+            arial: "Arial, sans-serif",
+            georgia: "Georgia, serif",
+            courier: "'Courier New', monospace",
+            verdana: "Verdana, sans-serif",
+            trebuchet: "'Trebuchet MS', sans-serif"
+        };
+
+        function updatePreview() {
+            previewUsername.style.color = usernameColour.value;
+            previewBadge.style.color = badgeColour.value;
+            previewUsername.style.fontFamily = fonts[profileFont.value];
+        }
+
+        usernameColour.addEventListener("input", updatePreview);
+        badgeColour.addEventListener("input", updatePreview);
+        profileFont.addEventListener("change", updatePreview);
+
+        async function loadAppearance() {
+            const { data: { user }, error } = await client.auth.getUser();
+
+            if (error || !user) {
+                window.location.href = "auth.html";
+                return;
+            }
+
+            currentUser = user;
+
+            const { data: profile, error: profileError } = await client
+                .from("profiles")
+                .select("username, username_colour, badge_colour, profile_font, staff_role, subscription_rank, is_suspended")
+                .eq("id", user.id)
+                .single();
+
+            if (profileError || !profile) {
+                message.textContent = "Could not load your profile.";
+                return;
+            }
+
+            const eligible =
+                !profile.is_suspended &&
+                (
+                    ["owner", "admin", "helper"].includes(profile.staff_role) ||
+                    ["premium", "founder"].includes(profile.subscription_rank)
+                );
+
+            if (!eligible) {
+                message.textContent =
+                    "Your current rank does not support custom appearance.";
+                document.getElementById("saveAppearance").disabled = true;
+                return;
+            }
+
+            usernameColour.value = profile.username_colour || "#FFFFFF";
+            badgeColour.value = profile.badge_colour || "#FFFFFF";
+            profileFont.value = profile.profile_font || "default";
+
+            previewUsername.textContent = profile.username || "Your Username";
+
+            const symbols = {
+                owner: "♛",
+                admin: "✦",
+                helper: "♢"
+            };
+
+            const role = profile.staff_role || "";
+            previewBadge.textContent = symbols[role] ?
+                symbols[role] + " " + role :
+                (profile.subscription_rank || "Member");
+
+            updatePreview();
+        }
+
+        document.getElementById("saveAppearance")
+            .addEventListener("click", async () => {
+                if (!currentUser) return;
+
+                message.textContent = "Saving...";
+
+                const { error } = await client.rpc(
+                    "update_my_appearance",
+                    {
+                        p_username_colour: usernameColour.value.toUpperCase(),
+                        p_badge_colour: badgeColour.value.toUpperCase(),
+                        p_profile_font: profileFont.value
+                    }
+                );
+
+                if (error) {
+                    message.textContent = error.message;
+                    return;
+                }
+
+                message.textContent = "Appearance saved successfully!";
+                updatePreview();
+            });
+
+        loadAppearance();
+    </script>
+</body>
+</html>

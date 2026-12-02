@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Hub - Homework Bot</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        .homework-container {
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .homework-panel {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .homework-panel textarea {
+            width: 100%;
+            min-height: 150px;
+            background: #080808;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            resize: vertical;
+            margin-top: 15px;
+        }
+
+        .upload-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 20px;
+            background: #222;
+            border: 1px solid #666;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #imagePreview {
+            display: none;
+            margin-top: 20px;
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+
+        #removeImage {
+            display: none;
+            margin-top: 10px;
+            background: #333;
+            color: white;
+        }
+
+        #askButton {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #bbb;
+        }
+
+        #answer {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #080808;
+            border: 1px solid #444;
+            border-radius: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Student Hub</h2>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="homework.html">Homework Bot</a>
+    </nav>
+
+    <button id="logoutButton">Log Out</button>
+</header>
+
+<main>
+    <section class="homework-container">
+
+        <div class="homework-panel">
+
+            <h1>Homework Bot</h1>
+
+            <p style="color:#aaa; margin-top:10px;">
+                Ask a question or upload a picture of your homework.
+            </p>
+
+            <textarea
+                id="question"
+                placeholder="Type your homework question here..."
+            ></textarea>
+
+            <label class="upload-button" for="imageInput">
+                📷 Upload Homework Image
+            </label>
+
+            <input
+                id="imageInput"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+            >
+
+            <img id="imagePreview" alt="Homework image preview">
+
+            <br>
+
+            <button id="removeImage" type="button">
+                Remove Image
+            </button>
+
+            <button id="askButton" type="button">
+                Ask Homework Bot
+            </button>
+
+            <p id="status"></p>
+
+            <div id="answer"></div>
+
+        </div>
+
+    </section>
+</main>
+
+<script>
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const WORKER_URL =
+        "https://homework-bot-api.shadowlord449yt.workers.dev";
+
+    let loggedIn = false;
+    let selectedImage = null;
+
+    const questionInput = document.getElementById("question");
+    const imageInput = document.getElementById("imageInput");
+    const imagePreview = document.getElementById("imagePreview");
+    const removeImageButton = document.getElementById("removeImage");
+    const askButton = document.getElementById("askButton");
+    const status = document.getElementById("status");
+    const answer = document.getElementById("answer");
+
+    async function checkLogin() {
+        const { data: { user }, error } =
+            await client.auth.getUser();
+
+        if (error || !user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        loggedIn = true;
+    }
+
+    document.getElementById("logoutButton")
+        .addEventListener("click", async () => {
+            await client.auth.signOut();
+            window.location.href = "auth.html";
+        });
+
+    imageInput.addEventListener("change", () => {
+        const file = imageInput.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            status.textContent =
+                "Please choose a JPEG, PNG or WebP image.";
+            imageInput.value = "";
+            return;
+        }
+
+        if (file.size > 4 * 1024 * 1024) {
+            status.textContent =
+                "Image must be smaller than 4 MB.";
+            imageInput.value = "";
+            return;
+        }
+
+        selectedImage = file;
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            imagePreview.src = reader.result;
+            imagePreview.style.display = "block";
+            removeImageButton.style.display = "inline-block";
+            status.textContent = "Image ready to upload.";
+        };
+
+        reader.onerror = () => {
+            status.textContent = "Could not read that image.";
+            selectedImage = null;
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    removeImageButton.addEventListener("click", () => {
+        selectedImage = null;
+        imageInput.value = "";
+        imagePreview.src = "";
+        imagePreview.style.display = "none";
+        removeImageButton.style.display = "none";
+        status.textContent = "Image removed.";
+    });
+
+    askButton.addEventListener("click", async () => {
+        if (!loggedIn) {
+            status.textContent = "Please log in first.";
+            return;
+        }
+
+        const question = questionInput.value.trim();
+
+        if (!question && !selectedImage) {
+            status.textContent =
+                "Enter a question or upload an image.";
+            return;
+        }
+
+        askButton.disabled = true;
+        answer.style.display = "none";
+        status.textContent = "Thinking...";
+
+        try {
+            const { data: { session }, error } =
+                await client.auth.getSession();
+
+            if (error || !session) {
+                throw new Error("Please log in again.");
+            }
+
+            let image = null;
+
+            if (selectedImage) {
+                image = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () =>
+                        reject(new Error("Could not read image."));
+
+                    reader.readAsDataURL(selectedImage);
+                });
+            }
+
+            const response = await fetch(WORKER_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization":
+                        `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({
+                    question,
+                    image
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Something went wrong."
+                );
+            }
+
+            answer.textContent = data.answer;
+            answer.style.display = "block";
+            status.textContent = "Answer received!";
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            askButton.disabled = false;
+        }
+    });
+
+    checkLogin();
+</script>
+
+</body>
+</html>

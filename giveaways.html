@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giveaways | Student Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
+  <style>
+    .giveaways-container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .giveaway-card, .claims-card {
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 14px;
+      padding: 22px;
+      margin: 18px 0;
+      box-shadow: 0 0 12px #ffffff12;
+    }
+
+    .giveaway-card h3, .claims-card h3 {
+      margin-top: 0;
+    }
+
+    .prize {
+      display: inline-block;
+      padding: 6px 12px;
+      border: 1px solid white;
+      border-radius: 20px;
+      margin: 8px 0;
+    }
+
+    .giveaway-card button, .claims-card button {
+      padding: 10px 18px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .muted {
+      color: #aaa;
+    }
+
+    .success-text {
+      color: #8cff9b;
+    }
+
+    .winner-box {
+      border: 1px solid #777;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 14px;
+      background: #ffffff08;
+    }
+
+    .claim-box {
+      border-top: 1px solid #444;
+      margin-top: 16px;
+      padding-top: 12px;
+    }
+
+    .claim-status {
+      display: inline-block;
+      border: 1px solid #777;
+      border-radius: 20px;
+      padding: 5px 10px;
+      margin: 6px 0;
+      text-transform: capitalize;
+    }
+
+    #status {
+      margin: 15px 0;
+    }
+
+    .section-heading {
+      margin-top: 38px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Student Hub</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="homework.html">Homework Bot</a>
+      <a href="plans.html">Plans</a>
+      <a href="account.html">Account</a>
+      <a href="giveaways.html">Giveaways</a>
+    </nav>
+  </header>
+
+  <main class="giveaways-container">
+    <h2>Student Hub Giveaways</h2>
+
+    <p class="muted">
+      Enter available giveaways, see winners and claim your prizes.
+    </p>
+
+    <p id="status">Loading giveaways...</p>
+
+    <section id="giveawayList"></section>
+
+    <h2 class="section-heading">My Prize Claims</h2>
+    <p class="muted">Track the status of prizes you have won.</p>
+
+    <section id="myClaims"></section>
+  </main>
+
+  <script>
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const list = document.getElementById("giveawayList");
+    const statusText = document.getElementById("status");
+    const claimsList = document.getElementById("myClaims");
+
+    let currentUser = null;
+    let loading = false;
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function prizeName(rank) {
+      return ({
+        free: "Free",
+        basic: "Basic",
+        premium: "Premium",
+        founder: "Lifetime Premium"
+      })[rank] || rank;
+    }
+
+    function formatDate(date) {
+      if (!date) return "Not available";
+
+      return new Date(date).toLocaleString();
+    }
+
+    function countdown(date) {
+      const remaining = new Date(date).getTime() - Date.now();
+
+      if (remaining <= 0) {
+        return "Ended — awaiting winner selection";
+      }
+
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+
+      return `${days}d ${hours}h ${minutes}m remaining`;
+    }
+
+    function statusName(status) {
+      return String(status || "unknown")
+        .replaceAll("_", " ");
+    }
+
+    async function enterGiveaway(id, button) {
+      button.disabled = true;
+      button.textContent = "Entering...";
+
+      const { error } = await client.rpc("enter_giveaway", {
+        p_giveaway_id: id
+      });
+
+      if (error) {
+        alert(error.message);
+      } else {
+        alert("Your entry has been recorded!");
+      }
+
+      await loadGiveaways();
+    }
+
+    async function claimPrize(id, button) {
+      const message = prompt(
+        "Optional: Add a message with your prize claim."
+      );
+
+      if (message === null) return;
+
+      if (message.length > 1000) {
+        alert("Your message must be 1000 characters or fewer.");
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Submitting claim...";
+
+      const { error } = await client.rpc(
+        "claim_giveaway_prize",
+        {
+          p_giveaway_id: id,
+          p_claim_message: message.trim() || null
+        }
+      );
+
+      if (error) {
+        alert("Could not submit claim: " + error.message);
+      } else {
+        alert("Your prize claim has been submitted!");
+      }
+
+      await loadGiveaways();
+    }
+
+    async function loadMyClaims() {
+      claimsList.innerHTML = "";
+
+      const { data, error } = await client.rpc(
+        "get_my_giveaway_claims"
+      );
+
+      if (error) {
+        claimsList.textContent =
+          "Could not load your claims: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        claimsList.innerHTML =
+          '<p class="muted">You have no prize claims yet.</p>';
+        return;
+      }
+
+      data.forEach(claim => {
+        const card = document.createElement("article");
+        card.className = "claims-card";
+
+        card.innerHTML = `
+          <h3>${escapeHTML(claim.giveaway_title)}</h3>
+
+          <p>
+            Claim status:
+            <span class="claim-status">
+              ${escapeHTML(statusName(claim.status))}
+            </span>
+          </p>
+
+          <p class="muted">
+            Submitted: ${escapeHTML(formatDate(claim.submitted_at))}
+          </p>
+
+          ${
+            claim.claim_message
+              ? `<p>Message: ${escapeHTML(claim.claim_message)}</p>`
+              : ""
+          }
+
+          ${
+            claim.delivery_note
+              ? `<p>Staff update: ${escapeHTML(claim.delivery_note)}</p>`
+              : ""
+          }
+        `;
+
+        claimsList.appendChild(card);
+      });
+    }
+
+    async function loadWinners(giveawayId, container) {
+      const { data, error } = await client.rpc(
+        "get_giveaway_winners",
+        {
+          p_giveaway_id: giveawayId
+        }
+      );
+
+      if (error) {
+        container.textContent =
+          "Could not load winners: " + error.message;
+        return;
+      }
+
+      const box = document.createElement("div");
+      box.className = "winner-box";
+
+      const heading = document.createElement("h4");
+      heading.textContent = "Giveaway Winners";
+      box.appendChild(heading);
+
+      if (!data || data.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No winners have been announced.";
+        box.appendChild(empty);
+      } else {
+        data.forEach(winner => {
+          const line = document.createElement("p");
+          line.textContent =
+            `${winner.winner_username} — selected ${formatDate(winner.selected_at)}`;
+          box.appendChild(line);
+        });
+      }
+
+      container.appendChild(box);
+    }
+
+    async function loadGiveaways() {
+      if (loading) return;
+      loading = true;
+
+      statusText.textContent = "Loading giveaways...";
+      list.innerHTML = "";
+
+      try {
+        const { data: userData, error: authError } =
+          await client.auth.getUser();
+
+        if (authError || !userData.user) {
+          statusText.textContent =
+            "Please sign in to view giveaways.";
+          return;
+        }
+
+        currentUser = userData.user;
+
+        const [
+          giveawaysResult,
+          claimsResult
+        ] = await Promise.all([
+          client.rpc("get_student_giveaways"),
+          client.rpc("get_my_giveaway_claims")
+        ]);
+
+        if (giveawaysResult.error) {
+          statusText.textContent =
+            "Could not load giveaways: " +
+            giveawaysResult.error.message;
+          return;
+        }
+
+        if (claimsResult.error) {
+          statusText.textContent =
+            "Could not load claims: " +
+            claimsResult.error.message;
+          return;
+        }
+
+        const giveaways = giveawaysResult.data || [];
+        const claims = claimsResult.data || [];
+
+        const claimsByGiveaway = new Map(
+          claims.map(claim => [claim.giveaway_id, claim])
+        );
+
+        statusText.textContent = "";
+
+        if (giveaways.length === 0) {
+          statusText.textContent = "There are no giveaways yet.";
+        }
+
+        for (const giveaway of giveaways) {
+          const card = document.createElement("article");
+          card.className = "giveaway-card";
+
+          const active = giveaway.status === "active";
+          const awaiting = giveaway.status === "awaiting_draw";
+          const completed = giveaway.status === "completed";
+          const entered = giveaway.has_entered;
+
+          card.innerHTML = `
+            <h3>${escapeHTML(giveaway.title)}</h3>
+
+            <p>
+              ${escapeHTML(
+                giveaway.description || "No description provided."
+              )}
+            </p>
+
+            <span class="prize">
+              ${escapeHTML(prizeName(giveaway.prize_rank))}
+            </span>
+
+            <p>Winners: ${Number(giveaway.winner_count)}</p>
+            <p>Entries: ${Number(giveaway.entry_count)}</p>
+
+            <p class="muted"
+               data-countdown="${escapeHTML(giveaway.ends_at)}">
+            </p>
+
+            <p>Status: ${escapeHTML(statusName(giveaway.status))}</p>
+
+            <div class="action"></div>
+            <div class="winner-container"></div>
+          `;
+
+          const action = card.querySelector(".action");
+
+          if (active && !entered) {
+            const button = document.createElement("button");
+            button.textContent = "Enter Giveaway";
+
+            button.addEventListener("click", () =>
+              enterGiveaway(giveaway.giveaway_id, button)
+            );
+
+            action.appendChild(button);
+
+          } else if (active && entered) {
+            action.innerHTML =
+              '<p class="success-text">✓ You have entered</p>';
+
+          } else if (awaiting) {
+            action.textContent =
+              "Waiting for an authorised draw";
+
+          } else if (completed) {
+            action.textContent = "Giveaway completed";
+
+            const claim = claimsByGiveaway.get(
+              giveaway.giveaway_id
+            );
+
+            if (claim) {
+              const claimBox = document.createElement("div");
+              claimBox.className = "claim-box";
+
+              const heading = document.createElement("h4");
+              heading.textContent = "Your Prize";
+              claimBox.appendChild(heading);
+
+              const status = document.createElement("p");
+              status.textContent =
+                "Claim status: " + statusName(claim.status);
+              claimBox.appendChild(status);
+
+              if (claim.status === "pending") {
+                const button = document.createElement("button");
+                button.textContent = "Claim Prize";
+
+                button.addEventListener("click", () =>
+                  claimPrize(giveaway.giveaway_id, button)
+                );
+
+                claimBox.appendChild(button);
+
+              } else {
+                const note = document.createElement("p");
+                note.className = "muted";
+                note.textContent =
+                  "Your claim has already been submitted.";
+                claimBox.appendChild(note);
+              }
+
+              card.querySelector(".winner-container")
+                .appendChild(claimBox);
+            }
+          }
+
+          list.appendChild(card);
+
+          if (completed) {
+            await loadWinners(
+              giveaway.giveaway_id,
+              card.querySelector(".winner-container")
+            );
+          }
+        }
+
+        await loadMyClaims();
+        updateCountdowns();
+
+      } catch (error) {
+        statusText.textContent =
+          "Something went wrong: " + error.message;
+
+      } finally {
+        loading = false;
+      }
+    }
+
+    function updateCountdowns() {
+      document.querySelectorAll("[data-countdown]").forEach(element => {
+        element.textContent = countdown(element.dataset.countdown);
+      });
+    }
+
+    async function start() {
+      const { data, error } = await client.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.href = "auth.html";
+        return;
+      }
+
+      currentUser = data.user;
+
+      await loadGiveaways();
+
+      setInterval(updateCountdowns, 30000);
+    }
+
+    start();
+  </script>
+</body>
+</html>

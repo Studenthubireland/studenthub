@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Hub - Moderation History</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<style>
+main{max-width:950px;margin:35px auto;padding:15px}
+.panel,.log{background:#111;border:1px solid #333;border-radius:12px;padding:18px;margin:12px 0}
+.log{background:#191919}
+.muted{color:#999}
+button{padding:10px 15px;border:0;border-radius:7px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h2>Student Hub</h2>
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="general.html">General</a>
+<a href="admin.html">Staff Dashboard</a>
+<a href="account.html">Account</a>
+</nav>
+</header>
+
+<main>
+<h1>Moderation History</h1>
+<p class="muted">Private Owner-only record of staff moderation actions.</p>
+
+<section class="panel">
+<button id="refresh">Refresh History</button>
+<p id="status">Checking Owner permissions...</p>
+</section>
+
+<div id="history"></div>
+</main>
+
+<script>
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function loadHistory(){
+const status=document.getElementById("status");
+const history=document.getElementById("history");
+status.textContent="Checking account...";
+history.replaceChildren();
+
+const {data:userData,error:userError}=await client.auth.getUser();
+if(userError||!userData.user){
+location.href="auth.html";
+return;
+}
+
+const {data:profile,error:profileError}=await client
+.from("profiles")
+.select("staff_role")
+.eq("id",userData.user.id)
+.single();
+
+if(profileError||!profile||profile.staff_role!=="owner"){
+status.textContent="Access denied. Only the Owner can view this page.";
+return;
+}
+
+status.textContent="Loading moderation history...";
+
+const {data,error}=await client.rpc("get_owner_moderation_history");
+
+if(error){
+status.textContent="Could not load history: "+error.message;
+return;
+}
+
+if(!data||data.length===0){
+status.textContent="No moderation actions recorded yet.";
+return;
+}
+
+status.textContent=data.length+" moderation action(s) recorded.";
+
+data.forEach(entry=>{
+const card=document.createElement("section");
+card.className="log";
+
+const heading=document.createElement("h3");
+heading.textContent="Message deleted";
+
+const moderator=document.createElement("p");
+moderator.textContent="Staff member: "+(entry.moderator_username||"Unknown");
+
+const role=document.createElement("p");
+role.textContent="Staff role: "+entry.moderator_role;
+
+const message=document.createElement("p");
+message.textContent="Message ID: "+entry.message_id;
+
+const reason=document.createElement("p");
+reason.textContent="Reason: "+entry.reason;
+
+const date=document.createElement("p");
+date.className="muted";
+date.textContent="Date: "+new Date(entry.action_date).toLocaleString();
+
+card.append(heading,moderator,role,message,reason,date);
+history.appendChild(card);
+});
+}
+
+document.getElementById("refresh").onclick=loadHistory;
+loadHistory();
+</script>
+</body>
+</html>

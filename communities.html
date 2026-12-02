@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Hub - Communities</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<style>
+.community-page{max-width:1050px;margin:30px auto;padding:15px}
+.panel,.community-card,.post,.invitation,.member{
+ background:#111;border:1px solid #333;border-radius:12px;padding:17px;margin:12px 0
+}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;margin:8px 0;background:#080808;color:white;border:1px solid #555;border-radius:7px}
+textarea{min-height:90px;resize:vertical}
+button{padding:10px 14px;border:0;border-radius:7px;cursor:pointer;background:white;color:black;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#292929;color:white;border:1px solid #555}
+.danger{background:#762727;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.muted{color:#999;font-size:13px}
+.badge{display:inline-block;padding:3px 7px;border-radius:5px;font-size:11px;background:#333;margin:3px}
+.owner{background:#71551d;color:white}
+.admin{background:#315c9c;color:white}
+.helper{background:#46405f;color:white}
+.free{background:#444;color:white}
+.basic{background:#245d9c;color:white}
+.premium{color:#ddd;border:1px solid #888}
+.post-content{white-space:pre-wrap;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.status{min-height:20px;color:#aaa;font-size:13px}
+.section-title{margin-top:30px}
+.member-list{display:flex;flex-wrap:wrap;gap:8px}
+.member{margin:0;flex:1 1 190px}
+.comment{background:#1b1b1b;padding:10px;border-radius:8px;margin:8px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Student Hub</h2>
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="homework.html">Homework Bot</a>
+<a href="plans.html">Plans</a>
+<a href="giveaways.html">Giveaways</a>
+<a href="account.html">Account</a>
+<a href="general.html">General</a>
+<a href="communities.html">Communities</a>
+<a href="admin.html">Staff Dashboard</a>
+</nav>
+</header>
+
+<main class="community-page">
+<h1>Communities</h1>
+<p class="muted">Create private communities and study together with invited members.</p>
+
+<section class="panel">
+<h2>Your Communities</h2>
+<div id="communities">Loading communities...</div>
+</section>
+
+<section class="panel">
+<h2>Create a Community</h2>
+<input id="newName" maxlength="60" placeholder="Community name">
+<textarea id="newDescription" maxlength="500" placeholder="Description (optional)"></textarea>
+<button id="createButton">Create Community</button>
+<p class="status" id="createStatus"></p>
+</section>
+
+<section class="panel">
+<h2>Invitations</h2>
+<div id="invitations">Loading invitations...</div>
+</section>
+
+<section id="communityArea" class="hidden">
+<div class="panel">
+<h2 id="communityTitle"></h2>
+<p id="communityDescription" class="muted"></p>
+<button class="secondary" id="backButton">← Back to Communities</button>
+<button class="secondary" id="leaveButton">Leave Community</button>
+</div>
+
+<section class="panel" id="invitePanel">
+<h2>Invite a Member</h2>
+<input id="inviteUsername" maxlength="30" placeholder="Exact username">
+<button id="searchButton">Find Account</button>
+<div id="searchResult"></div>
+<p class="status" id="inviteStatus"></p>
+</section>
+
+<section class="panel">
+<h2>Members</h2>
+<div id="members" class="member-list">Loading members...</div>
+</section>
+
+<section class="panel">
+<h2>Create a Post</h2>
+<textarea id="newPost" maxlength="3000" placeholder="Share something with your community..."></textarea>
+<button id="postButton">Publish Post</button>
+<p class="status" id="postStatus"></p>
+</section>
+
+<h2 class="section-title">Community Posts</h2>
+<div id="posts">Loading posts...</div>
+</section>
+
+</main>
+
+<script>
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentCommunity = null;
+let isCreator = false;
+let currentMembers = [];
+
+const $ = id => document.getElementById(id);
+
+function element(tag,text,className){
+ const e=document.createElement(tag);
+ if(text!==undefined)e.textContent=text;
+ if(className)e.className=className;
+ return e;
+}
+
+function addBadge(parent,text,type){
+ parent.appendChild(element("span",text,"badge "+type));
+}
+
+function showStatus(id,message){
+ $(id).textContent=message;
+}
+
+async function rpc(name,args={}){
+ const result=await client.rpc(name,args);
+ if(result.error)throw result.error;
+ return result.data;
+}
+
+async function start(){
+ const {data,error}=await client.auth.getUser();
+ if(error||!data.user){
+  location.href="auth.html";
+  return;
+ }
+ currentUser=data.user;
+ await Promise.all([loadCommunities(),loadInvitations()]);
+}
+
+async function loadCommunities(){
+ const box=$("communities");
+ box.textContent="Loading...";
+ try{
+  const rows=await rpc("get_my_communities");
+  box.replaceChildren();
+  if(!rows||!rows.length){
+   box.textContent="You haven't joined any communities yet.";
+   return;
+  }
+  rows.forEach(c=>{
+   const card=element("article",undefined,"community-card");
+   card.appendChild(element("h3",c.community_name));
+   card.appendChild(element("p",c.community_description||"No description.","muted"));
+   const open=element("button","Open Community");
+   open.onclick=()=>openCommunity(c);
+   card.appendChild(open);
+   box.appendChild(card);
+  });
+ }catch(e){box.textContent="Could not load communities: "+e.message;}
+}
+
+async function loadInvitations(){
+ const box=$("invitations");
+ box.textContent="Loading...";
+ try{
+  const rows=await rpc("get_my_community_invitations");
+  box.replaceChildren();
+  if(!rows||!rows.length){
+   box.textContent="You have no pending invitations.";
+   return;
+  }
+  rows.forEach(inv=>{
+   const card=element("article",undefined,"invitation");
+   card.appendChild(element("h3",inv.community_name));
+   card.appendChild(element("p",inv.community_description||"No description.","muted"));
+   card.appendChild(element("p","Invited by "+(inv.invited_by_username||"a member"),"muted"));
+
+   const accept=element("button","Accept");
+   const decline=element("button","Decline","secondary");
+
+   accept.onclick=async()=>{
+    accept.disabled=true;
+    try{
+     await rpc("accept_community_invitation",{p_invitation_id:inv.invitation_id});
+     await loadInvitations();
+     await loadCommunities();
+    }catch(e){alert(e.message);accept.disabled=false;}
+   };
+
+   decline.onclick=async()=>{
+    decline.disabled=true;
+    try{
+     await rpc("decline_community_invitation",{p_invitation_id:inv.invitation_id});
+     await loadInvitations();
+    }catch(e){alert(e.message);decline.disabled=false;}
+   };
+
+   card.append(accept,decline);
+   box.appendChild(card);
+  });
+ }catch(e){box.textContent="Could not load invitations: "+e.message;}
+}
+
+$("createButton").onclick=async()=>{
+ const name=$("newName").value.trim();
+ const description=$("newDescription").value.trim();
+ if(!name){showStatus("createStatus","Enter a community name.");return;}
+ const button=$("createButton");
+ button.disabled=true;
+ try{
+  await rpc("create_community",{
+   p_name:name,
+   p_description:description||null
+  });
+  $("newName").value="";
+  $("newDescription").value="";
+  showStatus("createStatus","Community created!");
+  await loadCommunities();
+ }catch(e){showStatus("createStatus","Error: "+e.message);}
+ button.disabled=false;
+};
+
+async function openCommunity(c){
+ currentCommunity=c;
+ isCreator=c.creator_id===currentUser.id;
+ $("communityTitle").textContent=c.community_name;
+ $("communityDescription").textContent=c.community_description||"No description.";
+ $("communities").parentElement.classList.add("hidden");
+ $("communityArea").classList.remove("hidden");
+ $("invitePanel").classList.toggle("hidden",!isCreator);
+ $("leaveButton").classList.toggle("hidden",isCreator);
+ $("searchResult").replaceChildren();
+ $("inviteUsername").value="";
+ await Promise.all([loadMembers(),loadPosts()]);
+}
+
+$("backButton").onclick=()=>{
+ $("communityArea").classList.add("hidden");
+ $("communities").parentElement.classList.remove("hidden");
+ currentCommunity=null;
+ loadCommunities();
+};
+
+async function loadMembers(){
+ const box=$("members");
+ box.textContent="Loading members...";
+ try{
+  currentMembers=await rpc("get_community_members_v2",{
+   p_community_id:currentCommunity.community_id
+  });
+  box.replaceChildren();
+
+  currentMembers.forEach(m=>{
+   const card=element("div",undefined,"member");
+   card.appendChild(element("strong",m.username||"Student"));
+
+   if(m.staff_role==="owner")addBadge(card,"♛ OWNER","owner");
+   else if(m.staff_role==="admin")addBadge(card,"✦ ADMIN","admin");
+   else if(m.staff_role==="helper")addBadge(card,"♢ HELPER","helper");
+
+   addBadge(card,(m.subscription_rank||"free").toUpperCase(),
+    (m.subscription_rank||"free").toLowerCase());
+
+   addBadge(card,m.role.toUpperCase(),"");
+
+   if(isCreator&&m.user_id!==currentUser.id){
+    const remove=element("button","Remove","danger");
+    remove.onclick=async()=>{
+     if(!confirm("Remove "+m.username+" from this community?"))return;
+     remove.disabled=true;
+     try{
+      await rpc("manage_community_member",{
+       p_community_id:currentCommunity.community_id,
+       p_target_user_id:m.user_id,
+       p_action:"remove"
+      });
+      await loadMembers();
+     }catch(e){alert(e.message);remove.disabled=false;}
+    };
+    card.appendChild(remove);
+   }
+   box.appendChild(card);
+  });
+ }catch(e){box.textContent="Could not load members: "+e.message;}
+}
+
+$("searchButton").onclick=async()=>{
+ const username=$("inviteUsername").value.trim();
+ const box=$("searchResult");
+ box.replaceChildren();
+ showStatus("inviteStatus","");
+ if(username.length<3){
+  showStatus("inviteStatus","Enter at least 3 characters.");
+  return;
+ }
+ $("searchButton").disabled=true;
+ try{
+  const rows=await rpc("search_community_users",{p_username:username});
+  if(!rows||!rows.length){
+   box.textContent="No searchable account found with that exact username.";
+   return;
+  }
+  const user=rows[0];
+  const result=element("div",undefined,"member");
+  result.appendChild(element("strong",user.username));
+  const invite=element("button","Send Invitation");
+  invite.onclick=async()=>{
+   invite.disabled=true;
+   try{
+    await rpc("invite_to_community",{
+     p_community_id:currentCommunity.community_id,
+     p_user_id:user.user_id
+    });
+    showStatus("inviteStatus","Invitation sent!");
+    box.replaceChildren(element("p","Invitation sent to "+user.username));
+   }catch(e){showStatus("inviteStatus","Error: "+e.message);invite.disabled=false;}
+  };
+  result.appendChild(invite);
+  box.appendChild(result);
+ }catch(e){showStatus("inviteStatus","Error: "+e.message);}
+ finally{$("searchButton").disabled=false;}
+};
+
+$("leaveButton").onclick=async()=>{
+ if(!currentCommunity)return;
+ if(!confirm("Are you sure you want to leave this community?"))return;
+ $("leaveButton").disabled=true;
+ try{
+  await rpc("leave_community",{p_community_id:currentCommunity.community_id});
+  $("communityArea").classList.add("hidden");
+  $("communities").parentElement.classList.remove("hidden");
+  currentCommunity=null;
+  await loadCommunities();
+ }catch(e){alert(e.message);}
+ $("leaveButton").disabled=false;
+};
+
+$("postButton").onclick=async()=>{
+ const content=$("newPost").value.trim();
+ if(!content){showStatus("postStatus","Write something first.");return;}
+ $("postButton").disabled=true;
+ try{
+  await rpc("create_community_post",{
+   p_community_id:currentCommunity.community_id,
+   p_content:content
+  });
+  $("newPost").value="";
+  showStatus("postStatus","Post published!");
+  await loadPosts();
+ }catch(e){showStatus("postStatus","Error: "+e.message);}
+ $("postButton").disabled=false;
+};
+
+async function loadPosts(){
+ const box=$("posts");
+ box.textContent="Loading posts...";
+ try{
+  const rows=await rpc("get_community_posts",{
+   p_community_id:currentCommunity.community_id
+  });
+  box.replaceChildren();
+  if(!rows||!rows.length){
+   box.textContent="No posts yet.";
+   return;
+  }
+  rows.forEach(p=>{
+   const card=element("article",undefined,"post");
+   const meta=element("div",(p.author_username||"Student")+" · "+new Date(p.created_at).toLocaleString(),"muted");
+   card.appendChild(meta);
+   card.appendChild(element("p",p.content,"post-content"));
+
+   const own=p.author_id===currentUser.id;
+   const canDelete=own||isCreator;
+
+   if(own||canDelete){
+    const actions=element("div",undefined,"actions");
+
+    if(own){
+     const edit=element("button","Edit","secondary");
+     edit.onclick=()=>editContent("post",p.post_id,p.content);
+     actions.appendChild(edit);
+    }
+
+    if(canDelete){
+     const del=element("button","Delete","danger");
+     del.onclick=()=>manageContent("post",p.post_id,"delete");
+     actions.appendChild(del);
+    }
+    card.appendChild(actions);
+   }
+
+   const commentArea=element("div");
+   commentArea.appendChild(element("h3","Comments"));
+   const comments=element("div");
+   comments.id="comments-"+p.post_id;
+   commentArea.appendChild(comments);
+
+   const input=element("textarea");
+   input.maxLength=1500;
+   input.placeholder="Write a comment...";
+   const send=element("button","Comment");
+   send.onclick=async()=>{
+    const content=input.value.trim();
+    if(!content)return;
+    send.disabled=true;
+    try{
+     await rpc("create_community_comment",{
+      p_post_id:p.post_id,
+      p_content:content
+     });
+     input.value="";
+     await loadComments(p.post_id);
+    }catch(e){alert(e.message);}
+    send.disabled=false;
+   };
+   commentArea.append(input,send);
+   card.appendChild(commentArea);
+   box.appendChild(card);
+   loadComments(p.post_id);
+  });
+ }catch(e){box.textContent="Could not load posts: "+e.message;}
+}
+
+async function loadComments(postId){
+ const box=$("comments-"+postId);
+ if(!box)return;
+ box.textContent="Loading comments...";
+ try{
+  const rows=await rpc("get_community_comments",{p_post_id:postId});
+  box.replaceChildren();
+  rows.forEach(c=>{
+   const item=element("div",undefined,"comment");
+   item.appendChild(element("strong",c.author_username||"Student"));
+   item.appendChild(element("p",c.content,"post-content"));
+   const own=c.author_id===currentUser.id;
+   if(own||isCreator){
+    const actions=element("div",undefined,"actions");
+    if(own){
+     const edit=element("button","Edit","secondary");
+     edit.onclick=()=>editContent("comment",c.comment_id,c.content,postId);
+     actions.appendChild(edit);
+    }
+    const del=element("button","Delete","danger");
+    del.onclick=()=>manageContent("comment",c.comment_id,"delete",postId);
+    actions.appendChild(del);
+    item.appendChild(actions);
+   }
+   box.appendChild(item);
+  });
+  if(!rows.length)box.textContent="No comments yet.";
+ }catch(e){box.textContent="Could not load comments: "+e.message;}
+}
+
+async function editContent(type,id,oldContent,postId){
+ const content=prompt("Edit your content:",oldContent);
+ if(content===null)return;
+ if(!content.trim())return alert("Content cannot be empty.");
+ try{
+  if(type==="post"){
+   await rpc("manage_community_post",{
+    p_post_id:id,p_action:"edit",p_new_content:content.trim()
+   });
+   await loadPosts();
+  }else{
+   await rpc("manage_community_comment",{
+    p_comment_id:id,p_action:"edit",p_new_content:content.trim()
+   });
+   await loadComments(postId);
+  }
+ }catch(e){alert(e.message);}
+}
+
+async function manageContent(type,id,action,postId){
+ if(!confirm("Delete this "+type+"?"))return;
+ try{
+  if(type==="post"){
+   await rpc("manage_community_post",{p_post_id:id,p_action:action});
+   await loadPosts();
+  }else{
+   await rpc("manage_community_comment",{p_comment_id:id,p_action:action});
+   await loadComments(postId);
+  }
+ }catch(e){alert(e.message);}
+}
+
+start();
+</script>
+</body>
+</html>

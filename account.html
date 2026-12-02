@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Hub - My Account</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        .account-container { max-width:850px; margin:auto; }
+        .account-card {
+            background:#111;
+            border:1px solid #333;
+            border-radius:15px;
+            padding:30px;
+            margin-bottom:25px;
+        }
+        .account-card h2 { margin-bottom:20px; }
+        .account-row {
+            display:flex;
+            justify-content:space-between;
+            gap:20px;
+            padding:15px 0;
+            border-bottom:1px solid #292929;
+        }
+        .account-row span:first-child { color:#999; }
+        .account-row span:last-child {
+            font-weight:bold;
+            text-align:right;
+        }
+        .account-button { margin-top:20px; }
+        #message { color:#aaa; margin-top:15px; }
+        .usage-track {
+            width:100%;
+            height:14px;
+            background:#292929;
+            border-radius:20px;
+            overflow:hidden;
+            margin-top:12px;
+        }
+        #usageBar {
+            width:0%;
+            height:100%;
+            background:white;
+            border-radius:20px;
+            box-shadow:0 0 12px #ffffff90;
+        }
+        .usage-heading {
+            display:flex;
+            justify-content:space-between;
+            gap:15px;
+            margin-top:25px;
+        }
+        .owner-plan {
+            color:white;
+            text-shadow:0 0 12px white;
+            font-size:19px;
+        }
+        .unlimited {
+            color:#fff;
+            font-weight:bold;
+            text-shadow:0 0 12px #ffffff90;
+        }
+        .owner-banner {
+            border:1px solid #777;
+            box-shadow:0 0 20px #ffffff15;
+        }
+        .hidden { display:none; }
+    </style>
+</head>
+
+<body>
+<header>
+    <h2>Student Hub</h2>
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="homework.html">Homework Bot</a>
+        <a href="plans.html">Plans</a>
+        <a href="account.html">Account</a>
+    </nav>
+    <button id="logoutButton">Log Out</button>
+</header>
+
+<main>
+<div class="account-container">
+
+    <section class="welcome owner-banner">
+        <h1>👑 My Account</h1>
+        <p>Manage your Student Hub account.</p>
+    </section>
+
+    <br>
+
+    <section class="account-card">
+        <h2>Profile Information</h2>
+        <div class="account-row">
+            <span>Username</span>
+            <span id="username">Loading...</span>
+        </div>
+        <div class="account-row">
+            <span>Email</span>
+            <span id="email">Loading...</span>
+        </div>
+        <div class="account-row">
+            <span>Staff Rank</span>
+            <span id="staffRole">Loading...</span>
+        </div>
+    </section>
+
+    <section class="account-card">
+        <h2>My Subscription</h2>
+        <div class="account-row">
+            <span>Current Plan</span>
+            <span id="plan">Loading...</span>
+        </div>
+        <div class="account-row">
+            <span>Trial Expiry</span>
+            <span id="expiry">Loading...</span>
+        </div>
+        <div class="account-row">
+            <span>Trial Status</span>
+            <span id="trialStatus">Loading...</span>
+        </div>
+        <a href="plans.html">
+            <button class="account-button">View Plans</button>
+        </a>
+    </section>
+
+    <section class="account-card">
+        <h2>AI Usage</h2>
+
+        <div id="ownerUnlimited" class="hidden">
+            <h1 class="unlimited">∞ Unlimited AI Questions</h1>
+            <p>You have unlimited Student Hub AI access.</p>
+        </div>
+
+        <div id="normalUsage">
+            <div class="account-row">
+                <span>Questions Used Today</span>
+                <span id="used">Loading...</span>
+            </div>
+            <div class="account-row">
+                <span>Daily Question Limit</span>
+                <span id="limit">Loading...</span>
+            </div>
+            <div class="account-row">
+                <span>Questions Remaining</span>
+                <span id="remaining">Loading...</span>
+            </div>
+
+            <div class="usage-heading">
+                <strong>Daily Usage</strong>
+                <span id="usagePercentage">0%</span>
+            </div>
+            <div class="usage-track">
+                <div id="usageBar"></div>
+            </div>
+        </div>
+
+        <p id="message"></p>
+
+        <a href="homework.html">
+            <button class="account-button">Open Homework Bot</button>
+        </a>
+    </section>
+
+</div>
+</main>
+
+<script>
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function loadAccount() {
+    const message = document.getElementById("message");
+
+    const { data: { user }, error: authError } =
+        await client.auth.getUser();
+
+    if (authError || !user) {
+        window.location.href = "auth.html";
+        return;
+    }
+
+    document.getElementById("username").textContent =
+        user.user_metadata?.username || "Student";
+
+    document.getElementById("email").textContent =
+        user.email || "Unavailable";
+
+    const { data: profile, error: profileError } =
+        await client
+            .from("profiles")
+            .select("staff_role,subscription_rank")
+            .eq("id", user.id)
+            .maybeSingle();
+
+    if (profileError || !profile) {
+        message.textContent = "Could not load your account details.";
+        return;
+    }
+
+    const role = profile.staff_role || "student";
+    const isOwner = role === "owner";
+
+    const staffLabels = {
+        owner: "♛ OWNER",
+        admin: "✦ ADMIN",
+        helper: "♢ HELPER",
+        student: "STUDENT"
+    };
+
+    document.getElementById("staffRole").textContent =
+        staffLabels[role] || "STUDENT";
+
+    const { data: planData, error: planError } =
+        await client.rpc("get_my_homework_plan");
+
+    if (planError || !planData) {
+        document.getElementById("plan").textContent = "Could not load";
+        document.getElementById("expiry").textContent = "Unavailable";
+        document.getElementById("trialStatus").textContent = "Unavailable";
+        message.textContent = "Could not load subscription details.";
+        return;
+    }
+
+    const plan = Array.isArray(planData) ? planData[0] : planData;
+
+    // Staff roles do not overwrite subscription ranks.
+    const subscriptionName = isOwner
+        ? "OWNER"
+        : (profile.subscription_rank || plan.plan || "free").toUpperCase();
+
+    document.getElementById("plan").textContent = subscriptionName;
+
+    if (isOwner) {
+        document.getElementById("plan").className = "owner-plan";
+        document.getElementById("expiry").textContent = "Not applicable";
+        document.getElementById("trialStatus").textContent = "Not applicable";
+        document.getElementById("ownerUnlimited").classList.remove("hidden");
+        document.getElementById("normalUsage").classList.add("hidden");
+        message.textContent = "Owner account active.";
+        return;
+    }
+
+    document.getElementById("expiry").textContent =
+        plan.trial_ends_at
+            ? new Date(plan.trial_ends_at).toLocaleString()
+            : "Not applicable";
+
+    document.getElementById("trialStatus").textContent =
+        plan.trial_active === true
+            ? "Active"
+            : plan.plan === "trial"
+                ? "Expired"
+                : "Not applicable";
+
+    const { data: usageData, error: usageError } =
+        await client.rpc("check_ai_access");
+
+    if (usageError || !usageData) {
+        message.textContent = "Could not load AI usage.";
+        return;
+    }
+
+    const usage = Array.isArray(usageData)
+        ? usageData[0]
+        : usageData;
+
+    const used = Number(usage.used ?? 0);
+    const limit = Number(usage.limit ?? 0);
+    const remaining = Number(usage.remaining ?? 0);
+
+    document.getElementById("used").textContent = used;
+    document.getElementById("limit").textContent = limit;
+    document.getElementById("remaining").textContent = remaining;
+
+    const percentage = limit > 0
+        ? Math.min(100, used / limit * 100)
+        : 0;
+
+    document.getElementById("usageBar").style.width =
+        percentage + "%";
+
+    document.getElementById("usagePercentage").textContent =
+        Math.round(percentage) + "%";
+
+    message.textContent = "Your AI usage is up to date.";
+}
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+            alert("Could not log out. Please try again.");
+            return;
+        }
+
+        window.location.href = "auth.html";
+    });
+
+loadAccount();
+</script>
+
+</body>
+</html>

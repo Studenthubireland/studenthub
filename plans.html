@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Student Hub - Plans</title>
+    <title>StudentHub - Plans</title>
 
     <link rel="stylesheet" href="style.css">
 
@@ -13,170 +13,353 @@
     <script src="supabase.js"></script>
 
     <style>
-        body {
-            background: #080808;
-            color: white;
-        }
+        /* PLANS PAGE — AURORA */
 
-        .plans-container {
-            max-width: 1200px;
-            margin: 50px auto;
-            padding: 20px;
+        .plans-page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 55px 5%;
         }
 
         .plans-heading {
             text-align: center;
-            margin-bottom: 45px;
+            margin-bottom: 42px;
+        }
+
+        .plans-eyebrow {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
         }
 
         .plans-heading h1 {
-            font-size: 42px;
-            text-shadow: 0 0 18px #ffffff55;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 850;
+            line-height: 1.2;
+            background: linear-gradient(
+                110deg,
+                #ffffff,
+                var(--aurora-mint),
+                #A88AE3
+            );
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
         }
 
         .plans-heading p {
-            color: #aaa;
-            margin-top: 12px;
+            color: var(--muted);
+            margin-top: 14px;
+            font-size: 15px;
         }
 
+        /* ACCOUNT STATUS */
+
         .trial-status {
+            position: relative;
+            overflow: hidden;
+            max-width: 850px;
+            margin: 0 auto 45px;
+            padding: 27px 30px;
             text-align: center;
-            background: #111;
-            border: 1px solid #444;
-            padding: 25px;
-            border-radius: 15px;
-            margin-bottom: 40px;
-            box-shadow: 0 0 20px #ffffff0c;
+
+            background:
+                radial-gradient(
+                    circle at 10% 100%,
+                    rgba(73, 48, 120, 0.22),
+                    transparent 45%
+                ),
+                radial-gradient(
+                    circle at 90% 0%,
+                    rgba(54, 201, 176, 0.12),
+                    transparent 45%
+                ),
+                var(--surface);
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .account-icon {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 12px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: var(--primary);
+            background: rgba(54, 201, 176, 0.1);
+            border: 1px solid rgba(54, 201, 176, 0.2);
+        }
+
+        .account-icon svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .trial-status h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
         }
 
         #currentPlan {
-            color: #bbb;
-            margin-top: 10px;
+            color: var(--muted);
+            font-size: 14px;
         }
 
         #trialCountdown {
-            font-size: 25px;
-            font-weight: bold;
-            margin-top: 15px;
+            color: var(--primary);
+            font-size: 21px;
+            font-weight: 800;
+            margin-top: 12px;
         }
+
+        /* PLAN GRID */
 
         .plans-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 22px;
+            align-items: stretch;
         }
 
         .plan-card {
-            background: #111;
-            border: 1px solid #333;
-            padding: 28px;
-            border-radius: 16px;
-            transition: 0.3s;
             position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
+            min-width: 0;
+
+            padding: 29px;
+
+            background: var(--card-gradient);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .plan-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gradient);
+            opacity: 0.35;
         }
 
         .plan-card:hover {
-            border-color: white;
-            box-shadow: 0 0 25px #ffffff20;
             transform: translateY(-5px);
+            border-color: var(--border-hover);
+            box-shadow:
+                0 15px 40px rgba(54, 201, 176, 0.08),
+                0 0 25px rgba(73, 48, 120, 0.12);
         }
 
         .plan-card.featured {
-            border-color: white;
-            box-shadow: 0 0 22px #ffffff18;
+            border-color: rgba(54, 201, 176, 0.5);
+            box-shadow:
+                0 0 30px rgba(54, 201, 176, 0.09),
+                var(--shadow);
+        }
+
+        .plan-card.featured::before {
+            opacity: 1;
+        }
+
+        .plan-tag {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            max-width: 100%;
+
+            padding: 6px 11px;
+            margin-bottom: 18px;
+
+            border-radius: 30px;
+            border: 1px solid rgba(54, 201, 176, 0.25);
+            background: rgba(54, 201, 176, 0.09);
+
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
         }
 
         .plan-card h2 {
             font-size: 25px;
+            font-weight: 800;
         }
 
         .plan-description {
-            color: #999;
-            margin-top: 8px;
-            min-height: 40px;
+            min-height: 48px;
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
         }
 
         .price {
-            font-size: 34px;
-            font-weight: bold;
             margin: 22px 0;
+            font-size: 38px;
+            font-weight: 850;
+            letter-spacing: -1px;
+            color: var(--text);
         }
 
         .price span {
-            font-size: 14px;
-            color: #999;
-            font-weight: normal;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        .plan-divider {
+            height: 1px;
+            margin-bottom: 18px;
+            background: var(--border);
         }
 
         .plan-card ul {
-            color: #ccc;
-            padding-left: 20px;
-            line-height: 2;
             flex: 1;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .plan-card li {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 12px;
+        }
+
+        .plan-card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--primary);
+            font-weight: 900;
         }
 
         .plan-card button {
             width: 100%;
-            padding: 13px;
+            min-height: 46px;
             margin-top: 25px;
-            background: white;
-            color: black;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
+            padding: 12px 16px;
+
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
         }
 
-        .plan-card button:hover {
-            background: #ccc;
-            box-shadow: 0 0 15px #ffffff55;
+        .plan-card:not(.featured) button {
+            background: rgba(54, 201, 176, 0.09);
+            color: var(--primary);
+            border: 1px solid rgba(54, 201, 176, 0.25);
+        }
+
+        .plan-card:not(.featured) button:hover {
+            background: rgba(54, 201, 176, 0.17);
+            border-color: var(--primary);
         }
 
         .plan-card button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+            transform: none;
         }
 
-        .plan-tag {
-            display: inline-block;
-            border: 1px solid #555;
-            color: #ddd;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            margin-bottom: 15px;
-            width: fit-content;
-        }
+        /* MESSAGE AND FOOTER */
 
-        .plans-note {
+        #message {
+            min-height: 24px;
+            margin-top: 25px;
             text-align: center;
-            color: #888;
-            margin-top: 35px;
+            color: var(--primary);
             font-size: 13px;
         }
 
-        #message {
+        .plans-note {
+            max-width: 650px;
+            margin: 35px auto 0;
             text-align: center;
-            margin-top: 25px;
-            color: #ddd;
+            color: var(--muted-dark);
+            font-size: 12px;
+            line-height: 1.8;
         }
 
-        @media (max-width: 900px) {
+        .plans-back {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .plans-back a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .plans-back a:hover {
+            color: var(--primary);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1000px) {
             .plans-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .plan-card:last-child {
+                grid-column: 1 / -1;
+                max-width: 600px;
+                width: 100%;
+                justify-self: center;
             }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 650px) {
+            .plans-page {
+                padding: 35px 5%;
+            }
+
             .plans-grid {
                 grid-template-columns: 1fr;
             }
 
-            .plans-heading h1 {
-                font-size: 32px;
+            .plan-card:last-child {
+                grid-column: auto;
+                max-width: none;
+            }
+
+            .plan-card {
+                padding: 25px;
+            }
+
+            .trial-status {
+                padding: 24px 18px;
+            }
+
+            #trialCountdown {
+                font-size: 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .plan-card {
+                transition: none;
             }
         }
     </style>
@@ -185,7 +368,7 @@
 <body>
 
 <header>
-    <h2>Student Hub</h2>
+    <h2>StudentHub</h2>
 
     <nav>
         <a href="index.html">Dashboard</a>
@@ -193,64 +376,87 @@
     </nav>
 </header>
 
-<main class="plans-container">
+<main class="plans-page">
 
     <section class="plans-heading">
+        <p class="plans-eyebrow">STUDENTHUB MEMBERSHIPS</p>
         <h1>Choose Your Plan</h1>
-        <p>Get more out of Student Hub with the plan that suits you.</p>
+        <p>Get more out of StudentHub with the plan that suits you.</p>
     </section>
 
     <section class="trial-status">
+
+        <div class="account-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+            </svg>
+        </div>
+
         <h2>Your Account</h2>
-        <p id="currentPlan">Loading your subscription...</p>
-        <div id="trialCountdown"></div>
+
+        <p id="currentPlan" aria-live="polite">
+            Loading your subscription...
+        </p>
+
+        <div id="trialCountdown" aria-live="polite"></div>
+
     </section>
 
     <section class="plans-grid">
 
         <!-- BASIC -->
+
         <article class="plan-card">
 
-            <span class="plan-tag">Basic</span>
+            <span class="plan-tag">GET STARTED</span>
 
             <h2>Basic</h2>
 
             <p class="plan-description">
-                Everything you need to get started.
+                Everything you need to get started with StudentHub.
             </p>
 
             <div class="price">
                 €3 <span>/ month</span>
             </div>
 
+            <div class="plan-divider"></div>
+
             <ul>
                 <li>30 AI questions per day</li>
-                <li>Student Hub website access</li>
+                <li>StudentHub website access</li>
                 <li>AI homework assistance</li>
                 <li>Student communities</li>
                 <li>Friends and messaging</li>
             </ul>
 
-            <button onclick="selectPlan('basic')">
+            <button type="button" onclick="selectPlan('basic')">
                 Choose Basic
             </button>
 
         </article>
 
         <!-- PREMIUM -->
+
         <article class="plan-card featured">
 
-            <span class="plan-tag">Most Features</span>
+            <span class="plan-tag">MOST FEATURES</span>
 
             <h2>Premium</h2>
 
             <p class="plan-description">
-                More AI access and browser extension features.
+                More AI access and additional Homework Bot features.
             </p>
 
             <div class="price">
                 €10 <span>/ month</span>
             </div>
+
+            <div class="plan-divider"></div>
 
             <ul>
                 <li>100 AI questions per day</li>
@@ -260,16 +466,17 @@
                 <li>All standard student features</li>
             </ul>
 
-            <button onclick="selectPlan('premium')">
+            <button type="button" onclick="selectPlan('premium')">
                 Choose Premium
             </button>
 
         </article>
 
         <!-- LIFETIME -->
+
         <article class="plan-card">
 
-            <span class="plan-tag">Limited Availability</span>
+            <span class="plan-tag">LIMITED AVAILABILITY</span>
 
             <h2>Lifetime Premium</h2>
 
@@ -281,6 +488,8 @@
                 €60 <span>/ one-time</span>
             </div>
 
+            <div class="plan-divider"></div>
+
             <ul>
                 <li>Premium features</li>
                 <li>100 AI questions per day</li>
@@ -289,7 +498,7 @@
                 <li>Only 3 lifetime spots</li>
             </ul>
 
-            <button onclick="selectPlan('founder')">
+            <button type="button" onclick="selectPlan('founder')">
                 Choose Lifetime
             </button>
 
@@ -299,10 +508,15 @@
 
     <p class="plans-note">
         Your 24-hour free trial is available to eligible new accounts.
-        Payments are not connected on this page yet.
+        Payments are not connected yet. Selecting a plan will not charge
+        you or change your subscription.
     </p>
 
-    <p id="message"></p>
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <div class="plans-back">
+        <a href="index.html">← Back to Dashboard</a>
+    </div>
 
 </main>
 
@@ -317,14 +531,17 @@
     const message = document.getElementById("message");
 
     let profile = null;
+    let countdownInterval = null;
 
     function formatPlan(plan) {
         const names = {
             trial: "Free Trial",
             free: "Free",
             basic: "Basic",
+            basic_plus: "Basic Plus",
             premium: "Premium",
-            founder: "Lifetime Premium"
+            founder: "Lifetime Premium",
+            owner: "Owner"
         };
 
         return names[plan] || plan || "Unknown";
@@ -335,7 +552,8 @@
             await client.auth.getUser();
 
         if (userError || !userData.user) {
-            currentPlan.textContent = "Please log in to view your plan.";
+            currentPlan.textContent =
+                "Please log in to view your plan.";
             return;
         }
 
@@ -348,7 +566,6 @@
         if (error || !data) {
             currentPlan.textContent =
                 "Could not load subscription information.";
-
             return;
         }
 
@@ -365,12 +582,19 @@
     }
 
     function updateCountdown(endDate) {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+
         function update() {
             const remaining =
                 new Date(endDate).getTime() - Date.now();
 
             if (remaining <= 0) {
                 trialCountdown.textContent = "Your trial has ended.";
+
+                clearInterval(countdownInterval);
+                countdownInterval = null;
                 return;
             }
 
@@ -398,7 +622,7 @@
         }
 
         update();
-        setInterval(update, 1000);
+        countdownInterval = setInterval(update, 1000);
     }
 
     function selectPlan(plan) {

@@ -68,7 +68,106 @@
         return b;
     }
 
+    // MESSAGE MENU STYLES
+    function addMessageMenuStyles() {
+        if (document.getElementById("studentHubMessageMenuStyles")) return;
+
+        const style = el("style");
+        style.id = "studentHubMessageMenuStyles";
+
+        style.textContent = `
+            .message-delete-container {
+                position: relative;
+                display: flex;
+                justify-content: flex-end;
+                margin-top: 5px;
+            }
+
+            .message-delete-toggle {
+                background: transparent;
+                border: 1px solid rgba(54,201,176,0.2);
+                color: #aab8c5;
+                border-radius: 8px;
+                padding: 2px 10px;
+                cursor: pointer;
+                font-size: 19px;
+                line-height: 1.3;
+                transition: background .2s, color .2s, border-color .2s;
+            }
+
+            .message-delete-toggle:hover {
+                color: #36C9B0;
+                background: rgba(54,201,176,0.09);
+                border-color: rgba(54,201,176,0.5);
+            }
+
+            .message-delete-menu {
+                position: absolute;
+                right: 0;
+                bottom: calc(100% + 6px);
+                z-index: 1000;
+                min-width: 185px;
+                padding: 6px;
+                background: #101923;
+                border: 1px solid rgba(54,201,176,0.3);
+                border-radius: 11px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            }
+
+            .message-delete-menu[hidden] {
+                display: none !important;
+            }
+
+            .message-delete-option {
+                display: block;
+                width: 100%;
+                padding: 10px 12px;
+                text-align: left;
+                background: transparent;
+                border: none;
+                border-radius: 7px;
+                color: #e8edf2;
+                cursor: pointer;
+                font-size: 13px;
+            }
+
+            .message-delete-option:hover {
+                background: rgba(54,201,176,0.1);
+            }
+
+            .message-delete-option.danger {
+                color: #ff7777;
+            }
+
+            .message-delete-option.danger:hover {
+                background: rgba(255,80,80,0.12);
+            }
+
+            .message-delete-toggle:focus-visible,
+            .message-delete-option:focus-visible {
+                outline: 2px solid #36C9B0;
+                outline-offset: 2px;
+            }
+        `;
+
+        document.head.append(style);
+    }
+
+    function closeMessageMenus(except = null) {
+        document.querySelectorAll(".message-delete-menu").forEach(menu => {
+            if (menu !== except) {
+                menu.hidden = true;
+                const toggle = menu.parentElement?.querySelector(
+                    ".message-delete-toggle"
+                );
+                toggle?.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
     function createInterface() {
+        addMessageMenuStyles();
+
         const toggle = button("Messages", "", async () => {
             ui.sidebar.classList.add("open");
             await refreshAll();
@@ -306,6 +405,12 @@
 
         manageOverlay.addEventListener("click", event => {
             if (event.target === manageOverlay) closeManagePopup();
+        });
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".message-delete-container")) {
+                closeMessageMenus();
+            }
         });
 
         compose.addEventListener("submit", sendMessage);
@@ -835,6 +940,104 @@
         ui.input.focus();
     }
 
+    // ==========================================
+    // MESSAGE DELETION
+    // ==========================================
+
+    async function deleteMessageForMe(messageId) {
+        closeMessageMenus();
+
+        try {
+            const { error } = await client.rpc(
+                "delete_message_for_me",
+                {
+                    p_message_id: messageId
+                }
+            );
+
+            if (error) throw error;
+
+            await loadMessages();
+            await loadConversations();
+        } catch (error) {
+            alert("Could not delete message: " + error.message);
+        }
+    }
+
+    async function deleteMessageForEveryone(messageId) {
+        closeMessageMenus();
+
+        const confirmed = confirm(
+            "Delete this message for everyone? It will disappear for all participants."
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const { data, error } = await client.rpc(
+                "delete_message_for_everyone",
+                {
+                    p_message_id: messageId
+                }
+            );
+
+            if (error) throw error;
+
+            if (data === false) {
+                throw new Error(
+                    "You can only delete your own messages, or the message has already been deleted."
+                );
+            }
+
+            await loadMessages();
+            await loadConversations();
+        } catch (error) {
+            alert("Could not delete message: " + error.message);
+        }
+    }
+
+    function createMessageDeleteMenu(message) {
+        const container = el("div", "message-delete-container");
+
+        const toggle = button("⋯", "message-delete-toggle", event => {
+            event.stopPropagation();
+
+            const wasHidden = menu.hidden;
+            closeMessageMenus();
+
+            menu.hidden = !wasHidden;
+            toggle.setAttribute("aria-expanded", String(!menu.hidden));
+        });
+
+        toggle.setAttribute("aria-label", "Message options");
+        toggle.setAttribute("aria-expanded", "false");
+
+        const menu = el("div", "message-delete-menu");
+        menu.hidden = true;
+
+        const deleteForMe = button(
+            "Delete for me",
+            "message-delete-option",
+            () => deleteMessageForMe(message.message_id)
+        );
+
+        menu.append(deleteForMe);
+
+        if (message.sender_id === currentUser.id) {
+            const deleteForEveryone = button(
+                "Delete for everyone",
+                "message-delete-option danger",
+                () => deleteMessageForEveryone(message.message_id)
+            );
+
+            menu.append(deleteForEveryone);
+        }
+
+        container.append(toggle, menu);
+
+        return container;
+    }
+
     // LOAD AND DISPLAY MESSAGES
     async function loadMessages(silent = false, refreshList = true) {
         if (!currentConversation || !currentUser) return;
@@ -879,7 +1082,11 @@
 
         ui.history.replaceChildren();
 
-        if (!messages.length) {
+        const visibleMessages = messages.filter(message =>
+            !message.is_deleted
+        );
+
+        if (!visibleMessages.length) {
             ui.history.append(
                 el("p", "messages-empty", "Start the conversation!")
             );
@@ -888,7 +1095,7 @@
             return;
         }
 
-        for (const message of messages) {
+        for (const message of visibleMessages) {
             if (requestedConversation !== currentConversation) return;
 
             const mine = message.sender_id === currentUser.id;
@@ -910,7 +1117,6 @@
                 message.profile_font
             );
 
-            // Sender name
             const sender = el(
                 "div",
                 "message-sender",
@@ -921,7 +1127,6 @@
             sender.style.fontFamily = profileFont;
             sender.style.fontWeight = "bold";
 
-            // Staff badge
             let badge = null;
 
             if (message.sender_role === "owner") {
@@ -947,19 +1152,15 @@
 
             bubble.append(sender);
 
-            // Message content
             const content = el(
                 "div",
                 "",
-                message.is_deleted
-                    ? "[Message deleted]"
-                    : message.content || ""
+                message.content || ""
             );
 
             content.style.fontFamily = profileFont;
             bubble.append(content);
 
-            // Timestamp
             const time = new Date(message.created_at).toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit"
@@ -967,10 +1168,11 @@
 
             bubble.append(el("div", "message-time", time));
 
+            bubble.append(createMessageDeleteMenu(message));
+
             ui.history.append(bubble);
 
-            // Read receipts
-            if (!mine && !message.is_deleted) {
+            if (!mine) {
                 const { error: readError } = await client.rpc(
                     "mark_message_read",
                     {
@@ -988,6 +1190,12 @@
         }
 
         if (requestedConversation !== currentConversation) return;
+
+        if (!ui.history.children.length) {
+            ui.history.append(
+                el("p", "messages-empty", "Start the conversation!")
+            );
+        }
 
         if (!silent || wasNearBottom) {
             ui.history.scrollTop = ui.history.scrollHeight;

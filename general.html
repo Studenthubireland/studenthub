@@ -4,184 +4,461 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Hub - General</title>
+<meta name="theme-color" content="#090D13">
+
+<title>StudentHub - General</title>
+
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="messages.css">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
 <style>
-.channel{max-width:900px;margin:30px auto;padding:15px}
-.panel,.message{background:#111;border:1px solid #333;border-radius:12px;padding:15px;margin:12px 0}
-.message{background:#171717}
-.message-meta{color:#aaa;font-size:13px;margin-bottom:8px}
-.message-content{white-space:pre-wrap;overflow-wrap:anywhere}
-textarea,select{width:100%;padding:12px;margin:8px 0;background:#080808;color:white;border:1px solid #555;border-radius:7px;box-sizing:border-box}
-button{padding:10px 14px;border:0;border-radius:7px;cursor:pointer;background:white;color:black}
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#292929;color:white;border:1px solid #555}
-.danger{background:#762727;color:white}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.pinned{color:#ffd76b;font-size:12px}
-.badge{display:inline-block;padding:3px 7px;border-radius:5px;font-size:11px;background:#333;margin-left:5px}
-.owner{background:#71551d;color:white}
-.admin{background:#315c9c;color:white}
-.helper{background:#46405f;color:white}
-.muted{color:#999}
+.channel {
+    width: min(100% - 32px, 950px);
+    margin: 35px auto;
+}
+
+.channel-header {
+    margin-bottom: 25px;
+}
+
+.channel-header h1 {
+    font-size: clamp(28px, 5vw, 38px);
+    margin-bottom: 8px;
+}
+
+.channel-header p {
+    color: #AAB8BC;
+}
+
+.channel-panel,
+.message {
+    background: rgba(15, 25, 30, 0.88);
+    border: 1px solid rgba(54, 201, 176, 0.16);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px 0;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.16);
+}
+
+.channel-panel h2 {
+    margin-top: 0;
+}
+
+.message {
+    background: rgba(19, 28, 34, 0.88);
+    transition: border-color .2s, transform .2s;
+}
+
+.message:hover {
+    border-color: rgba(54, 201, 176, 0.35);
+    transform: translateY(-1px);
+}
+
+.message-meta {
+    color: #AAB8BC;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.message-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+}
+
+textarea,
+select {
+    width: 100%;
+    padding: 13px;
+    margin: 9px 0;
+    background: #0B1118;
+    color: white;
+    border: 1px solid #34464C;
+    border-radius: 9px;
+    box-sizing: border-box;
+    font: inherit;
+    resize: vertical;
+}
+
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #36C9B0;
+    box-shadow: 0 0 0 3px rgba(54, 201, 176, 0.1);
+}
+
+textarea {
+    min-height: 105px;
+}
+
+button {
+    padding: 11px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    background: linear-gradient(110deg, #36C9B0, #6B9FBA);
+    color: #071311;
+    font-weight: 700;
+    transition: .2s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(54, 201, 176, .18);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.secondary {
+    background: #18252B;
+    color: #DCE8E9;
+    border-color: #34464C;
+}
+
+.danger {
+    background: #722D39;
+    color: white;
+    border-color: #91404C;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.pinned {
+    color: #36C9B0;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    margin-left: 6px;
+}
+
+.owner {
+    background: #71551d;
+    color: white;
+}
+
+.admin {
+    background: #315c9c;
+    color: white;
+}
+
+.helper {
+    background: #46405f;
+    color: white;
+}
+
+.muted {
+    color: #91A0A5;
+}
+
+.channel-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.report-form {
+    margin-top: 15px;
+    padding: 15px;
+    border: 1px solid rgba(54, 201, 176, .2);
+    border-radius: 12px;
+    background: rgba(9, 17, 22, .7);
+}
+
+.report-form p {
+    color: #36C9B0;
+}
+
+.channel-section-heading {
+    margin: 30px 0 12px;
+}
+
+.channel-section-heading p {
+    color: #91A0A5;
+    margin-top: 5px;
+}
+
+#channelStatus {
+    margin: 0;
+    color: #C5D4D6;
+}
+
+#announcementStatus,
+#sendStatus {
+    color: #36C9B0;
+    font-size: 13px;
+}
+
+.channel-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.channel-topbar a {
+    color: #36C9B0;
+    text-decoration: none;
+}
+
+.channel-topbar a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:600px) {
+    .channel {
+        width: min(100% - 22px, 950px);
+        margin: 20px auto;
+    }
+
+    .channel-panel,
+    .message {
+        padding: 15px;
+    }
+
+    .channel-status button {
+        width: 100%;
+    }
+}
 </style>
 </head>
+
 <body>
 
-<header>
-<h2>Student Hub</h2>
-<nav>
-<a href="index.html">Dashboard</a>
-<a href="homework.html">Homework Bot</a>
-<a href="plans.html">Plans</a>
-<a href="giveaways.html">Giveaways</a>
-<a href="account.html">Account</a>
-<a href="admin.html">Staff Dashboard</a>
-</nav>
+<header class="channel-topbar">
+    <div>
+        <h2>Student<span>Hub</span></h2>
+    </div>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="homework.html">Homework Bot</a>
+        <a href="plans.html">Plans</a>
+        <a href="giveaways.html">Giveaways</a>
+        <a href="account.html">Account</a>
+    </nav>
 </header>
 
 <main class="channel">
-<h1>General Channel</h1>
 
-<section class="panel">
-<p id="channelStatus">Loading channel...</p>
-<div id="staffControls" hidden>
-<button id="toggleLock">Freeze Channel</button>
-</div>
-</section>
+    <div class="channel-header">
+        <p class="welcome-label">✦ STUDENTHUB COMMUNITY</p>
+        <h1>General Channel</h1>
+        <p>Chat with other students and stay up to date with announcements.</p>
+    </div>
 
-<section class="panel" id="announcementPanel" hidden>
-<h2>📢 Announcement</h2>
-<textarea id="announcementText" maxlength="2000" placeholder="Write an announcement..."></textarea>
-<button id="postAnnouncement">Post Pinned Announcement</button>
-<p id="announcementStatus"></p>
-</section>
+    <!-- CHANNEL STATUS AND SETTINGS -->
 
-<section class="panel" id="composer">
-<h2>Send a Message</h2>
-<textarea id="messageText" maxlength="2000" placeholder="Write a message..."></textarea>
-<button id="sendMessage">Send Message</button>
-<p id="sendStatus"></p>
-</section>
+    <section class="channel-panel">
+        <div class="channel-status">
+            <div>
+                <h2>Channel Status</h2>
+                <p id="channelStatus">Loading channel...</p>
+            </div>
 
-<h2>Messages</h2>
-<div id="messages">Loading messages...</div>
+            <div id="staffControls" hidden>
+                <button id="toggleLock">Freeze Channel</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ANNOUNCEMENT SETTINGS -->
+
+    <section class="channel-panel" id="announcementPanel" hidden>
+        <h2>Announcements</h2>
+        <p class="muted">Post a pinned announcement for the channel.</p>
+
+        <textarea
+            id="announcementText"
+            maxlength="2000"
+            placeholder="Write an announcement..."
+        ></textarea>
+
+        <button id="postAnnouncement">Post Pinned Announcement</button>
+        <p id="announcementStatus"></p>
+    </section>
+
+    <!-- MESSAGE COMPOSER -->
+
+    <section class="channel-panel" id="composer">
+        <h2>Send a Message</h2>
+
+        <textarea
+            id="messageText"
+            maxlength="2000"
+            placeholder="Write a message..."
+        ></textarea>
+
+        <button id="sendMessage">Send Message</button>
+        <p id="sendStatus"></p>
+    </section>
+
+    <!-- MESSAGES -->
+
+    <div class="channel-section-heading">
+        <h2>Messages</h2>
+        <p>Recent conversations in the General channel.</p>
+    </div>
+
+    <div id="messages">Loading messages...</div>
+
 </main>
 
 <script>
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-let currentUser=null;
-let currentRole="student";
-let channelLocked=false;
-let canManageMessages=false;
-let canManageAnnouncements=false;
+let currentUser = null;
+let currentRole = "student";
+let channelLocked = false;
+let canManageMessages = false;
+let canManageAnnouncements = false;
 
-const fontMap={
-    default:"inherit",
-    arial:"Arial, sans-serif",
-    georgia:"Georgia, serif",
-    courier:'"Courier New", monospace',
-    verdana:"Verdana, sans-serif",
-    trebuchet:'"Trebuchet MS", sans-serif'
+const fontMap = {
+    default: "inherit",
+    arial: "Arial, sans-serif",
+    georgia: "Georgia, serif",
+    courier: '"Courier New", monospace',
+    verdana: "Verdana, sans-serif",
+    trebuchet: '"Trebuchet MS", sans-serif'
 };
 
-const allowedColours=[
-    "#FFFFFF","#AAAAAA","#55AAFF","#55FF55",
-    "#FFAA00","#FF55FF","#FF5555","#00FFFF"
+const allowedColours = [
+    "#FFFFFF", "#AAAAAA", "#55AAFF", "#55FF55",
+    "#FFAA00", "#FF55FF", "#FF5555", "#00FFFF"
 ];
 
-function make(tag,text,className){
-    const el=document.createElement(tag);
-    if(text!==undefined)el.textContent=text;
-    if(className)el.className=className;
+function make(tag, text, className) {
+    const el = document.createElement(tag);
+
+    if (text !== undefined) {
+        el.textContent = text;
+    }
+
+    if (className) {
+        el.className = className;
+    }
+
     return el;
 }
 
-function safeColour(value){
-    return allowedColours.includes(value)?value:"#FFFFFF";
+function safeColour(value) {
+    return allowedColours.includes(value) ? value : "#FFFFFF";
 }
 
-function safeFont(value){
-    return Object.prototype.hasOwnProperty.call(fontMap,value)
-        ?fontMap[value]
-        :"inherit";
+function safeFont(value) {
+    return Object.prototype.hasOwnProperty.call(fontMap, value)
+        ? fontMap[value]
+        : "inherit";
 }
 
-async function start(){
-    const {data,error}=await client.auth.getUser();
+async function start() {
+    const { data, error } = await client.auth.getUser();
 
-    if(error||!data.user){
-        location.href="auth.html";
+    if (error || !data.user) {
+        location.href = "auth.html";
         return;
     }
 
-    currentUser=data.user;
+    currentUser = data.user;
 
-    const {data:profile,error:profileError}=await client
+    const { data: profile, error: profileError } = await client
         .from("profiles")
         .select("staff_role")
-        .eq("id",currentUser.id)
+        .eq("id", currentUser.id)
         .single();
 
-    if(profileError||!profile){
-        document.getElementById("channelStatus").textContent=
+    if (profileError || !profile) {
+        document.getElementById("channelStatus").textContent =
             "Could not load your account.";
         return;
     }
 
-    currentRole=profile.staff_role;
+    currentRole = profile.staff_role;
 
     await loadStatus();
     await loadMessages();
 }
 
-async function loadStatus(){
-    const {data,error}=await client.rpc("get_general_channel_status");
+async function loadStatus() {
+    const { data, error } = await client.rpc(
+        "get_general_channel_status"
+    );
 
-    if(error){
-        document.getElementById("channelStatus").textContent=
-            "Could not load channel permissions: "+error.message;
+    if (error) {
+        document.getElementById("channelStatus").textContent =
+            "Could not load channel permissions: " + error.message;
         return;
     }
 
-    const status=Array.isArray(data)?data[0]:data;
-    if(!status)return;
+    const status = Array.isArray(data) ? data[0] : data;
 
-    channelLocked=status.is_locked;
-    canManageMessages=!!status.can_manage_messages;
-    canManageAnnouncements=!!status.can_manage_announcements;
+    if (!status) return;
 
-    document.getElementById("channelStatus").textContent=
+    channelLocked = status.is_locked;
+    canManageMessages = !!status.can_manage_messages;
+    canManageAnnouncements = !!status.can_manage_announcements;
+
+    document.getElementById("channelStatus").textContent =
         channelLocked
-        ?"🔒 Channel is frozen. Students can still read messages."
-        :"🟢 Channel is open.";
+            ? "🔒 Channel is frozen. Students can still read messages."
+            : "🟢 Channel is open.";
 
-    document.getElementById("staffControls").hidden=!canManageMessages;
+    document.getElementById("staffControls").hidden =
+        !canManageMessages;
 
-    document.getElementById("toggleLock").textContent=
-        channelLocked?"Unfreeze Channel":"Freeze Channel";
+    document.getElementById("toggleLock").textContent =
+        channelLocked ? "Unfreeze Channel" : "Freeze Channel";
 
-    document.getElementById("composer").hidden=
-        channelLocked&&!canManageMessages;
+    document.getElementById("composer").hidden =
+        channelLocked && !canManageMessages;
 
-    document.getElementById("announcementPanel").hidden=
+    document.getElementById("announcementPanel").hidden =
         !canManageAnnouncements;
 }
 
-document.getElementById("toggleLock").onclick=async()=>{
-    const button=document.getElementById("toggleLock");
-    button.disabled=true;
 
-    const {error}=await client.rpc("owner_set_general_channel_lock",{
-        p_locked:!channelLocked
-    });
+// FREEZE / UNFREEZE CHANNEL
 
-    button.disabled=false;
+document.getElementById("toggleLock").onclick = async () => {
+    const button = document.getElementById("toggleLock");
 
-    if(error){
+    button.disabled = true;
+
+    const { error } = await client.rpc(
+        "owner_set_general_channel_lock",
+        {
+            p_locked: !channelLocked
+        }
+    );
+
+    button.disabled = false;
+
+    if (error) {
         alert(error.message);
         return;
     }
@@ -189,180 +466,202 @@ document.getElementById("toggleLock").onclick=async()=>{
     await loadStatus();
 };
 
-document.getElementById("postAnnouncement").onclick=async()=>{
-    const input=document.getElementById("announcementText");
-    const status=document.getElementById("announcementStatus");
-    const content=input.value.trim();
 
-    if(!content){
-        status.textContent="Write an announcement first.";
+// POST ANNOUNCEMENT
+
+document.getElementById("postAnnouncement").onclick = async () => {
+    const input = document.getElementById("announcementText");
+    const status = document.getElementById("announcementStatus");
+    const content = input.value.trim();
+
+    if (!content) {
+        status.textContent = "Write an announcement first.";
         return;
     }
 
-    const button=document.getElementById("postAnnouncement");
-    button.disabled=true;
+    const button = document.getElementById("postAnnouncement");
+    button.disabled = true;
 
-    const {error}=await client.rpc("create_general_announcement",{
-        p_content:content
-    });
+    const { error } = await client.rpc(
+        "create_general_announcement",
+        {
+            p_content: content
+        }
+    );
 
-    button.disabled=false;
+    button.disabled = false;
 
-    if(error){
-        status.textContent="Error: "+error.message;
+    if (error) {
+        status.textContent = "Error: " + error.message;
         return;
     }
 
-    input.value="";
-    status.textContent="Announcement posted!";
+    input.value = "";
+    status.textContent = "Announcement posted!";
+
     await loadMessages();
 };
 
-document.getElementById("sendMessage").onclick=async()=>{
-    const input=document.getElementById("messageText");
-    const status=document.getElementById("sendStatus");
-    const content=input.value.trim();
 
-    if(!content){
-        status.textContent="Write a message first.";
+// SEND MESSAGE
+
+document.getElementById("sendMessage").onclick = async () => {
+    const input = document.getElementById("messageText");
+    const status = document.getElementById("sendStatus");
+    const content = input.value.trim();
+
+    if (!content) {
+        status.textContent = "Write a message first.";
         return;
     }
 
-    const button=document.getElementById("sendMessage");
-    button.disabled=true;
+    const button = document.getElementById("sendMessage");
+    button.disabled = true;
 
-    const {error}=await client.rpc("send_general_message",{
-        p_content:content
-    });
+    const { error } = await client.rpc(
+        "send_general_message",
+        {
+            p_content: content
+        }
+    );
 
-    button.disabled=false;
+    button.disabled = false;
 
-    if(error){
-        status.textContent="Error: "+error.message;
+    if (error) {
+        status.textContent = "Error: " + error.message;
         return;
     }
 
-    input.value="";
-    status.textContent="Message sent!";
+    input.value = "";
+    status.textContent = "Message sent!";
+
     await loadMessages();
 };
 
-async function loadMessages(){
-    const container=document.getElementById("messages");
-    container.textContent="Loading messages...";
 
-    const {data,error}=await client.rpc("get_general_messages_v3");
+// LOAD MESSAGES
 
-    if(error){
-        container.textContent="Could not load messages: "+error.message;
+async function loadMessages() {
+    const container = document.getElementById("messages");
+
+    container.textContent = "Loading messages...";
+
+    const { data, error } = await client.rpc(
+        "get_general_messages_v3"
+    );
+
+    if (error) {
+        container.textContent =
+            "Could not load messages: " + error.message;
         return;
     }
 
     container.replaceChildren();
 
-    if(!data||!data.length){
-        container.textContent="No messages yet.";
+    if (!data || !data.length) {
+        container.textContent = "No messages yet.";
         return;
     }
 
-    data.forEach(m=>{
-        const item=make("article",undefined,"message");
+    data.forEach(m => {
+        const item = make("article", undefined, "message");
 
-        const usernameColour=safeColour(m.username_colour);
-        const badgeColour=safeColour(m.badge_colour);
-        const profileFont=safeFont(m.profile_font);
+        const usernameColour = safeColour(m.username_colour);
+        const badgeColour = safeColour(m.badge_colour);
+        const profileFont = safeFont(m.profile_font);
 
-        if(m.is_pinned){
-            item.appendChild(make("div","📌 PINNED","pinned"));
+        if (m.is_pinned) {
+            item.appendChild(
+                make("div", "📌 PINNED", "pinned")
+            );
         }
 
-        const meta=make(
-            "div",
-            (m.username||"Student")+" · "+(
-                m.staff_role==="owner"
-                    ?"OWNER"
-                    :m.staff_role==="admin"
-                        ?"ADMIN"
-                        :m.staff_role==="helper"
-                            ?"HELPER"
-                            :(m.subscription_rank||"free").toUpperCase()
-            ),
-            "message-meta"
+        const meta = make("div", undefined, "message-meta");
+
+        const username = make(
+            "span",
+            m.username || "Student"
         );
 
-        meta.style.fontFamily=profileFont;
+        username.style.color = usernameColour;
+        username.style.fontFamily = profileFont;
+        username.style.fontWeight = "bold";
 
-        const usernameNode=meta.firstChild;
-        const separator=meta.childNodes[0];
-
-        // Apply the selected colour to the username portion.
-        meta.textContent="";
-
-        const username=make("span",m.username||"Student");
-        username.style.color=usernameColour;
-        username.style.fontFamily=profileFont;
-        username.style.fontWeight="bold";
-
-        const rankText=make(
+        const rankText = make(
             "span",
-            " · "+(
-                m.staff_role==="owner"
-                    ?"OWNER"
-                    :m.staff_role==="admin"
-                        ?"ADMIN"
-                        :m.staff_role==="helper"
-                            ?"HELPER"
-                            :(m.subscription_rank||"free").toUpperCase()
+            " · " + (
+                m.staff_role === "owner"
+                    ? "OWNER"
+                    : m.staff_role === "admin"
+                        ? "ADMIN"
+                        : m.staff_role === "helper"
+                            ? "HELPER"
+                            : (m.subscription_rank || "free").toUpperCase()
             )
         );
 
-        meta.append(username,rankText);
+        meta.append(username, rankText);
 
-        let roleBadge=null;
+        let roleBadge = null;
 
-        if(m.staff_role==="owner"){
-            roleBadge=make("span","♛ OWNER","badge owner");
-        }else if(m.staff_role==="admin"){
-            roleBadge=make("span","✦ ADMIN","badge admin");
-        }else if(m.staff_role==="helper"){
-            roleBadge=make("span","♢ HELPER","badge helper");
+        if (m.staff_role === "owner") {
+            roleBadge = make("span", "♛ OWNER", "badge owner");
+        } else if (m.staff_role === "admin") {
+            roleBadge = make("span", "✦ ADMIN", "badge admin");
+        } else if (m.staff_role === "helper") {
+            roleBadge = make("span", "♢ HELPER", "badge helper");
         }
 
-        if(roleBadge){
-            roleBadge.style.backgroundColor=badgeColour;
-            roleBadge.style.color="#111";
-            roleBadge.style.fontFamily=profileFont;
+        if (roleBadge) {
+            roleBadge.style.backgroundColor = badgeColour;
+            roleBadge.style.color = "#111";
+            roleBadge.style.fontFamily = profileFont;
             meta.appendChild(roleBadge);
         }
 
         item.appendChild(meta);
 
-        const content=make("div",m.content,"message-content");
-        content.style.fontFamily=profileFont;
+        const content = make("div", m.content, "message-content");
+        content.style.fontFamily = profileFont;
+
         item.appendChild(content);
 
-        if(m.giveaway_id&&!m.is_deleted){
-            const link=make("a","View Giveaway");
-            link.href="giveaways.html";
-            link.style.display="block";
-            link.style.marginTop="10px";
+        if (m.giveaway_id && !m.is_deleted) {
+            const link = make("a", "View Giveaway");
+            link.href = "giveaways.html";
+            link.style.display = "block";
+            link.style.marginTop = "10px";
             item.appendChild(link);
         }
 
-        if(m.edited_at&&!m.is_deleted){
-            item.appendChild(make("small","Edited","muted"));
+        if (m.edited_at && !m.is_deleted) {
+            item.appendChild(make("small", "Edited", "muted"));
         }
 
-        if(!m.is_deleted){
-            const actions=make("div",undefined,"actions");
+        if (!m.is_deleted) {
+            const actions = make("div", undefined, "actions");
 
-            const reportButton=make("button","Report","secondary");
-            reportButton.onclick=()=>createReportForm(m.message_id,item);
+            const reportButton = make(
+                "button",
+                "Report",
+                "secondary"
+            );
+
+            reportButton.onclick = () =>
+                createReportForm(m.message_id, item);
+
             actions.appendChild(reportButton);
 
-            if(canManageMessages){
-                const deleteButton=make("button","Delete Message","danger");
-                deleteButton.onclick=()=>deleteMessage(m.message_id,item);
+            if (canManageMessages) {
+                const deleteButton = make(
+                    "button",
+                    "Delete Message",
+                    "danger"
+                );
+
+                deleteButton.onclick = () =>
+                    deleteMessage(m.message_id, item);
+
                 actions.appendChild(deleteButton);
             }
 
@@ -373,94 +672,116 @@ async function loadMessages(){
     });
 }
 
-function createReportForm(messageId,parent){
-    if(parent.querySelector(".report-form"))return;
 
-    const form=make("div",undefined,"report-form");
-    const reason=make("select");
+// REPORT FORM
+
+function createReportForm(messageId, parent) {
+    if (parent.querySelector(".report-form")) return;
+
+    const form = make("div", undefined, "report-form");
+    const reason = make("select");
 
     [
-        ["spam","Spam"],
-        ["bullying","Bullying"],
-        ["inappropriate","Inappropriate content"],
-        ["harassment","Harassment"],
-        ["other","Other"]
-    ].forEach(([value,label])=>{
-        const option=make("option",label);
-        option.value=value;
+        ["spam", "Spam"],
+        ["bullying", "Bullying"],
+        ["inappropriate", "Inappropriate content"],
+        ["harassment", "Harassment"],
+        ["other", "Other"]
+    ].forEach(([value, label]) => {
+        const option = make("option", label);
+        option.value = value;
         reason.appendChild(option);
     });
 
-    const details=make("textarea");
-    details.maxLength=1000;
-    details.placeholder="Additional details (optional)";
+    const details = make("textarea");
+    details.maxLength = 1000;
+    details.placeholder = "Additional details (optional)";
 
-    const submit=make("button","Submit Report");
-    const cancel=make("button","Cancel","secondary");
-    const status=make("p");
+    const submit = make("button", "Submit Report");
+    const cancel = make("button", "Cancel", "secondary");
+    const status = make("p");
 
-    submit.onclick=async()=>{
-        submit.disabled=true;
+    submit.onclick = async () => {
+        submit.disabled = true;
 
-        const {error}=await client.rpc("report_general_message",{
-            p_message_id:messageId,
-            p_reason:reason.value,
-            p_details:details.value.trim()||null
-        });
+        const { error } = await client.rpc(
+            "report_general_message",
+            {
+                p_message_id: messageId,
+                p_reason: reason.value,
+                p_details: details.value.trim() || null
+            }
+        );
 
-        submit.disabled=false;
+        submit.disabled = false;
 
-        if(error){
-            status.textContent="Error: "+error.message;
+        if (error) {
+            status.textContent = "Error: " + error.message;
             return;
         }
 
-        status.textContent="Report submitted.";
-        reason.disabled=true;
-        details.disabled=true;
-        submit.disabled=true;
+        status.textContent = "Report submitted.";
+
+        reason.disabled = true;
+        details.disabled = true;
+        submit.disabled = true;
     };
 
-    cancel.onclick=()=>form.remove();
+    cancel.onclick = () => form.remove();
 
-    form.append(reason,details,submit,cancel,status);
+    form.append(reason, details, submit, cancel, status);
     parent.appendChild(form);
 }
 
-async function deleteMessage(messageId,parent){
-    const reason=prompt("Enter the reason for deleting this message:");
-    if(reason===null)return;
 
-    if(reason.trim().length<3){
+// DELETE MESSAGE
+
+async function deleteMessage(messageId, parent) {
+    const reason = prompt(
+        "Enter the reason for deleting this message:"
+    );
+
+    if (reason === null) return;
+
+    if (reason.trim().length < 3) {
         alert("Please enter a reason of at least 3 characters.");
         return;
     }
 
-    if(reason.trim().length>500){
+    if (reason.trim().length > 500) {
         alert("The reason must be 500 characters or fewer.");
         return;
     }
 
-    if(!confirm("Delete this message? It will be marked as deleted and logged."))return;
+    if (!confirm(
+        "Delete this message? It will be marked as deleted and logged."
+    )) return;
 
-    const buttons=parent.querySelectorAll("button");
-    buttons.forEach(b=>b.disabled=true);
+    const buttons = parent.querySelectorAll("button");
+    buttons.forEach(button => button.disabled = true);
 
-    const {error}=await client.rpc("moderate_general_message",{
-        p_message_id:messageId,
-        p_reason:reason.trim()
-    });
+    const { error } = await client.rpc(
+        "moderate_general_message",
+        {
+            p_message_id: messageId,
+            p_reason: reason.trim()
+        }
+    );
 
-    if(error){
-        buttons.forEach(b=>b.disabled=false);
-        alert("Could not delete message: "+error.message);
+    if (error) {
+        buttons.forEach(button => button.disabled = false);
+        alert("Could not delete message: " + error.message);
         return;
     }
 
     await loadMessages();
 }
 
+
+// START
+
 start();
 </script>
+
 </body>
 </html>

@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Hub - Support Tickets</title>
+<meta name="theme-color" content="#090D13">
+<title>StudentHub - Support Tickets</title>
 
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -15,15 +16,34 @@
     box-sizing: border-box;
 }
 
+:root {
+    color-scheme: dark;
+    --ticket-bg: #090D13;
+    --ticket-panel: rgba(16, 29, 36, 0.82);
+    --ticket-card: rgba(20, 36, 42, 0.82);
+    --ticket-border: rgba(91, 196, 179, 0.19);
+    --ticket-mint: #36C9B0;
+    --ticket-purple: #493078;
+    --ticket-text: #EDF8F7;
+    --ticket-muted: #9AADB0;
+    --ticket-danger: #FF858B;
+    --ticket-success: #69DDBB;
+}
+
 body {
-    background: #080808;
-    color: white;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 10% 5%, rgba(54, 201, 176, 0.13), transparent 35%),
+        radial-gradient(ellipse at 90% 15%, rgba(73, 48, 120, 0.22), transparent 38%),
+        var(--ticket-bg);
+    color: var(--ticket-text);
     font-family: Arial, sans-serif;
 }
 
 .ticket-container {
     width: min(950px, 94%);
     margin: 35px auto;
+    padding-bottom: 35px;
 }
 
 .ticket-header {
@@ -31,73 +51,176 @@ body {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 25px;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.ticket-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.ticket-title h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    background: linear-gradient(110deg, #FFFFFF, #36C9B0, #9873D5);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.ticket-title p {
+    color: var(--ticket-muted);
+    margin: 8px 0 0;
+}
+
+.ticket-heading-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    color: var(--ticket-mint);
+    background: linear-gradient(
+        135deg,
+        rgba(54, 201, 176, 0.17),
+        rgba(73, 48, 120, 0.3)
+    );
+    border: 1px solid var(--ticket-border);
+    box-shadow: 0 0 24px rgba(54, 201, 176, 0.1);
+}
+
+.ticket-heading-icon svg {
+    width: 29px;
+    height: 29px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .ticket-panel {
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 12px;
-    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ticket-panel);
+    border: 1px solid var(--ticket-border);
+    border-radius: 17px;
+    padding: 24px;
     margin-bottom: 22px;
-    box-shadow: 0 0 15px rgba(255,255,255,0.04);
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.2),
+        inset 0 1px rgba(255, 255, 255, 0.025);
+    backdrop-filter: blur(14px);
 }
 
 .ticket-panel h2 {
-    margin-top: 0;
+    margin: 0 0 18px;
+    font-size: 1.35rem;
+}
+
+.ticket-panel > p {
+    color: var(--ticket-muted);
+}
+
+.ticket-container label {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 650;
+    margin-top: 12px;
 }
 
 .ticket-container input,
 .ticket-container select,
 .ticket-container textarea {
     width: 100%;
-    padding: 13px;
-    margin: 8px 0 16px;
-    background: #080808;
-    border: 1px solid #444;
-    border-radius: 7px;
-    color: white;
+    padding: 13px 14px;
+    margin: 8px 0 12px;
+    background: rgba(5, 12, 17, 0.8);
+    border: 1px solid rgba(135, 174, 177, 0.2);
+    border-radius: 9px;
+    color: var(--ticket-text);
     font: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ticket-container input:focus,
+.ticket-container select:focus,
+.ticket-container textarea:focus {
+    border-color: var(--ticket-mint);
+    box-shadow: 0 0 0 3px rgba(54, 201, 176, 0.1);
+}
+
+.ticket-container select option {
+    background: #101C24;
+    color: white;
 }
 
 .ticket-container textarea {
-    min-height: 120px;
+    min-height: 125px;
     resize: vertical;
 }
 
 .ticket-container button {
-    background: white;
-    color: black;
-    border: none;
-    border-radius: 7px;
-    padding: 11px 16px;
-    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(110deg, #36C9B0, #73DCC6);
+    color: #071412;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 9px;
+    padding: 11px 17px;
+    font-weight: 750;
     cursor: pointer;
     margin: 4px;
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
 }
 
 .ticket-container button:hover {
-    background: #ccc;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(54, 201, 176, 0.17);
+    filter: brightness(1.07);
+}
+
+.ticket-container button:active {
+    transform: translateY(0);
 }
 
 .ticket-container button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .ticket-container .secondary {
-    background: #252525;
-    color: white;
-    border: 1px solid #555;
+    background: rgba(73, 48, 120, 0.23);
+    color: var(--ticket-text);
+    border: 1px solid rgba(152, 115, 213, 0.3);
+}
+
+.ticket-container .secondary:hover {
+    background: rgba(73, 48, 120, 0.38);
+    box-shadow: 0 5px 18px rgba(73, 48, 120, 0.18);
 }
 
 .ticket-card {
-    background: #191919;
-    border: 1px solid #444;
-    border-radius: 10px;
-    padding: 16px;
-    margin: 12px 0;
+    background: var(--ticket-card);
+    border: 1px solid var(--ticket-border);
+    border-radius: 12px;
+    padding: 17px;
+    margin: 13px 0;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.ticket-card:hover {
+    border-color: rgba(54, 201, 176, 0.4);
+    transform: translateY(-1px);
 }
 
 .ticket-card h3 {
@@ -107,50 +230,55 @@ body {
 
 .ticket-status {
     display: inline-block;
-    background: #292929;
-    border: 1px solid #555;
-    border-radius: 5px;
-    padding: 5px 9px;
+    background: rgba(73, 48, 120, 0.25);
+    border: 1px solid rgba(152, 115, 213, 0.28);
+    color: #D7C8F4;
+    border-radius: 7px;
+    padding: 5px 10px;
     font-size: 13px;
     margin: 5px 0;
 }
 
 .ticket-message {
-    background: #080808;
-    border: 1px solid #333;
-    border-radius: 8px;
-    padding: 13px;
-    margin: 10px 0;
+    background: rgba(5, 12, 17, 0.72);
+    border: 1px solid rgba(135, 174, 177, 0.13);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 12px 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
+.ticket-message p {
+    line-height: 1.55;
+}
+
 .ticket-staff {
-    border-left: 3px solid #75d995;
+    border-left: 3px solid var(--ticket-mint);
 }
 
 .ticket-student {
-    border-left: 3px solid #777;
+    border-left: 3px solid #8066B6;
 }
 
 .ticket-detail {
-    border-top: 1px solid #444;
-    margin-top: 18px;
-    padding-top: 18px;
+    border-top: 1px solid var(--ticket-border);
+    margin-top: 20px;
+    padding-top: 20px;
 }
 
 .ticket-muted {
-    color: #aaa;
+    color: var(--ticket-muted);
     font-size: 13px;
 }
 
 .ticket-error {
-    color: #ff7777;
+    color: var(--ticket-danger);
     margin: 10px 0;
 }
 
 .ticket-success {
-    color: #75d995;
+    color: var(--ticket-success);
     margin: 10px 0;
 }
 
@@ -162,14 +290,48 @@ body {
     margin-top: 15px;
 }
 
-@media(max-width:600px) {
+#ticketReplyText {
+    min-height: 110px;
+}
+
+.ticket-container button:focus-visible {
+    outline: 2px solid var(--ticket-mint);
+    outline-offset: 3px;
+}
+
+@media(max-width: 600px) {
+    .ticket-container {
+        margin: 20px auto;
+    }
+
     .ticket-panel {
-        padding: 15px;
+        padding: 16px;
     }
 
     .ticket-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .ticket-header > button {
+        width: 100%;
+    }
+
+    .ticket-title {
+        align-items: flex-start;
+    }
+
+    .ticket-container button {
+        max-width: 100%;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 }
 </style>
@@ -180,11 +342,18 @@ body {
 <main class="ticket-container">
 
     <header class="ticket-header">
-        <div>
-            <h1>🎫 Support Tickets</h1>
-            <p class="ticket-muted">
-                Get help from the Student Hub staff team.
-            </p>
+        <div class="ticket-title">
+            <span class="ticket-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/>
+                    <path d="M14 6v2m0 3v2m0 3v2"/>
+                </svg>
+            </span>
+
+            <div>
+                <h1>Support Tickets</h1>
+                <p>Get help from the StudentHub staff team.</p>
+            </div>
         </div>
 
         <button class="secondary" onclick="window.location.href='index.html'">
@@ -301,7 +470,7 @@ async function start() {
 
         if (error || !data.user) {
             alert("Please log in to use support tickets.");
-            window.location.href = "login.html";
+            window.location.href = "auth.html";
             return;
         }
 

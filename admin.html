@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,481 +9,300 @@
 <script src="supabase.js"></script>
 
 <style>
-/* STUDENTHUB 2.0 — AURORA STAFF DASHBOARD */
-
 :root {
-    --admin-bg: #090D13;
-    --admin-panel: rgba(16, 43, 44, .48);
-    --admin-panel-strong: rgba(19, 34, 43, .88);
-    --admin-border: rgba(54, 201, 176, .20);
-    --admin-border-hover: rgba(54, 201, 176, .48);
-    --admin-mint: #36C9B0;
-    --admin-purple: #493078;
-    --admin-text: #F2F7F7;
-    --admin-muted: #9BAEAF;
-    --admin-danger: #ff7777;
-    --admin-success: #75d995;
+    --admin-bg:#090D13;
+    --admin-panel:#102B2C;
+    --admin-panel-strong:#101B22;
+    --admin-border:rgba(54,201,176,.15);
+    --admin-border-hover:rgba(54,201,176,.35);
+    --admin-mint:#36C9B0;
+    --admin-purple:#493078;
+    --admin-text:#F2F7F7;
+    --admin-muted:#9BAEAF;
+    --admin-danger:#ff7777;
+    --admin-success:#75d995;
 }
-
 .admin-container {
-    width: min(1100px, calc(100% - 30px));
-    margin: 35px auto;
-    padding: 15px 0 50px;
+    width:min(1100px,calc(100% - 32px));
+    margin:42px auto;
+    padding:10px 0 60px;
 }
-
 .admin-container h1 {
-    font-size: clamp(28px, 4vw, 38px);
-    margin-bottom: 8px;
-    background: linear-gradient(100deg, #ffffff, var(--admin-mint), #a88be8);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
+    font-size:clamp(30px,4vw,40px);
+    font-weight:750;
+    letter-spacing:-1.2px;
+    margin:0 0 8px;
+    background:linear-gradient(100deg,#fff,var(--admin-mint),#a88be8);
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
 }
-
 .admin-container h2 {
-    color: var(--admin-text);
-    margin-top: 0;
+    color:var(--admin-text);
+    font-size:21px;
+    letter-spacing:-.4px;
+    margin:0 0 10px;
 }
-
 .admin-container h3 {
-    color: #e6ffff;
+    color:#e6ffff;
+    font-size:16px;
+    margin:18px 0 9px;
 }
-
 #welcome {
-    color: var(--admin-muted);
-    line-height: 1.6;
-    margin-bottom: 22px;
+    color:var(--admin-muted);
+    line-height:1.7;
+    margin:0 0 28px;
 }
-
-/* PANELS */
-
 .panel {
-    background:
-        linear-gradient(135deg, rgba(73,48,120,.13), transparent 55%),
-        var(--admin-panel);
-    border: 1px solid var(--admin-border);
-    border-radius: 17px;
-    padding: 23px;
-    margin-bottom: 22px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.18);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: border-color .2s ease, box-shadow .2s ease;
+    background:transparent;
+    border:0;
+    border-radius:0;
+    padding:23px 0;
+    margin-bottom:24px;
+    box-shadow:none;
+    border-bottom:1px solid var(--admin-border);
+    transition:border-color .2s ease;
 }
-
-.panel:hover {
-    border-color: var(--admin-border-hover);
-    box-shadow: 0 8px 35px rgba(54,201,176,.07);
+.panel:hover {border-color:var(--admin-border-hover);}
+.student,.report,.helper-card,.permission-card,.ticket-card {
+    background:rgba(16,43,44,.20);
+    border:0;
+    border-bottom:1px solid rgba(54,201,176,.13);
+    border-radius:0;
+    padding:17px 10px;
+    margin:8px 0;
+    overflow-wrap:anywhere;
+    transition:background .2s ease;
 }
-
-.student,
-.report,
-.helper-card,
-.permission-card,
-.ticket-card {
-    background: rgba(8, 17, 24, .72);
-    border: 1px solid rgba(54,201,176,.15);
-    border-radius: 13px;
-    padding: 16px;
-    margin: 12px 0;
-    overflow-wrap: anywhere;
-    transition: border-color .2s ease, background .2s ease;
+.student:hover,.report:hover,.helper-card:hover,.permission-card:hover,.ticket-card:hover {
+    border-color:var(--admin-border-hover);
+    background:rgba(16,43,44,.38);
 }
-
-.student:hover,
-.report:hover,
-.helper-card:hover,
-.permission-card:hover,
-.ticket-card:hover {
-    border-color: var(--admin-border-hover);
-    background: rgba(16,43,44,.55);
-}
-
-/* BUTTONS */
-
 .admin-container button {
-    max-width: 100%;
-    min-width: 0;
-    padding: 11px 16px;
-    border-radius: 9px;
-    cursor: pointer;
-    background: linear-gradient(120deg, #36C9B0, #8b83d8);
-    color: #071311;
-    border: 1px solid transparent;
-    font-weight: 650;
-    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-    overflow-wrap: anywhere;
+    max-width:100%;
+    min-width:0;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+    background:var(--admin-mint);
+    color:#071311;
+    border:1px solid transparent;
+    font-weight:650;
+    font-size:13px;
+    transition:background .18s ease,transform .18s ease,opacity .18s ease;
+    overflow-wrap:anywhere;
 }
-
 .admin-container button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 18px rgba(54,201,176,.20);
-    filter: brightness(1.08);
+    background:#63dbc5;
+    transform:translateY(-1px);
 }
-
-.admin-container button:active:not(:disabled) {
-    transform: translateY(0);
-}
-
+.admin-container button:active:not(:disabled) {transform:translateY(0);}
 .admin-container button:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
+    opacity:.45;
+    cursor:not-allowed;
+    transform:none;
 }
-
-.admin-container button.secondary,
-.admin-container .tab-button {
-    background: rgba(20,35,43,.9);
-    color: #e9f5f4;
-    border: 1px solid rgba(54,201,176,.22);
+.admin-container button.secondary,.admin-container .tab-button {
+    background:transparent;
+    color:#c9dada;
+    border:1px solid var(--admin-border);
 }
-
-.admin-container button.secondary:hover:not(:disabled),
-.admin-container .tab-button:hover:not(:disabled) {
-    border-color: var(--admin-mint);
-    background: rgba(16,43,44,.9);
+.admin-container button.secondary:hover:not(:disabled),.admin-container .tab-button:hover:not(:disabled) {
+    border-color:var(--admin-mint);
+    background:rgba(16,43,44,.45);
 }
-
 .admin-container button.danger {
-    background: rgba(103,34,34,.85);
-    color: #fff;
-    border-color: rgba(255,119,119,.35);
+    background:rgba(130,48,48,.18);
+    color:#ff9999;
+    border-color:rgba(255,119,119,.25);
 }
-
+.admin-container button.danger:hover:not(:disabled) {background:rgba(130,48,48,.35);}
 .admin-container button.success {
-    background: rgba(23,77,43,.85);
-    color: #caffd8;
-    border-color: rgba(117,217,149,.35);
+    background:rgba(23,77,43,.25);
+    color:#9debb3;
+    border-color:rgba(117,217,149,.25);
 }
-
-/* ACTIONS */
-
+.admin-container button.success:hover:not(:disabled) {background:rgba(23,77,43,.45);}
 .actions {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin-top: 14px;
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:14px;
 }
-
-.actions button {
-    flex: 0 1 auto;
+.actions button {flex:0 1 auto;}
+.admin-container input,.admin-container textarea,.admin-container select {
+    width:100%;
+    padding:12px 13px;
+    margin:8px 0;
+    background:#101B22;
+    color:var(--admin-text);
+    border:1px solid rgba(54,201,176,.18);
+    border-radius:8px;
+    box-sizing:border-box;
+    font:inherit;
+    outline:none;
+    transition:border-color .2s ease,background .2s ease;
 }
-
-/* FORMS */
-
-.admin-container input,
-.admin-container textarea,
-.admin-container select {
-    width: 100%;
-    padding: 12px 13px;
-    margin: 8px 0;
-    background: rgba(5,13,19,.88);
-    color: var(--admin-text);
-    border: 1px solid rgba(54,201,176,.25);
-    border-radius: 9px;
-    box-sizing: border-box;
-    font: inherit;
-    outline: none;
-    transition: border-color .2s ease, box-shadow .2s ease;
+.admin-container input:focus,.admin-container textarea:focus,.admin-container select:focus {
+    border-color:var(--admin-mint);
+    background:#122328;
 }
-
-.admin-container input:focus,
-.admin-container textarea:focus,
-.admin-container select:focus {
-    border-color: var(--admin-mint);
-    box-shadow: 0 0 0 3px rgba(54,201,176,.10);
-}
-
-.admin-container textarea {
-    min-height: 110px;
-    resize: vertical;
-}
-
-.admin-container input::placeholder,
-.admin-container textarea::placeholder {
-    color: #718587;
-}
-
-.admin-container select option {
-    background: #101b22;
-    color: white;
-}
-
-.admin-container input[type="checkbox"] {
-    width: auto;
-    accent-color: var(--admin-mint);
-}
-
-.admin-container label {
-    color: #dcebea;
-}
-
-/* TABS */
+.admin-container textarea {min-height:110px;resize:vertical;}
+.admin-container input::placeholder,.admin-container textarea::placeholder {color:#718587;}
+.admin-container select option {background:#101B22;color:white;}
+.admin-container input[type="checkbox"] {width:auto;accent-color:var(--admin-mint);}
+.admin-container label {color:#dcebea;font-size:14px;}
 
 .tabs {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin: 24px 0;
-    padding: 7px;
-    background: rgba(8,17,24,.7);
-    border: 1px solid var(--admin-border);
-    border-radius: 13px;
+    display:flex;
+    gap:25px;
+    flex-wrap:wrap;
+    margin:25px 0 30px;
+    padding:0;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid var(--admin-border);
+    border-radius:0;
 }
-
 .admin-container .tab-button {
-    flex: 1 1 150px;
-    min-height: 43px;
-    white-space: normal;
+    flex:0 1 auto;
+    min-height:43px;
+    padding:11px 3px;
+    border:0;
+    border-bottom:2px solid transparent;
+    border-radius:0;
+    background:transparent;
+    color:var(--admin-muted);
+    white-space:normal;
 }
-
+.admin-container .tab-button:hover:not(:disabled) {
+    background:transparent;
+    color:var(--admin-mint);
+    border-color:transparent;
+}
 .admin-container .tab-button.active {
-    background: linear-gradient(120deg, #36C9B0, #8b83d8);
-    color: #071311;
-    border-color: transparent;
-    box-shadow: 0 3px 15px rgba(54,201,176,.16);
+    background:transparent;
+    color:var(--admin-mint);
+    border:0;
+    border-bottom:2px solid var(--admin-mint);
 }
-
-.tab-content[hidden],
-.panel[hidden] {
-    display: none !important;
-}
-
-/* PERMISSIONS */
+.tab-content[hidden],.panel[hidden] {display:none!important;}
 
 .permission-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 11px;
-    margin: 18px 0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:8px 18px;
+    margin:18px 0;
 }
-
 .permission-list label {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 12px;
-    background: rgba(8,17,24,.7);
-    border: 1px solid rgba(54,201,176,.15);
-    border-radius: 9px;
-    cursor: pointer;
-    overflow-wrap: anywhere;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    padding:11px 4px;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid rgba(54,201,176,.10);
+    border-radius:0;
+    cursor:pointer;
+    overflow-wrap:anywhere;
 }
-
-.permission-list label:hover {
-    border-color: var(--admin-border-hover);
+.permission-list label:hover {border-color:var(--admin-border-hover);}
+.permission-list input {flex-shrink:0;}
+.permission-editor,.rank-editor {
+    background:rgba(16,43,44,.20);
+    border:0;
+    border-left:2px solid var(--admin-mint);
+    border-radius:0;
+    padding:16px 18px;
+    margin-top:15px;
 }
-
-.permission-list input {
-    flex-shrink: 0;
-}
-
-.permission-editor,
-.rank-editor {
-    background: rgba(8,17,24,.75);
-    border: 1px solid var(--admin-border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-top: 15px;
-}
-
-.rank-editor label {
-    display: block;
-    font-weight: bold;
-    margin-top: 10px;
-}
-
-.rank-editor select {
-    max-width: 350px;
-}
-
-.rank-editor .rank-current {
-    color: var(--admin-mint);
-    font-weight: 650;
-}
-
-.permission-enabled,
-.active-label {
-    color: var(--admin-success);
-    font-weight: bold;
-}
-
-.permission-disabled,
-.muted {
-    color: var(--admin-muted);
-}
-
-.suspended-label {
-    color: var(--admin-danger);
-    font-weight: bold;
-}
-
+.rank-editor label {display:block;font-weight:bold;margin-top:10px;}
+.rank-editor select {max-width:350px;}
+.rank-editor .rank-current {color:var(--admin-mint);font-weight:650;}
+.permission-enabled,.active-label {color:var(--admin-success);font-weight:bold;}
+.permission-disabled,.muted {color:var(--admin-muted);}
+.suspended-label {color:var(--admin-danger);font-weight:bold;}
 .role-label {
-    display: inline-block;
-    background: rgba(73,48,120,.35);
-    color: #d7c6ff;
-    border: 1px solid rgba(168,139,232,.25);
-    padding: 5px 9px;
-    border-radius: 7px;
-    font-size: 12px;
-    margin: 6px 0;
+    display:inline-block;
+    background:rgba(73,48,120,.2);
+    color:#d7c6ff;
+    border:1px solid rgba(168,139,232,.2);
+    padding:5px 9px;
+    border-radius:6px;
+    font-size:12px;
+    margin:6px 0;
 }
-
-/* HISTORY */
-
 .history {
-    background: rgba(5,13,19,.85);
-    border: 1px solid rgba(54,201,176,.2);
-    border-radius: 10px;
-    padding: 15px;
-    margin-top: 14px;
+    background:rgba(16,43,44,.18);
+    border:0;
+    border-left:2px solid var(--admin-purple);
+    border-radius:0;
+    padding:15px 18px;
+    margin-top:14px;
 }
-
-.history > div {
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(54,201,176,.12);
-}
-
-.history > div:last-of-type {
-    border-bottom: 0;
-}
-
-.history pre {
-    overflow-x: auto;
-    color: #bcece4;
-}
-
-/* HELPER */
-
-.helper-symbol {
-    color: var(--admin-mint);
-    font-size: 23px;
-    margin-right: 5px;
-}
-
-#helperTools {
-    margin-top: 22px;
-}
-
-#helperTools .panel {
-    background: rgba(8,17,24,.65);
-    border-color: var(--admin-border);
-}
-
-/* TICKETS */
-
-.ticket-card {
-    padding: 17px;
-}
-
+.history>div {padding:12px 0;border-bottom:1px solid rgba(54,201,176,.12);}
+.history>div:last-of-type {border-bottom:0;}
+.history pre {overflow-x:auto;color:#bcece4;}
+.helper-symbol {color:var(--admin-mint);font-size:23px;margin-right:5px;}
+#helperTools {margin-top:25px;}
+#helperTools .panel {background:transparent;border-color:var(--admin-border);}
+.ticket-card {padding:17px 10px;}
 .ticket-message {
-    background: rgba(5,13,19,.85);
-    border: 1px solid rgba(54,201,176,.13);
-    border-radius: 10px;
-    padding: 13px;
-    margin: 11px 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    background:rgba(16,43,44,.25);
+    border:0;
+    border-left:3px solid rgba(54,201,176,.35);
+    border-radius:0;
+    padding:13px 16px;
+    margin:12px 0;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
 }
-
-.ticket-staff {
-    border-left: 3px solid var(--admin-mint);
-}
-
-.ticket-student {
-    border-left: 3px solid #777;
-}
-
+.ticket-staff {border-left-color:var(--admin-mint);}
+.ticket-student {border-left-color:#777;}
 .ticket-status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 7px;
-    background: rgba(73,48,120,.3);
-    border: 1px solid rgba(168,139,232,.2);
-    color: #e3d8ff;
-    margin: 5px 0;
-    font-size: 13px;
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:5px;
+    background:rgba(73,48,120,.2);
+    border:1px solid rgba(168,139,232,.18);
+    color:#e3d8ff;
+    margin:5px 0;
+    font-size:13px;
 }
-
-.ticket-detail {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--admin-border);
+.ticket-detail {margin-top:22px;padding-top:20px;border-top:1px solid var(--admin-border);}
+.ticket-meta {color:var(--admin-muted);font-size:13px;}
+.ticket-checkbox {display:flex;align-items:center;gap:10px;margin:12px 0;}
+.ticket-checkbox input {width:auto;}
+.section-divider {border:0;border-top:1px solid var(--admin-border);margin:25px 0;}
+#announcementStatus,#giveawayStatus {color:var(--admin-mint);overflow-wrap:anywhere;}
+.admin-container p {line-height:1.65;}
+.admin-container small {color:var(--admin-muted);}
+.admin-container hr {border-color:var(--admin-border);}
+.admin-container button:focus-visible,.admin-container input:focus-visible,.admin-container textarea:focus-visible,.admin-container select:focus-visible {
+    outline:2px solid var(--admin-mint);
+    outline-offset:3px;
 }
-
-.ticket-meta {
-    color: var(--admin-muted);
-    font-size: 13px;
-}
-
-.ticket-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0;
-}
-
-.ticket-checkbox input {
-    width: auto;
-}
-
-.section-divider {
-    border: 0;
-    border-top: 1px solid var(--admin-border);
-    margin: 25px 0;
-}
-
-/* STATUS TEXT */
-
-#announcementStatus,
-#giveawayStatus {
-    color: var(--admin-mint);
-    overflow-wrap: anywhere;
-}
-
-/* RESPONSIVE */
-
+.rank-toggle {margin-top:12px;}
+.rank-editor[hidden] {display:none!important;}
+.giveaway-history-entry {padding:17px 10px;border-bottom:1px solid var(--admin-border);}
+.giveaway-winner {padding:8px 0;color:#c9e8e2;}
+.giveaway-winner small {display:block;margin-top:3px;}
+.empty-state {color:var(--admin-muted);padding:12px 0;}
 @media(max-width:700px) {
-    .admin-container {
-        width: calc(100% - 22px);
-        margin: 18px auto;
-        padding: 8px 0 35px;
-    }
-
-    .panel {
-        padding: 16px;
-        border-radius: 13px;
-    }
-
-    .actions button {
-        flex: 1 1 100%;
-    }
-
-    .tabs {
-        gap: 6px;
-    }
-
-    .admin-container .tab-button {
-        flex: 1 1 100%;
-    }
-
-    .permission-list {
-        grid-template-columns: 1fr;
-    }
-
-    .rank-editor select {
-        max-width: 100%;
-    }
+    .admin-container {width:calc(100% - 24px);margin:22px auto;padding:8px 0 40px;}
+    .panel {padding:18px 0;border-radius:0;}
+    .actions button {flex:1 1 100%;}
+    .tabs {gap:16px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;}
+    .admin-container .tab-button {flex:0 0 auto;white-space:nowrap;}
+    .permission-list {grid-template-columns:1fr;}
+    .rank-editor select {max-width:100%;}
+    .student,.report,.helper-card,.permission-card,.ticket-card {padding:15px 5px;}
 }
-
 @media(prefers-reduced-motion:reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
+    *,*::before,*::after {
+        scroll-behavior:auto!important;
+        transition-duration:.01ms!important;
+        animation-duration:.01ms!important;
     }
 }
 </style>
@@ -508,121 +326,133 @@
 <p id="welcome">Checking permissions...</p>
 
 <div class="tabs" id="staffTabs" hidden>
-<button class="tab-button active" data-tab="studentTab" id="studentTabButton" hidden>Student Management</button>
-<button class="tab-button" data-tab="adminTab" id="adminTabButton" hidden>Admin Management</button>
-<button class="tab-button" data-tab="helperTab" id="helperTabButton" hidden>Helper Management</button>
+    <button class="tab-button active" data-tab="studentTab" id="studentTabButton" hidden>Students</button>
+    <button class="tab-button" data-tab="adminTab" id="adminTabButton" hidden>Admins</button>
+    <button class="tab-button" data-tab="helperTab" id="helperTabButton" hidden>Helpers</button>
+    <button class="tab-button" data-tab="announcementTab" id="announcementTabButton" hidden>Announcements</button>
+    <button class="tab-button" data-tab="reportTab" id="reportTabButton" hidden>Reports</button>
+    <button class="tab-button" data-tab="giveawayTab" id="giveawayTabButton" hidden>Giveaways</button>
+    <button class="tab-button" data-tab="supportTicketTab" id="supportTicketTabButton" hidden>Tickets</button>
 </div>
 
-<!-- STUDENT MANAGEMENT -->
 <div class="tab-content" id="studentTab" hidden>
-<section class="panel" id="studentPanel" hidden>
-<h2>Student Management</h2>
-<p class="muted">View student accounts, manage suspensions and manually change subscription ranks.</p>
-<button class="secondary" id="refreshStudents">Refresh Students</button>
-<div id="students">Loading students...</div>
-</section>
+    <section class="panel" id="studentPanel" hidden>
+        <h2>Student Management</h2>
+        <p class="muted">View student accounts, manage suspensions and manually change subscription ranks.</p>
+        <button class="secondary" id="refreshStudents">Refresh Students</button>
+        <div id="students">Loading students...</div>
+    </section>
 </div>
 
-<!-- ADMIN MANAGEMENT -->
 <div class="tab-content" id="adminTab" hidden>
-<section class="panel" id="adminPanel" hidden>
-<h2>Admin Management</h2>
-<p class="muted">Only the Owner can appoint or remove Admins and change their permissions.</p>
-<button class="secondary" id="refreshAdmins">Refresh Admins</button>
-<div id="adminList">Loading Admin accounts...</div>
-</section>
+    <section class="panel" id="adminPanel" hidden>
+        <h2>Admin Management</h2>
+        <p class="muted">Only the Owner can appoint or remove Admins and change their permissions.</p>
+        <button class="secondary" id="refreshAdmins">Refresh Admins</button>
+        <div id="adminList">Loading Admin accounts...</div>
+    </section>
 
-<section class="panel" id="adminPermissionPanel" hidden>
-<h2>Admin Permissions</h2>
-<p id="permissionTarget"></p>
-<div class="permission-list">
-<label><input type="checkbox" id="perm_students"> Manage students</label>
-<label><input type="checkbox" id="perm_communities"> Manage communities</label>
-<label><input type="checkbox" id="perm_messages"> Manage messages</label>
-<label><input type="checkbox" id="perm_giveaways"> Manage giveaways</label>
-<label><input type="checkbox" id="perm_announcements"> Manage announcements</label>
-<label><input type="checkbox" id="perm_reports"> Review reports</label>
-<label><input type="checkbox" id="perm_helpers"> Manage Helpers</label>
-</div>
-<button id="savePermissions">Save Admin Permissions</button>
-<button class="secondary" id="cancelPermissions">Cancel</button>
-</section>
+    <section class="panel" id="adminPermissionPanel" hidden>
+        <h2>Admin Permissions</h2>
+        <p id="permissionTarget"></p>
+        <div class="permission-list">
+            <label><input type="checkbox" id="perm_students"> Manage students</label>
+            <label><input type="checkbox" id="perm_communities"> Manage communities</label>
+            <label><input type="checkbox" id="perm_messages"> Manage messages</label>
+            <label><input type="checkbox" id="perm_giveaways"> Manage giveaways</label>
+            <label><input type="checkbox" id="perm_announcements"> Manage announcements</label>
+            <label><input type="checkbox" id="perm_reports"> Review reports</label>
+            <label><input type="checkbox" id="perm_helpers"> Manage Helpers</label>
+        </div>
+        <button id="savePermissions">Save Admin Permissions</button>
+        <button class="secondary" id="cancelPermissions">Cancel</button>
+    </section>
 </div>
 
-<!-- HELPER MANAGEMENT -->
 <div class="tab-content" id="helperTab" hidden>
-<section class="panel" id="helperPanel" hidden>
-<h2><span class="helper-symbol">♢</span> Helper Dashboard</h2>
-<p class="muted" id="helperDescription">Helper tools and permissions.</p>
-<button class="secondary" id="refreshHelpers">Refresh Helpers</button>
-<div id="helperList">Loading Helper dashboard...</div>
-</section>
+    <section class="panel" id="helperPanel" hidden>
+        <h2><span class="helper-symbol">♢</span> Helper Dashboard</h2>
+        <p class="muted" id="helperDescription">Helper tools and permissions.</p>
+        <button class="secondary" id="refreshHelpers">Refresh Helpers</button>
+        <div id="helperList">Loading Helper dashboard...</div>
+    </section>
 </div>
 
-<!-- ANNOUNCEMENTS -->
-<section class="panel" id="announcementPanel" hidden>
-<h2>Create Announcement</h2>
-<p class="muted">Announcements are automatically pinned in General.</p>
-<textarea id="announcementContent" maxlength="2000" placeholder="Write your announcement..."></textarea>
-<button id="postAnnouncement">Post Announcement</button>
-<p id="announcementStatus"></p>
-</section>
+<div class="tab-content" id="announcementTab" hidden>
+    <section class="panel" id="announcementPanel" hidden>
+        <h2>Create Announcement</h2>
+        <p class="muted">Announcements are automatically pinned in General.</p>
+        <textarea id="announcementContent" maxlength="2000" placeholder="Write your announcement..."></textarea>
+        <button id="postAnnouncement">Post Announcement</button>
+        <p id="announcementStatus"></p>
+    </section>
+</div>
 
-<!-- REPORTS -->
-<section class="panel" id="reportPanel" hidden>
-<h2>Message Reports</h2>
-<p class="muted">Private reports submitted by students.</p>
-<button id="refreshReports" class="secondary">Refresh Reports</button>
-<div id="reportList">Loading reports...</div>
-</section>
+<div class="tab-content" id="reportTab" hidden>
+    <section class="panel" id="reportPanel" hidden>
+        <h2>Message Reports</h2>
+        <p class="muted">Private reports submitted by students.</p>
+        <button id="refreshReports" class="secondary">Refresh Reports</button>
+        <div id="reportList">Loading reports...</div>
+    </section>
+</div>
 
-<!-- GIVEAWAYS -->
-<section class="panel" id="giveawayPanel" hidden>
-<h2>Create Giveaway</h2>
-<label>Giveaway title</label>
-<input id="giveawayTitle" maxlength="100" placeholder="Example: Premium Giveaway">
-<label>Description</label>
-<textarea id="giveawayDescription" placeholder="Describe the giveaway..."></textarea>
-<label>Prize</label>
-<select id="giveawayPrize">
-<option value="free">Free</option>
-<option value="basic">Basic</option>
-<option value="premium">Premium</option>
-<option value="founder">Lifetime Premium</option>
-</select>
-<label>Duration</label>
-<select id="giveawayDuration">
-<option value="15">15 minutes</option>
-<option value="60">1 hour</option>
-<option value="1440">24 hours</option>
-<option value="10080">7 days</option>
-<option value="43200">30 days</option>
-<option value="custom">Custom</option>
-</select>
-<input id="customDuration" type="number" min="15" max="43200" placeholder="Custom duration in minutes" hidden>
-<label>Number of winners</label>
-<input id="winnerCount" type="number" min="1" max="100" value="1">
-<button id="createGiveaway">Create Giveaway</button>
-<p id="giveawayStatus"></p>
-<hr class="section-divider">
-<h2>Manage Giveaways</h2>
-<div id="giveawayList">Loading giveaways...</div>
-</section>
+<div class="tab-content" id="giveawayTab" hidden>
+    <section class="panel" id="giveawayPanel" hidden>
+        <h2>Create Giveaway</h2>
+        <label>Giveaway title</label>
+        <input id="giveawayTitle" maxlength="100" placeholder="Example: Premium Giveaway">
+        <label>Description</label>
+        <textarea id="giveawayDescription" placeholder="Describe the giveaway..."></textarea>
+        <label>Prize</label>
+        <select id="giveawayPrize">
+            <option value="free">Free</option>
+            <option value="basic">Basic</option>
+            <option value="premium">Premium</option>
+            <option value="founder">Lifetime Premium</option>
+        </select>
+        <label>Duration</label>
+        <select id="giveawayDuration">
+            <option value="15">15 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="1440">24 hours</option>
+            <option value="10080">7 days</option>
+            <option value="43200">30 days</option>
+            <option value="custom">Custom</option>
+        </select>
+        <input id="customDuration" type="number" min="15" max="43200" placeholder="Custom duration in minutes" hidden>
+        <label>Number of winners</label>
+        <input id="winnerCount" type="number" min="1" max="100" value="1">
+        <button id="createGiveaway">Create Giveaway</button>
+        <p id="giveawayStatus"></p>
 
-<!-- SUPPORT TICKETS -->
-<section class="panel" id="supportTicketPanel" hidden>
-<h2>Support Tickets</h2>
-<p class="muted">Review student support requests, respond to tickets, mark them in progress, close them as resolved or unresolved, and reopen them when appropriate.</p>
-<button class="secondary" id="refreshSupportTickets">Refresh Tickets</button>
-<div id="supportTicketList">Loading tickets...</div>
-<div id="supportTicketDetail" class="ticket-detail" hidden></div>
-</section>
+        <hr class="section-divider">
+        <h2>Active Giveaways</h2>
+        <p class="muted">Draw winners when a giveaway has ended.</p>
+        <div id="giveawayList">Loading giveaways...</div>
+
+        <hr class="section-divider">
+        <h2>Completed Giveaway History</h2>
+        <p class="muted">Completed giveaways and their selected winners.</p>
+        <div id="giveawayHistoryList">Loading giveaway history...</div>
+    </section>
+</div>
+
+<div class="tab-content" id="supportTicketTab" hidden>
+    <section class="panel" id="supportTicketPanel" hidden>
+        <h2>Support Tickets</h2>
+        <p class="muted">Review student support requests, respond to tickets, mark them in progress, close them as resolved or unresolved, and reopen them when appropriate.</p>
+        <button class="secondary" id="refreshSupportTickets">Refresh Tickets</button>
+        <div id="supportTicketList">Loading tickets...</div>
+        <div id="supportTicketDetail" class="ticket-detail" hidden></div>
+    </section>
+</div>
 </main>
 
 <script>
 "use strict";
 
-const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let currentRole=null;
 let selectedAdmin=null;
@@ -632,45 +462,76 @@ let selectedSupportTicket=null;
 const byId=id=>document.getElementById(id);
 function setText(id,value){const e=byId(id);if(e)e.textContent=value;}
 
+const tabButtons=[
+"studentTabButton","adminTabButton","helperTabButton",
+"announcementTabButton","reportTabButton","giveawayTabButton",
+"supportTicketTabButton"
+];
+
+const tabPanels=[
+"studentTab","adminTab","helperTab","announcementTab",
+"reportTab","giveawayTab","supportTicketTab"
+];
+
 function hideAllPanels(){
+tabPanels.forEach(id=>{if(byId(id))byId(id).hidden=true;});
 [
-"studentTab","adminTab","helperTab","studentPanel","adminPanel",
-"adminPermissionPanel","helperPanel","announcementPanel","reportPanel",
-"giveawayPanel","supportTicketPanel"
+"studentPanel","adminPanel","adminPermissionPanel","helperPanel",
+"announcementPanel","reportPanel","giveawayPanel","supportTicketPanel"
 ].forEach(id=>{if(byId(id))byId(id).hidden=true;});
-["studentTabButton","adminTabButton","helperTabButton"].forEach(id=>{
-if(byId(id))byId(id).hidden=true;
-});
+tabButtons.forEach(id=>{if(byId(id))byId(id).hidden=true;});
 byId("staffTabs").hidden=true;
 }
 
 function switchTab(tabId){
-document.querySelectorAll(".tab-content").forEach(tab=>tab.hidden=tab.id!==tabId);
-document.querySelectorAll(".tab-button").forEach(button=>{
-button.classList.toggle("active",button.dataset.tab===tabId);
+const button=byId(tabButtons.find(id=>byId(id)?.dataset.tab===tabId));
+if(!button||button.hidden)return;
+
+tabPanels.forEach(id=>byId(id).hidden=id!==tabId);
+tabButtons.forEach(id=>{
+const element=byId(id);
+element.classList.toggle("active",element.dataset.tab===tabId);
 });
 }
 
-document.querySelectorAll(".tab-button").forEach(button=>{
-button.addEventListener("click",()=>switchTab(button.dataset.tab));
+tabButtons.forEach(id=>{
+byId(id).addEventListener("click",()=>switchTab(byId(id).dataset.tab));
 });
+
+function showTab(tabId){
+const buttonId=tabButtons.find(id=>byId(id).dataset.tab===tabId);
+if(buttonId)byId(buttonId).hidden=false;
+}
+
+function openFirstAvailableTab(){
+const first=tabButtons.find(id=>!byId(id).hidden);
+if(first)switchTab(byId(first).dataset.tab);
+}
 
 /* ROLE ACCESS */
 async function start(){
 hideAllPanels();
+
 const {data,error}=await client.auth.getUser();
 if(error||!data.user){location.href="auth.html";return;}
+
 currentUser=data.user;
 
 const {data:profile,error:profileError}=await client.from("profiles")
 .select("staff_role").eq("id",currentUser.id).single();
 
-if(profileError||!profile){setText("welcome","Could not verify staff account.");return;}
+if(profileError||!profile){
+setText("welcome","Could not verify staff account.");
+return;
+}
+
 currentRole=profile.staff_role;
 
 if(!["owner","admin","helper"].includes(currentRole)){
-setText("welcome","Access denied. This page is for staff accounts only.");return;
+setText("welcome","Access denied. This page is for staff accounts only.");
+return;
 }
+
 if(currentRole==="owner"){await startOwnerDashboard();return;}
 if(currentRole==="admin"){await startAdminDashboard();return;}
 await startHelperDashboard();
@@ -679,106 +540,175 @@ await startHelperDashboard();
 /* OWNER DASHBOARD */
 async function startOwnerDashboard(){
 setText("welcome","Welcome, Owner. You have full dashboard access.");
+
 byId("staffTabs").hidden=false;
-byId("studentTabButton").hidden=false;
-byId("adminTabButton").hidden=false;
-byId("helperTabButton").hidden=false;
-byId("studentPanel").hidden=false;
-byId("adminPanel").hidden=false;
-byId("helperPanel").hidden=false;
-byId("announcementPanel").hidden=false;
-byId("reportPanel").hidden=false;
-byId("giveawayPanel").hidden=false;
-byId("supportTicketPanel").hidden=false;
+
+[
+"studentTabButton","adminTabButton","helperTabButton",
+"announcementTabButton","reportTabButton","giveawayTabButton",
+"supportTicketTabButton"
+].forEach(id=>byId(id).hidden=false);
+
+[
+"studentPanel","adminPanel","helperPanel","announcementPanel",
+"reportPanel","giveawayPanel","supportTicketPanel"
+].forEach(id=>byId(id).hidden=false);
+
 byId("refreshHelpers").hidden=false;
-setText("helperDescription","Appoint students as Helpers, remove Helper roles, configure their permissions and review histories.");
+
 switchTab("studentTab");
-await Promise.all([loadStudents(),loadAdmins(),loadHelpers(),loadReports(),loadGiveaways(),loadSupportTickets()]);
+
+await Promise.all([
+loadStudents(),loadAdmins(),loadHelpers(),loadReports(),
+loadGiveaways(),loadGiveawayHistory(),loadSupportTickets()
+]);
 }
 
 /* ADMIN DASHBOARD */
 async function startAdminDashboard(){
 setText("welcome","Welcome, Admin. Loading your assigned permissions...");
+
+byId("staffTabs").hidden=false;
+showTab("supportTicketTab");
 byId("supportTicketPanel").hidden=false;
+
 await loadSupportTickets();
+
 const {data,error}=await client.rpc("get_my_admin_permissions");
-if(error){setText("welcome","Could not load your Admin permissions: "+error.message);return;}
+
+if(error){
+setText("welcome","Could not load your Admin permissions: "+error.message);
+openFirstAvailableTab();
+return;
+}
+
 const p=Array.isArray(data)?data[0]:data;
-if(!p){setText("welcome","No Admin permissions are assigned to your account.");return;}
+
+if(!p){
+setText("welcome","No Admin permissions are assigned. Support Tickets are available.");
+openFirstAvailableTab();
+return;
+}
+
 await loadAdminPermissions(p);
 }
 
 async function loadAdminPermissions(p){
-let sections=[];
-byId("studentTabButton").hidden=true;
-byId("adminTabButton").hidden=true;
-byId("helperTabButton").hidden=true;
-byId("studentPanel").hidden=true;
-byId("adminPanel").hidden=true;
-byId("adminPermissionPanel").hidden=true;
+const sections=[];
 
 if(p.manage_helpers){
-byId("staffTabs").hidden=false;
-byId("helperTabButton").hidden=false;
+showTab("helperTab");
 byId("helperPanel").hidden=false;
 byId("refreshHelpers").hidden=false;
+
 setText("helperDescription","You can appoint and remove Helpers, configure their permissions and review their histories. You cannot appoint or remove Admins or Owners.");
+
 sections.push("Helper Management");
 await loadHelpers();
 }
-if(p.manage_giveaways){byId("giveawayPanel").hidden=false;sections.push("Giveaways");await loadGiveaways();}
-if(p.manage_announcements){byId("announcementPanel").hidden=false;sections.push("Announcements");}
-if(p.review_reports){byId("reportPanel").hidden=false;sections.push("Reports");await loadReports();}
+
+if(p.manage_giveaways){
+showTab("giveawayTab");
+byId("giveawayPanel").hidden=false;
+sections.push("Giveaways");
+await Promise.all([loadGiveaways(),loadGiveawayHistory()]);
+}
+
+if(p.manage_announcements){
+showTab("announcementTab");
+byId("announcementPanel").hidden=false;
+sections.push("Announcements");
+}
+
+if(p.review_reports){
+showTab("reportTab");
+byId("reportPanel").hidden=false;
+sections.push("Reports");
+await loadReports();
+}
+
 if(p.manage_students)sections.push("Student management permission recorded");
 if(p.manage_communities)sections.push("Community management permission recorded");
 if(p.manage_messages)sections.push("Message management permission recorded");
-if(p.manage_helpers)switchTab("helperTab");else byId("staffTabs").hidden=true;
 
 setText("welcome",sections.length
 ?"Welcome, Admin. Assigned permissions: "+sections.join(", ")+". Support Tickets are also available."
-:"Welcome, Admin. No dashboard permissions are currently assigned. Support Tickets are available below.");
+:"Welcome, Admin. No dashboard permissions are currently assigned. Support Tickets are available.");
+
+openFirstAvailableTab();
 }
 
 /* HELPER DASHBOARD */
 async function startHelperDashboard(){
 setText("welcome","Welcome, Helper. Loading your permissions...");
+
 const {data,error}=await client.rpc("get_my_helper_permissions");
-if(error){setText("welcome","Could not load Helper permissions: "+error.message);return;}
+
+if(error){
+setText("welcome","Could not load Helper permissions: "+error.message);
+return;
+}
+
 const p=Array.isArray(data)?data[0]:data;
-if(!p){setText("welcome","No Helper permissions could be loaded.");return;}
+
+if(!p){
+setText("welcome","No Helper permissions could be loaded.");
+return;
+}
+
 hideAllPanels();
+
 byId("staffTabs").hidden=false;
-byId("helperTabButton").hidden=false;
+showTab("helperTab");
+showTab("supportTicketTab");
+
 byId("helperPanel").hidden=false;
 byId("supportTicketPanel").hidden=false;
 byId("refreshHelpers").hidden=true;
+
 setText("helperDescription","Your assigned Helper tools. You cannot appoint staff, change permissions, manage student accounts or access Owner tools.");
+
 const container=byId("helperList");
 container.replaceChildren();
-const heading=document.createElement("h2");heading.textContent="♢ Helper Tools";container.appendChild(heading);
+
+const heading=document.createElement("h2");
+heading.textContent="♢ Helper Tools";
+container.appendChild(heading);
+
 const permissions=[
 ["manage_communities","Community Management"],
 ["moderate_community_content","Community Moderation"],
 ["review_reports","Report Reviews"],
 ["manage_general_messages","General Chat Moderation"]
 ];
+
 const enabled=permissions.filter(([key])=>p[key]);
+
 if(!enabled.length){
-const message=document.createElement("p");message.className="muted";
+const message=document.createElement("p");
+message.className="muted";
 message.textContent="You currently have no Helper permissions. Contact the Owner if you believe this is incorrect.";
 container.appendChild(message);
 }
+
 enabled.forEach(([key,label])=>{
-const card=document.createElement("div");card.className="permission-card";
-const title=document.createElement("strong");title.textContent=label;
-const status=document.createElement("p");status.className="permission-enabled";status.textContent="Permission assigned";
-card.append(title,status);container.appendChild(card);
+const card=helperElement("div",undefined,"permission-card");
+const title=helperElement("strong",label);
+const status=helperElement("p","Permission assigned","permission-enabled");
+card.append(title,status);
+container.appendChild(card);
 });
-const refresh=document.createElement("button");refresh.textContent="Refresh Helper Dashboard";refresh.className="secondary";
-refresh.onclick=()=>startHelperDashboard();container.appendChild(refresh);
-const tools=document.createElement("div");tools.id="helperTools";container.appendChild(tools);
+
+const refresh=helperButton("Refresh Helper Dashboard",()=>startHelperDashboard());
+container.appendChild(refresh);
+
+const tools=document.createElement("div");
+tools.id="helperTools";
+container.appendChild(tools);
+
 switchTab("helperTab");
 setText("welcome","Welcome, Helper. Your assigned tools and Support Tickets are ready.");
+
 await Promise.all([loadHelperTools(p),loadSupportTickets()]);
 }
 
@@ -789,42 +719,60 @@ if(text!==undefined)element.textContent=text;
 if(className)element.className=className;
 return element;
 }
+
 function helperSection(parent,title,description){
-const section=document.createElement("section");section.className="panel";
+const section=document.createElement("section");
+section.className="panel";
 const heading=helperElement("h3",title);
 const info=helperElement("p",description,"muted");
 const content=document.createElement("div");
-section.append(heading,info,content);parent.appendChild(section);return content;
+section.append(heading,info,content);
+parent.appendChild(section);
+return content;
 }
+
 function helperButton(label,callback,className="secondary"){
-const button=helperElement("button",label,className);button.onclick=callback;return button;
+const button=helperElement("button",label,className);
+button.onclick=callback;
+return button;
 }
+
 async function helperRequest(container,rpcName,args={}){
 container.textContent="Loading...";
 const {data,error}=await client.rpc(rpcName,args);
-if(error){container.textContent="Could not load data: "+error.message;return null;}
+if(error){
+container.textContent="Could not load data: "+error.message;
+return null;
+}
 return data||[];
 }
 
 /* LOAD HELPER TOOLS */
 async function loadHelperTools(p){
 if(currentRole!=="helper")return;
-const container=byId("helperTools");if(!container)return;
+
+const container=byId("helperTools");
+if(!container)return;
 container.replaceChildren();
+
 if(p.manage_communities){
 const area=helperSection(container,"Community Management","View communities and manage their memberships.");
 await helperLoadCommunities(area);
 }
+
 if(p.moderate_community_content){
 const area=helperSection(container,"Community Content Moderation","Review community posts and comments. Removed content is recorded in the moderation log.");
 await helperLoadCommunityQueue(area);
 }
+
 if(p.review_reports){
 const communityArea=helperSection(container,"Community Reports","Review reports submitted about community content.");
 await helperLoadCommunityReports(communityArea);
+
 const generalArea=helperSection(container,"General Chat Reports","Review reports submitted about General chat messages.");
 await helperLoadGeneralReports(generalArea);
 }
+
 if(p.manage_general_messages){
 const area=helperSection(container,"General Chat Moderation","Review recent General messages and remove messages when necessary.");
 await helperLoadGeneralMessages(area);
@@ -834,10 +782,17 @@ await helperLoadGeneralMessages(area);
 /* HELPER COMMUNITY MANAGEMENT */
 async function helperLoadCommunities(container){
 if(currentRole!=="helper")return;
+
 const data=await helperRequest(container,"helper_get_communities");
 if(!data)return;
+
 container.replaceChildren();
-if(!data.length){container.textContent="No communities found.";return;}
+
+if(!data.length){
+container.textContent="No communities found.";
+return;
+}
+
 for(const community of data){
 const card=helperElement("div",undefined,"helper-card");
 card.appendChild(helperElement("strong",community.name));
@@ -851,28 +806,60 @@ container.appendChild(card);
 
 async function helperLoadCommunityMembers(communityId,card){
 if(currentRole!=="helper")return;
-const old=card.querySelector(".helper-members");if(old)old.remove();
-const box=helperElement("div",undefined,"helper-members history");card.appendChild(box);box.textContent="Loading members...";
+
+const old=card.querySelector(".helper-members");
+if(old)old.remove();
+
+const box=helperElement("div",undefined,"helper-members history");
+card.appendChild(box);
+box.textContent="Loading members...";
+
 const {data,error}=await client.rpc("get_community_members_v2",{p_community_id:communityId});
-if(error){box.textContent="Could not load members: "+error.message;return;}
+
+if(error){
+box.textContent="Could not load members: "+error.message;
+return;
+}
+
 box.replaceChildren();
-if(!data||!data.length){box.textContent="No members found.";return;}
+
+if(!data||!data.length){
+box.textContent="No members found.";
+return;
+}
+
 data.forEach(member=>{
 const row=helperElement("div",undefined,"student");
 const name=helperElement("strong",member.username||"Unknown member");
 const role=helperElement("p","Role: "+(member.role||"member"));
 row.append(name,role);
+
 if(member.user_id!==currentUser.id&&member.role!=="owner"){
 const remove=helperButton("Remove Member",async()=>{
 if(!confirm("Remove "+(member.username||"this member")+" from this community?"))return;
+
 remove.disabled=true;
-const {error:removeError}=await client.rpc("helper_manage_community_member",{p_community_id:communityId,p_target_user_id:member.user_id,p_action:"remove"});
+
+const {error:removeError}=await client.rpc("helper_manage_community_member",{
+p_community_id:communityId,
+p_target_user_id:member.user_id,
+p_action:"remove"
+});
+
 remove.disabled=false;
-if(removeError){alert("Could not remove member: "+removeError.message);return;}
-alert("Member removed.");await helperLoadCommunityMembers(communityId,card);
+
+if(removeError){
+alert("Could not remove member: "+removeError.message);
+return;
+}
+
+alert("Member removed.");
+await helperLoadCommunityMembers(communityId,card);
 },"danger");
+
 row.appendChild(remove);
 }
+
 box.appendChild(row);
 });
 }
@@ -880,27 +867,61 @@ box.appendChild(row);
 /* HELPER COMMUNITY CONTENT MODERATION */
 async function helperLoadCommunityQueue(container){
 if(currentRole!=="helper")return;
-const data=await helperRequest(container,"helper_get_community_queue");if(!data)return;
+
+const data=await helperRequest(container,"helper_get_community_queue");
+if(!data)return;
+
 container.replaceChildren();
-if(!data.length){container.textContent="No community content found.";return;}
+
+if(!data.length){
+container.textContent="No community content found.";
+return;
+}
+
 data.forEach(item=>{
 const card=helperElement("div",undefined,"report");
 card.appendChild(helperElement("strong",item.item_type.toUpperCase()+" — "+(item.community_name||"Community")));
 card.appendChild(helperElement("p","Author: "+(item.author_username||"Unknown")));
-const content=helperElement("p",item.content||"");content.style.whiteSpace="pre-wrap";card.appendChild(content);
+
+const content=helperElement("p",item.content||"");
+content.style.whiteSpace="pre-wrap";
+card.appendChild(content);
+
 card.appendChild(helperElement("small",new Date(item.created_at).toLocaleString()));
+
 card.appendChild(helperButton("Remove Content",async()=>{
 const reason=prompt("Enter the reason for removing this content:");
 if(reason===null)return;
+
 const cleanReason=reason.trim();
-if(cleanReason.length<3||cleanReason.length>500){alert("Reason must be between 3 and 500 characters.");return;}
+
+if(cleanReason.length<3||cleanReason.length>500){
+alert("Reason must be between 3 and 500 characters.");
+return;
+}
+
 if(!confirm("Remove this content?"))return;
-const button=card.querySelector("button");button.disabled=true;
-const {error}=await client.rpc("helper_moderate_community_content",{p_item_type:item.item_type,p_item_id:item.item_id,p_reason:cleanReason});
+
+const button=card.querySelector("button");
+button.disabled=true;
+
+const {error}=await client.rpc("helper_moderate_community_content",{
+p_item_type:item.item_type,
+p_item_id:item.item_id,
+p_reason:cleanReason
+});
+
 button.disabled=false;
-if(error){alert("Moderation failed: "+error.message);return;}
-alert("Content removed and moderation action recorded.");await helperLoadCommunityQueue(container);
+
+if(error){
+alert("Moderation failed: "+error.message);
+return;
+}
+
+alert("Content removed and moderation action recorded.");
+await helperLoadCommunityQueue(container);
 },"danger"));
+
 container.appendChild(card);
 });
 }
@@ -908,9 +929,17 @@ container.appendChild(card);
 /* HELPER COMMUNITY REPORTS */
 async function helperLoadCommunityReports(container){
 if(currentRole!=="helper")return;
-const data=await helperRequest(container,"helper_get_community_reports");if(!data)return;
+
+const data=await helperRequest(container,"helper_get_community_reports");
+if(!data)return;
+
 container.replaceChildren();
-if(!data.length){container.textContent="No community reports found.";return;}
+
+if(!data.length){
+container.textContent="No community reports found.";
+return;
+}
+
 data.forEach(report=>{
 const card=helperElement("div",undefined,"report");
 card.appendChild(helperElement("strong","Report — "+(report.community_name||"Community")));
@@ -921,32 +950,54 @@ card.appendChild(helperElement("p","Reason: "+report.reason));
 card.appendChild(helperElement("p","Details: "+(report.details||"None supplied")));
 card.appendChild(helperElement("p","Status: "+report.report_status));
 card.appendChild(helperElement("small",new Date(report.reported_at).toLocaleString()));
+
 if(report.report_status==="pending"){
 const actions=helperElement("div",undefined,"actions");
+
 actions.append(
 helperButton("Mark Reviewed",()=>helperReviewCommunityReport(report.report_id,"reviewed",container)),
 helperButton("Mark Actioned",()=>helperReviewCommunityReport(report.report_id,"actioned",container),"success"),
 helperButton("Dismiss",()=>helperReviewCommunityReport(report.report_id,"dismissed",container))
 );
+
 card.appendChild(actions);
 }
+
 container.appendChild(card);
 });
 }
+
 async function helperReviewCommunityReport(id,status,container){
 if(currentRole!=="helper")return;
 if(!confirm("Update this report to "+status+"?"))return;
-const {error}=await client.rpc("helper_review_community_report",{p_report_id:id,p_status:status});
-if(error){alert("Could not update report: "+error.message);return;}
+
+const {error}=await client.rpc("helper_review_community_report",{
+p_report_id:id,
+p_status:status
+});
+
+if(error){
+alert("Could not update report: "+error.message);
+return;
+}
+
 await helperLoadCommunityReports(container);
 }
 
 /* HELPER GENERAL CHAT REPORTS */
 async function helperLoadGeneralReports(container){
 if(currentRole!=="helper")return;
-const data=await helperRequest(container,"helper_get_general_reports");if(!data)return;
+
+const data=await helperRequest(container,"helper_get_general_reports");
+if(!data)return;
+
 container.replaceChildren();
-if(!data.length){container.textContent="No General chat reports found.";return;}
+
+if(!data.length){
+container.textContent="No General chat reports found.";
+return;
+}
+
 data.forEach(report=>{
 const card=helperElement("div",undefined,"report");
 card.appendChild(helperElement("strong","Report — "+report.reason));
@@ -956,49 +1007,97 @@ card.appendChild(helperElement("p","Reported by: "+(report.reporter_username||"U
 card.appendChild(helperElement("p","Details: "+(report.details||"None supplied")));
 card.appendChild(helperElement("p","Status: "+report.report_status));
 card.appendChild(helperElement("small",new Date(report.reported_at).toLocaleString()));
+
 if(report.report_status==="pending"){
 const actions=helperElement("div",undefined,"actions");
+
 actions.append(
 helperButton("Mark Reviewed",()=>helperReviewGeneralReport(report.report_id,"reviewed",container)),
 helperButton("Dismiss",()=>helperReviewGeneralReport(report.report_id,"dismissed",container))
 );
+
 card.appendChild(actions);
 }
+
 container.appendChild(card);
 });
 }
+
 async function helperReviewGeneralReport(id,status,container){
 if(currentRole!=="helper")return;
 if(!confirm("Update this report to "+status+"?"))return;
-const {error}=await client.rpc("helper_review_general_report",{p_report_id:id,p_new_status:status});
-if(error){alert("Could not update report: "+error.message);return;}
+
+const {error}=await client.rpc("helper_review_general_report",{
+p_report_id:id,
+p_new_status:status
+});
+
+if(error){
+alert("Could not update report: "+error.message);
+return;
+}
+
 await helperLoadGeneralReports(container);
 }
 
 /* HELPER GENERAL CHAT MODERATION */
 async function helperLoadGeneralMessages(container){
 if(currentRole!=="helper")return;
-const data=await helperRequest(container,"helper_get_general_messages");if(!data)return;
+
+const data=await helperRequest(container,"helper_get_general_messages");
+if(!data)return;
+
 container.replaceChildren();
+
 const visible=data.filter(message=>!message.is_deleted);
-if(!visible.length){container.textContent="No active General messages found.";return;}
+
+if(!visible.length){
+container.textContent="No active General messages found.";
+return;
+}
+
 visible.forEach(message=>{
 const card=helperElement("div",undefined,"report");
 card.appendChild(helperElement("strong",message.username||"Unknown user"));
-const content=helperElement("p",message.content||"");content.style.whiteSpace="pre-wrap";card.appendChild(content);
+
+const content=helperElement("p",message.content||"");
+content.style.whiteSpace="pre-wrap";
+card.appendChild(content);
+
 card.appendChild(helperElement("small",new Date(message.created_at).toLocaleString()));
+
 card.appendChild(helperButton("Remove Message",async()=>{
 const reason=prompt("Enter the reason for removing this message:");
 if(reason===null)return;
+
 const cleanReason=reason.trim();
-if(cleanReason.length<3||cleanReason.length>500){alert("Reason must be between 3 and 500 characters.");return;}
+
+if(cleanReason.length<3||cleanReason.length>500){
+alert("Reason must be between 3 and 500 characters.");
+return;
+}
+
 if(!confirm("Remove this General message?"))return;
-const button=card.querySelector("button");button.disabled=true;
-const {error}=await client.rpc("helper_moderate_general_message",{p_message_id:message.message_id,p_reason:cleanReason});
+
+const button=card.querySelector("button");
+button.disabled=true;
+
+const {error}=await client.rpc("helper_moderate_general_message",{
+p_message_id:message.message_id,
+p_reason:cleanReason
+});
+
 button.disabled=false;
-if(error){alert("Could not remove message: "+error.message);return;}
-alert("Message removed and moderation action recorded.");await helperLoadGeneralMessages(container);
+
+if(error){
+alert("Could not remove message: "+error.message);
+return;
+}
+
+alert("Message removed and moderation action recorded.");
+await helperLoadGeneralMessages(container);
 },"danger"));
+
 container.appendChild(card);
 });
 }
@@ -1006,18 +1105,52 @@ container.appendChild(card);
 /* STUDENTS — OWNER ONLY */
 async function loadStudents(){
 if(currentRole!=="owner")return;
+
 const container=byId("students");
 container.textContent="Loading students...";
-const {data,error}=await client.rpc("owner_list_students_v2");
-if(error){container.textContent="Could not load students: "+error.message;return;}
+
+const [studentResult,grantResult]=await Promise.all([
+client.rpc("owner_list_students_v2"),
+client.rpc("owner_list_manual_rank_grants")
+]);
+
+if(studentResult.error){
+container.textContent="Could not load students: "+studentResult.error.message;
+return;
+}
+
+if(grantResult.error){
+container.textContent="Could not load manual rank grants: "+grantResult.error.message;
+return;
+}
+
 container.replaceChildren();
-const students=(data||[]).filter(s=>s.staff_role==="student");
-if(!students.length){container.textContent="No student accounts found.";return;}
+
+const students=(studentResult.data||[]).filter(s=>s.staff_role==="student");
+const activeGrants=grantResult.data||[];
+const grantsByStudent=new Map();
+
+activeGrants.forEach(grant=>{
+if(!grantsByStudent.has(grant.student_id)){
+grantsByStudent.set(grant.student_id,grant);
+}
+});
+
+if(!students.length){
+container.textContent="No student accounts found.";
+return;
+}
 
 students.forEach(s=>{
-const item=document.createElement("div");item.className="student";
+const grant=grantsByStudent.get(s.student_id)||null;
+const baseRank=String(s.subscription_rank||"free").toLowerCase();
+const effectiveRank=String(grant?.rank||baseRank).toLowerCase();
+
+const item=document.createElement("div");
+item.className="student";
+
 const heading=document.createElement("strong");
-heading.textContent=(s.username||"Unnamed student")+" — "+s.subscription_rank;
+heading.textContent=(s.username||"Unnamed student")+" — "+effectiveRank.toUpperCase();
 item.appendChild(heading);
 
 const status=document.createElement("p");
@@ -1026,39 +1159,121 @@ status.className=s.is_suspended?"suspended-label":"active-label";
 item.appendChild(status);
 
 if(s.is_suspended&&s.suspension_reason){
-const reason=document.createElement("p");reason.textContent="Suspension reason: "+s.suspension_reason;item.appendChild(reason);
+const reason=document.createElement("p");
+reason.textContent="Suspension reason: "+s.suspension_reason;
+item.appendChild(reason);
 }
+
 if(s.suspended_at){
-const date=document.createElement("small");date.textContent="Last suspended: "+new Date(s.suspended_at).toLocaleString();item.appendChild(date);
+const date=document.createElement("small");
+date.textContent="Last suspended: "+new Date(s.suspended_at).toLocaleString();
+item.appendChild(date);
 }
+
+const rankToggle=document.createElement("button");
+rankToggle.type="button";
+rankToggle.className="secondary rank-toggle";
+rankToggle.textContent="Manage Rank";
 
 const rankEditor=document.createElement("div");
 rankEditor.className="rank-editor";
+rankEditor.hidden=true;
+
+rankToggle.onclick=()=>{
+rankEditor.hidden=!rankEditor.hidden;
+rankToggle.textContent=rankEditor.hidden?"Manage Rank":"Close Rank Management";
+};
 
 const rankTitle=document.createElement("strong");
-rankTitle.textContent="Manual Subscription Rank";
+rankTitle.textContent="Manual Rank Management";
 rankEditor.appendChild(rankTitle);
 
 const currentRank=document.createElement("p");
 currentRank.className="rank-current";
-currentRank.textContent="Current rank: "+(s.subscription_rank||"Unknown");
+currentRank.textContent="Effective rank: "+effectiveRank.toUpperCase();
 rankEditor.appendChild(currentRank);
 
+if(grant){
+const expiryText=grant.expires_at
+?"Expires: "+new Date(grant.expires_at).toLocaleString()
+:"Expiry: Never (permanent)";
+const grantInfo=document.createElement("p");
+grantInfo.textContent="Manual override: "+grant.rank.toUpperCase()+" · "+expiryText;
+rankEditor.appendChild(grantInfo);
+
+if(grant.reason){
+const grantReason=document.createElement("p");
+grantReason.className="muted";
+grantReason.textContent="Grant reason: "+grant.reason;
+rankEditor.appendChild(grantReason);
+}
+
+if(grant.granted_at){
+const grantedAt=document.createElement("small");
+grantedAt.textContent="Granted: "+new Date(grant.granted_at).toLocaleString();
+rankEditor.appendChild(grantedAt);
+}
+}else{
+const noGrant=document.createElement("p");
+noGrant.className="muted";
+noGrant.textContent="No active manual override. The account's normal subscription rank is being used.";
+rankEditor.appendChild(noGrant);
+}
+
 const rankLabel=document.createElement("label");
-rankLabel.textContent="Choose new rank";
+rankLabel.textContent="Choose manual rank";
 rankEditor.appendChild(rankLabel);
 
 const rankSelect=document.createElement("select");
-rankSelect.setAttribute("aria-label","New subscription rank for "+(s.username||"student"));
+rankSelect.setAttribute("aria-label","Manual rank for "+(s.username||"student"));
 
-["trial","basic","premium","founder"].forEach(rank=>{
+const rankOptions=[
+["free","Free — remove manual override"],
+["basic","Basic"],
+["premium","Premium"],
+["founder","Lifetime Premium (Founder)"]
+];
+
+rankOptions.forEach(([value,label])=>{
 const option=document.createElement("option");
-option.value=rank;
-option.textContent=rank==="founder"?"Lifetime Premium (Founder)":rank.charAt(0).toUpperCase()+rank.slice(1);
-if(rank===(s.subscription_rank||"trial"))option.selected=true;
+option.value=value;
+option.textContent=label;
+if(value===(grant?.rank||"free"))option.selected=true;
 rankSelect.appendChild(option);
 });
+
 rankEditor.appendChild(rankSelect);
+
+const expiryLabel=document.createElement("label");
+expiryLabel.textContent="Expiry date and time (optional)";
+rankEditor.appendChild(expiryLabel);
+
+const expiryInput=document.createElement("input");
+expiryInput.type="datetime-local";
+expiryInput.setAttribute("aria-label","Manual rank expiry for "+(s.username||"student"));
+expiryInput.value="";
+rankEditor.appendChild(expiryInput);
+
+const expiryHelp=document.createElement("small");
+expiryHelp.textContent="Leave blank for a permanent rank. Founder ranks must be permanent. Choose Free to remove the manual override.";
+rankEditor.appendChild(expiryHelp);
+
+function updateExpiryControl(){
+const isFounder=rankSelect.value==="founder";
+const isFree=rankSelect.value==="free";
+
+expiryInput.disabled=isFounder||isFree;
+if(isFounder||isFree)expiryInput.value="";
+
+expiryHelp.textContent=isFounder
+?"Founder ranks are permanent and cannot have an expiry date."
+:isFree
+?"Free removes the manual override and restores the account's normal rank. Expiry is not used."
+:"Leave blank for a permanent rank, or choose a date and time for a temporary rank.";
+}
+
+rankSelect.addEventListener("change",updateExpiryControl);
+updateExpiryControl();
 
 const rankReason=document.createElement("input");
 rankReason.type="text";
@@ -1067,172 +1282,364 @@ rankReason.placeholder="Reason for rank change (required)";
 rankEditor.appendChild(rankReason);
 
 const saveRank=document.createElement("button");
-saveRank.textContent="Save Subscription Rank";
+saveRank.textContent="Save Manual Rank";
 saveRank.className="success";
+
 saveRank.onclick=async()=>{
 if(currentRole!=="owner")return;
+
 const newRank=rankSelect.value;
 const reason=rankReason.value.trim();
-if(!["trial","basic","premium","founder"].includes(newRank)){
-alert("Invalid subscription rank.");return;
+let expiresAt=null;
+
+if(!["free","basic","premium","founder"].includes(newRank)){
+alert("Invalid manual rank.");
+return;
 }
-if(newRank===(s.subscription_rank||"trial")){
-alert("This student already has that rank.");return;
-}
+
 if(reason.length<3||reason.length>500){
-alert("Enter a reason between 3 and 500 characters.");return;
+alert("Enter a reason between 3 and 500 characters.");
+return;
 }
-if(!confirm("Change "+(s.username||"this student's")+" subscription rank from "+(s.subscription_rank||"trial")+" to "+newRank+"?"))return;
+
+if(expiryInput.value&&!expiryInput.disabled){
+const expiryDate=new Date(expiryInput.value);
+
+if(Number.isNaN(expiryDate.getTime())||expiryDate.getTime()<=Date.now()){
+alert("Choose an expiry date and time in the future.");
+return;
+}
+
+expiresAt=expiryDate.toISOString();
+}
+
+if(newRank==="founder"&&expiresAt){
+alert("Founder ranks must be permanent.");
+return;
+}
+
+const actionText=newRank==="free"
+?"remove the manual rank override from"
+:"set "+newRank+" as the manual rank for";
+
+const expiryDescription=expiresAt
+?" until "+new Date(expiresAt).toLocaleString()
+:" permanently";
+
+if(!confirm("Are you sure you want to "+actionText+" "+(s.username||"this student")+(newRank==="free"?"?":expiryDescription+"?")))return;
+
 saveRank.disabled=true;
-const {error:rankError}=await client.rpc("owner_set_student_subscription_rank",{
+saveRank.textContent="Saving...";
+
+const {error:rankError}=await client.rpc("owner_set_manual_rank",{
 p_student_id:s.student_id,
-p_subscription_rank:newRank,
+p_rank:newRank,
+p_expires_at:expiresAt,
 p_reason:reason
 });
+
 saveRank.disabled=false;
+saveRank.textContent="Save Manual Rank";
+
 if(rankError){
-alert("Could not change subscription rank: "+rankError.message);return;
+alert("Could not update manual rank: "+rankError.message);
+return;
 }
-alert("Subscription rank updated successfully.");
+
+alert(newRank==="free"
+?"Manual rank override removed. The student's normal rank will now apply."
+:"Manual rank saved successfully.");
+
 await loadStudents();
 };
-rankEditor.appendChild(saveRank);
-item.appendChild(rankEditor);
 
-const actions=document.createElement("div");actions.className="actions";
+rankEditor.appendChild(saveRank);
+item.append(rankToggle,rankEditor);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
 const suspension=document.createElement("button");
+
 if(s.is_suspended){
-suspension.textContent="Restore Account";suspension.className="success";
+suspension.textContent="Restore Account";
+suspension.className="success";
 suspension.onclick=()=>changeSuspension(s,false);
 }else{
-suspension.textContent="Suspend Account";suspension.className="danger";
+suspension.textContent="Suspend Account";
+suspension.className="danger";
 suspension.onclick=()=>changeSuspension(s,true);
 }
+
 const history=document.createElement("button");
-history.textContent="View Suspension History";history.className="secondary";
+history.textContent="View Suspension History";
+history.className="secondary";
 history.onclick=()=>loadSuspensionHistory(s,history);
+
 actions.append(suspension,history);
 item.appendChild(actions);
+
 const historyContainer=document.createElement("div");
 historyContainer.id="history-"+s.student_id;
 item.appendChild(historyContainer);
+
 container.appendChild(item);
 });
 }
 
 async function changeSuspension(student,suspend){
 if(currentRole!=="owner")return;
+
 let reason=null;
+
 if(suspend){
 reason=prompt("Enter the reason for suspending "+(student.username||"this student")+":");
 if(reason===null)return;
+
 reason=reason.trim();
-if(reason.length<3||reason.length>500){alert("The reason must be between 3 and 500 characters.");return;}
+
+if(reason.length<3||reason.length>500){
+alert("The reason must be between 3 and 500 characters.");
+return;
+}
+
 if(!confirm("Suspend "+(student.username||"this student")+"?"))return;
 }else if(!confirm("Restore "+(student.username||"this student")+"'s account?"))return;
 
 const {error}=await client.rpc("owner_set_student_suspension",{
-p_student_id:student.student_id,p_suspend:suspend,p_reason:reason
+p_student_id:student.student_id,
+p_suspend:suspend,
+p_reason:reason
 });
-if(error){alert("Could not update account: "+error.message);return;}
+
+if(error){
+alert("Could not update account: "+error.message);
+return;
+}
+
 alert(suspend?"Student account suspended.":"Student account restored.");
 await loadStudents();
 }
 
 async function loadSuspensionHistory(student,button){
 if(currentRole!=="owner")return;
-const target=byId("history-"+student.student_id);if(!target)return;
-button.disabled=true;button.textContent="Loading history...";
-const {data,error}=await client.rpc("owner_get_student_suspension_history",{p_student_id:student.student_id});
-button.disabled=false;button.textContent="View Suspension History";
+
+const target=byId("history-"+student.student_id);
+if(!target)return;
+
+button.disabled=true;
+button.textContent="Loading history...";
+
+const {data,error}=await client.rpc("owner_get_student_suspension_history",{
+p_student_id:student.student_id
+});
+
+button.disabled=false;
+button.textContent="View Suspension History";
 target.replaceChildren();
-const box=document.createElement("div");box.className="history";
-const heading=document.createElement("h3");heading.textContent="Suspension History";box.appendChild(heading);
+
+const box=document.createElement("div");
+box.className="history";
+
+const heading=document.createElement("h3");
+heading.textContent="Suspension History";
+box.appendChild(heading);
+
 if(error){
-const p=document.createElement("p");p.textContent="Could not load history: "+error.message;box.appendChild(p);
+const p=document.createElement("p");
+p.textContent="Could not load history: "+error.message;
+box.appendChild(p);
 }else if(!data||!data.length){
-const p=document.createElement("p");p.textContent="No suspension history.";box.appendChild(p);
+const p=document.createElement("p");
+p.textContent="No suspension history.";
+box.appendChild(p);
 }else{
 data.forEach(record=>{
 const entry=document.createElement("div");
-const action=document.createElement("strong");action.textContent=record.action==="suspended"?"Account suspended":"Account restored";
-const reason=document.createElement("p");reason.textContent="Reason: "+record.reason;
-const by=document.createElement("p");by.textContent="Changed by: "+(record.changed_by_username||"Unknown");
-const date=document.createElement("small");date.textContent=new Date(record.changed_at).toLocaleString();
-entry.append(action,reason,by,date);box.appendChild(entry);
+const action=document.createElement("strong");
+action.textContent=record.action==="suspended"?"Account suspended":"Account restored";
+
+const reason=document.createElement("p");
+reason.textContent="Reason: "+record.reason;
+
+const by=document.createElement("p");
+by.textContent="Changed by: "+(record.changed_by_username||"Unknown");
+
+const date=document.createElement("small");
+date.textContent=new Date(record.changed_at).toLocaleString();
+
+entry.append(action,reason,by,date);
+box.appendChild(entry);
 });
 }
-const close=document.createElement("button");close.textContent="Close History";close.className="secondary";close.onclick=()=>target.replaceChildren();
-box.appendChild(close);target.appendChild(box);
+
+const close=document.createElement("button");
+close.textContent="Close History";
+close.className="secondary";
+close.onclick=()=>target.replaceChildren();
+
+box.appendChild(close);
+target.appendChild(box);
 }
 
 /* ADMINS — OWNER ONLY */
 async function loadAdmins(){
 if(currentRole!=="owner")return;
-const container=byId("adminList");container.textContent="Loading Admin accounts...";
+
+const container=byId("adminList");
+container.textContent="Loading Admin accounts...";
+
 const [adminResult,candidateResult]=await Promise.all([
 client.rpc("owner_list_students_v2"),
 client.rpc("staff_list_helper_candidates")
 ]);
-if(adminResult.error){container.textContent="Could not load Admin accounts: "+adminResult.error.message;return;}
-if(candidateResult.error){container.textContent="Could not load Student and Helper candidates: "+candidateResult.error.message;return;}
+
+if(adminResult.error){
+container.textContent="Could not load Admin accounts: "+adminResult.error.message;
+return;
+}
+
+if(candidateResult.error){
+container.textContent="Could not load Student and Helper candidates: "+candidateResult.error.message;
+return;
+}
+
 container.replaceChildren();
-const accounts=adminResult.data||[],candidates=candidateResult.data||[];
+
+const accounts=adminResult.data||[];
+const candidates=candidateResult.data||[];
 const admins=accounts.filter(s=>s.staff_role==="admin");
 const eligible=candidates.filter(s=>s.staff_role==="student"||s.staff_role==="helper");
-const promoteHeading=document.createElement("h3");promoteHeading.textContent="Appoint an Admin";container.appendChild(promoteHeading);
-const description=document.createElement("p");description.className="muted";
+
+const promoteHeading=document.createElement("h3");
+promoteHeading.textContent="Appoint an Admin";
+container.appendChild(promoteHeading);
+
+const description=document.createElement("p");
+description.className="muted";
 description.textContent="You can promote either a Student or a Helper. Their previous staff role will be restored if you later remove their Admin role.";
 container.appendChild(description);
-if(!eligible.length){const empty=document.createElement("p");empty.textContent="No Students or Helpers are available to promote.";container.appendChild(empty);}
+
+if(!eligible.length){
+const empty=document.createElement("p");
+empty.textContent="No Students or Helpers are available to promote.";
+container.appendChild(empty);
+}
+
 eligible.forEach(s=>{
-const item=document.createElement("div");item.className="student";
-const name=document.createElement("strong");name.textContent=s.username||"Unnamed account";
-const role=document.createElement("div");role.className="role-label";role.textContent=s.staff_role==="helper"?"♢ HELPER":"STUDENT";
+const item=document.createElement("div");
+item.className="student";
+
+const name=document.createElement("strong");
+name.textContent=s.username||"Unnamed account";
+
+const role=document.createElement("div");
+role.className="role-label";
+role.textContent=s.staff_role==="helper"?"♢ HELPER":"STUDENT";
+
 const button=document.createElement("button");
 button.textContent=s.staff_role==="helper"?"Promote Helper to Admin":"Promote Student to Admin";
-button.className="success";button.onclick=()=>promoteAdmin(s.student_id,s);
-item.append(name,document.createElement("br"),role,button);container.appendChild(item);
+button.className="success";
+button.onclick=()=>promoteAdmin(s.student_id,s);
+
+item.append(name,document.createElement("br"),role,button);
+container.appendChild(item);
 });
-const adminHeading=document.createElement("h3");adminHeading.textContent="Current Admins";container.appendChild(adminHeading);
-if(!admins.length){const empty=document.createElement("p");empty.textContent="There are currently no Admins.";container.appendChild(empty);}
+
+const adminHeading=document.createElement("h3");
+adminHeading.textContent="Current Admins";
+container.appendChild(adminHeading);
+
+if(!admins.length){
+const empty=document.createElement("p");
+empty.textContent="There are currently no Admins.";
+container.appendChild(empty);
+}
+
 admins.forEach(s=>{
-const item=document.createElement("div");item.className="student";
-const name=document.createElement("strong");name.textContent="✦ "+(s.username||"Unnamed Admin");
-const actions=document.createElement("div");actions.className="actions";
-const permissions=document.createElement("button");permissions.textContent="Edit Permissions";permissions.onclick=()=>openAdminPermissions(s);
-const remove=document.createElement("button");remove.textContent="Remove Admin";remove.className="danger";remove.onclick=()=>removeAdmin(s.student_id);
-actions.append(permissions,remove);item.append(name,actions);container.appendChild(item);
+const item=document.createElement("div");
+item.className="student";
+
+const name=document.createElement("strong");
+name.textContent="✦ "+(s.username||"Unnamed Admin");
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const permissions=document.createElement("button");
+permissions.textContent="Edit Permissions";
+permissions.onclick=()=>openAdminPermissions(s);
+
+const remove=document.createElement("button");
+remove.textContent="Remove Admin";
+remove.className="danger";
+remove.onclick=()=>removeAdmin(s.student_id);
+
+actions.append(permissions,remove);
+item.append(name,actions);
+container.appendChild(item);
 });
 }
 
 async function promoteAdmin(id,account){
 if(currentRole!=="owner")return;
+
 const name=account?.username||"this account";
 const previousRole=account?.staff_role==="helper"?"Helper":"Student";
+
 if(!confirm("Promote "+name+" from "+previousRole+" to Admin?"))return;
+
 const {error}=await client.rpc("owner_promote_admin",{p_student_id:id});
-if(error){alert("Could not promote account: "+error.message);return;}
-alert("Admin promoted successfully.");await loadAdmins();await loadHelpers();
+
+if(error){
+alert("Could not promote account: "+error.message);
+return;
+}
+
+alert("Admin promoted successfully.");
+await loadAdmins();
+await loadHelpers();
 }
 
 async function removeAdmin(id){
 if(currentRole!=="owner")return;
+
 if(!confirm("Remove this Admin role? Their previous Student or Helper role will be restored."))return;
+
 const {error}=await client.rpc("owner_remove_admin",{p_admin_id:id});
-if(error){alert(error.message);return;}
+
+if(error){
+alert(error.message);
+return;
+}
+
 alert("Admin role removed. Previous staff role restored.");
-byId("adminPermissionPanel").hidden=true;selectedAdmin=null;
-await loadAdmins();await loadHelpers();
+byId("adminPermissionPanel").hidden=true;
+selectedAdmin=null;
+
+await loadAdmins();
+await loadHelpers();
 }
 
 async function openAdminPermissions(s){
 if(currentRole!=="owner")return;
-selectedAdmin=s.student_id;const panel=byId("adminPermissionPanel");panel.hidden=false;
+
+selectedAdmin=s.student_id;
+
+const panel=byId("adminPermissionPanel");
+panel.hidden=false;
+
 setText("permissionTarget","Editing permissions for "+(s.username||"Admin"));
+
 const {data,error}=await client.rpc("owner_get_admin_permissions");
-if(error){alert(error.message);return;}
+
+if(error){
+alert(error.message);
+return;
+}
+
 const p=(data||[]).find(x=>x.admin_id===selectedAdmin)||{};
+
 byId("perm_students").checked=!!p.manage_students;
 byId("perm_communities").checked=!!p.manage_communities;
 byId("perm_messages").checked=!!p.manage_messages;
@@ -1240,12 +1647,16 @@ byId("perm_giveaways").checked=!!p.manage_giveaways;
 byId("perm_announcements").checked=!!p.manage_announcements;
 byId("perm_reports").checked=!!p.review_reports;
 byId("perm_helpers").checked=!!p.manage_helpers;
+
 panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 byId("savePermissions").onclick=async()=>{
 if(!selectedAdmin||currentRole!=="owner")return;
-const button=byId("savePermissions");button.disabled=true;
+
+const button=byId("savePermissions");
+button.disabled=true;
+
 const {error}=await client.rpc("owner_set_admin_permissions",{
 p_admin_id:selectedAdmin,
 p_manage_students:byId("perm_students").checked,
@@ -1255,109 +1666,254 @@ p_manage_giveaways:byId("perm_giveaways").checked,
 p_manage_announcements:byId("perm_announcements").checked,
 p_review_reports:byId("perm_reports").checked
 });
-if(error){button.disabled=false;alert(error.message);return;}
-const {error:helperError}=await client.rpc("owner_set_admin_helper_permission",{
-p_admin_id:selectedAdmin,p_enabled:byId("perm_helpers").checked
-});
+
+if(error){
 button.disabled=false;
-if(helperError){alert("Other permissions saved, but Manage Helpers could not be saved: "+helperError.message);return;}
-alert("All Admin permissions saved.");byId("adminPermissionPanel").hidden=true;selectedAdmin=null;
+alert(error.message);
+return;
+}
+
+const {error:helperError}=await client.rpc("owner_set_admin_helper_permission",{
+p_admin_id:selectedAdmin,
+p_enabled:byId("perm_helpers").checked
+});
+
+button.disabled=false;
+
+if(helperError){
+alert("Other permissions saved, but Manage Helpers could not be saved: "+helperError.message);
+return;
+}
+
+alert("All Admin permissions saved.");
+byId("adminPermissionPanel").hidden=true;
+selectedAdmin=null;
 };
 
 byId("cancelPermissions").onclick=()=>{
 if(currentRole!=="owner")return;
-byId("adminPermissionPanel").hidden=true;selectedAdmin=null;
+byId("adminPermissionPanel").hidden=true;
+selectedAdmin=null;
 };
 
 /* HELPER MANAGEMENT — OWNER OR AUTHORISED ADMIN */
 async function loadHelpers(){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
 const {data:permissionData,error:permissionError}=await client.rpc("get_my_admin_permissions");
 if(permissionError)return;
+
 const permissions=Array.isArray(permissionData)?permissionData[0]:permissionData;
 if(!permissions?.manage_helpers)return;
 }
-const container=byId("helperList");container.textContent="Loading Helper accounts...";
+
+const container=byId("helperList");
+container.textContent="Loading Helper accounts...";
+
 const {data,error}=await client.rpc("staff_list_helper_candidates");
-if(error){container.textContent="Could not load Helper accounts: "+error.message;return;}
+
+if(error){
+container.textContent="Could not load Helper accounts: "+error.message;
+return;
+}
+
 container.replaceChildren();
-if(!data||!data.length){container.textContent="No student or Helper accounts found.";return;}
+
+if(!data||!data.length){
+container.textContent="No student or Helper accounts found.";
+return;
+}
+
 data.forEach(s=>{
-const item=document.createElement("div");item.className="helper-card";
-const heading=document.createElement("strong");heading.textContent=(s.username||"Unnamed student")+" — "+s.staff_role;item.appendChild(heading);
-const rank=document.createElement("p");rank.textContent="Subscription rank: "+s.subscription_rank+" (unchanged by Helper management)";item.appendChild(rank);
-const actions=document.createElement("div");actions.className="actions";
+const item=document.createElement("div");
+item.className="helper-card";
+
+const heading=document.createElement("strong");
+heading.textContent=(s.username||"Unnamed student")+" — "+s.staff_role;
+item.appendChild(heading);
+
+const rank=document.createElement("p");
+rank.textContent="Subscription rank: "+s.subscription_rank+" (unchanged by Helper management)";
+item.appendChild(rank);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
 const manage=document.createElement("button");
+
 if(s.staff_role==="helper"){
-manage.textContent="Remove Helper";manage.className="danger";manage.onclick=()=>changeHelperRole(s,false);
-const edit=document.createElement("button");edit.textContent="Edit Helper Permissions";edit.onclick=()=>openHelperPermissions(s);
-const history=document.createElement("button");history.textContent="Permission History";history.className="secondary";history.onclick=()=>loadHelperPermissionHistory(s,history);
+manage.textContent="Remove Helper";
+manage.className="danger";
+manage.onclick=()=>changeHelperRole(s,false);
+
+const edit=document.createElement("button");
+edit.textContent="Edit Helper Permissions";
+edit.onclick=()=>openHelperPermissions(s);
+
+const history=document.createElement("button");
+history.textContent="Permission History";
+history.className="secondary";
+history.onclick=()=>loadHelperPermissionHistory(s,history);
+
 actions.append(manage,edit,history);
 }else{
-manage.textContent="Appoint as Helper";manage.className="success";manage.onclick=()=>changeHelperRole(s,true);actions.appendChild(manage);
+manage.textContent="Appoint as Helper";
+manage.className="success";
+manage.onclick=()=>changeHelperRole(s,true);
+actions.appendChild(manage);
 }
-const roleHistory=document.createElement("button");roleHistory.textContent="Helper Role History";roleHistory.className="secondary";roleHistory.onclick=()=>loadHelperHistory(s,roleHistory);
-actions.appendChild(roleHistory);item.appendChild(actions);
-const permissionEditor=document.createElement("div");permissionEditor.className="permission-editor";permissionEditor.id="helper-permissions-"+s.student_id;permissionEditor.hidden=true;item.appendChild(permissionEditor);
-const historyContainer=document.createElement("div");historyContainer.id="helper-history-"+s.student_id;item.appendChild(historyContainer);
-const permissionHistory=document.createElement("div");permissionHistory.id="helper-permission-history-"+s.student_id;item.appendChild(permissionHistory);
+
+const roleHistory=document.createElement("button");
+roleHistory.textContent="Helper Role History";
+roleHistory.className="secondary";
+roleHistory.onclick=()=>loadHelperHistory(s,roleHistory);
+
+actions.appendChild(roleHistory);
+item.appendChild(actions);
+
+const permissionEditor=document.createElement("div");
+permissionEditor.className="permission-editor";
+permissionEditor.id="helper-permissions-"+s.student_id;
+permissionEditor.hidden=true;
+item.appendChild(permissionEditor);
+
+const historyContainer=document.createElement("div");
+historyContainer.id="helper-history-"+s.student_id;
+item.appendChild(historyContainer);
+
+const permissionHistory=document.createElement("div");
+permissionHistory.id="helper-permission-history-"+s.student_id;
+item.appendChild(permissionHistory);
+
 container.appendChild(item);
 });
 }
 
 async function changeHelperRole(student,makeHelper){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.manage_helpers)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p?.manage_helpers)return;
 }
+
 const name=student.username||"this student";
 const action=makeHelper?"appoint "+name+" as a Helper":"remove the Helper role from "+name;
-const reason=prompt("Enter a reason to "+action+":");if(reason===null)return;
+
+const reason=prompt("Enter a reason to "+action+":");
+if(reason===null)return;
+
 const cleanReason=reason.trim();
-if(cleanReason.length<3||cleanReason.length>500){alert("The reason must be between 3 and 500 characters.");return;}
+
+if(cleanReason.length<3||cleanReason.length>500){
+alert("The reason must be between 3 and 500 characters.");
+return;
+}
+
 if(!confirm("Are you sure you want to "+action+"?"))return;
-const {error}=await client.rpc("manage_helper_role",{p_student_id:student.student_id,p_make_helper:makeHelper,p_reason:cleanReason});
-if(error){alert("Could not update Helper role: "+error.message);return;}
+
+const {error}=await client.rpc("manage_helper_role",{
+p_student_id:student.student_id,
+p_make_helper:makeHelper,
+p_reason:cleanReason
+});
+
+if(error){
+alert("Could not update Helper role: "+error.message);
+return;
+}
+
 alert(makeHelper?"Helper appointed successfully.":"Helper role removed successfully.");
-await loadHelpers();if(currentRole==="owner")await loadAdmins();
+
+await loadHelpers();
+if(currentRole==="owner")await loadAdmins();
 }
 
 async function openHelperPermissions(helper){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const permissions=Array.isArray(data)?data[0]:data;if(!permissions?.manage_helpers)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const permissions=Array.isArray(data)?data[0]:data;
+if(!permissions?.manage_helpers)return;
 }
+
 selectedHelper=helper.student_id;
-const editor=byId("helper-permissions-"+helper.student_id);if(!editor)return;
-editor.hidden=false;editor.textContent="Loading permissions...";
-const {data,error}=await client.rpc("staff_get_helper_permissions",{p_helper_id:helper.student_id});
-if(error){editor.textContent="Could not load permissions: "+error.message;return;}
-const p=Array.isArray(data)?data[0]:data;editor.replaceChildren();
-const heading=document.createElement("h3");heading.textContent="Permissions for "+(helper.username||"this Helper");editor.appendChild(heading);
-const list=document.createElement("div");list.className="permission-list";
+
+const editor=byId("helper-permissions-"+helper.student_id);
+if(!editor)return;
+
+editor.hidden=false;
+editor.textContent="Loading permissions...";
+
+const {data,error}=await client.rpc("staff_get_helper_permissions",{
+p_helper_id:helper.student_id
+});
+
+if(error){
+editor.textContent="Could not load permissions: "+error.message;
+return;
+}
+
+const p=Array.isArray(data)?data[0]:data;
+editor.replaceChildren();
+
+const heading=document.createElement("h3");
+heading.textContent="Permissions for "+(helper.username||"this Helper");
+editor.appendChild(heading);
+
+const list=document.createElement("div");
+list.className="permission-list";
+
 const choices=[
 ["helper_manage_communities","Manage communities",p?.manage_communities],
 ["helper_moderate_content","Moderate community posts and comments",p?.moderate_community_content],
 ["helper_review_reports","Review student reports",p?.review_reports],
 ["helper_manage_general","Manage General messages",p?.manage_general_messages]
 ];
+
 choices.forEach(([id,label,checked])=>{
-const wrapper=document.createElement("label");const input=document.createElement("input");
-input.type="checkbox";input.id=id;input.checked=!!checked;
-wrapper.append(input,document.createTextNode(label));list.appendChild(wrapper);
+const wrapper=document.createElement("label");
+const input=document.createElement("input");
+input.type="checkbox";
+input.id=id;
+input.checked=!!checked;
+wrapper.append(input,document.createTextNode(label));
+list.appendChild(wrapper);
 });
+
 editor.appendChild(list);
-const reasonLabel=document.createElement("label");reasonLabel.textContent="Reason for this permission change";
-const reason=document.createElement("textarea");reason.id="helperPermissionReason";reason.maxLength=500;reason.placeholder="Explain why these permissions are being changed...";reason.style.minHeight="75px";
+
+const reasonLabel=document.createElement("label");
+reasonLabel.textContent="Reason for this permission change";
+
+const reason=document.createElement("textarea");
+reason.id="helperPermissionReason";
+reason.maxLength=500;
+reason.placeholder="Explain why these permissions are being changed...";
+reason.style.minHeight="75px";
+
 editor.append(reasonLabel,reason);
-const save=document.createElement("button");save.textContent="Save Helper Permissions";
+
+const save=document.createElement("button");
+save.textContent="Save Helper Permissions";
+
 save.onclick=async()=>{
 const cleanReason=reason.value.trim();
-if(cleanReason.length<3||cleanReason.length>500){alert("Enter a reason between 3 and 500 characters.");return;}
+
+if(cleanReason.length<3||cleanReason.length>500){
+alert("Enter a reason between 3 and 500 characters.");
+return;
+}
+
 save.disabled=true;
+
 const {error:saveError}=await client.rpc("staff_set_helper_permissions",{
 p_helper_id:helper.student_id,
 p_manage_communities:byId("helper_manage_communities").checked,
@@ -1366,72 +1922,166 @@ p_review_reports:byId("helper_review_reports").checked,
 p_manage_general_messages:byId("helper_manage_general").checked,
 p_reason:cleanReason
 });
+
 save.disabled=false;
-if(saveError){alert("Could not save Helper permissions: "+saveError.message);return;}
-alert("Helper permissions saved.");editor.hidden=true;await loadHelpers();
+
+if(saveError){
+alert("Could not save Helper permissions: "+saveError.message);
+return;
+}
+
+alert("Helper permissions saved.");
+editor.hidden=true;
+await loadHelpers();
 };
-const cancel=document.createElement("button");cancel.textContent="Cancel";cancel.className="secondary";cancel.onclick=()=>editor.hidden=true;
+
+const cancel=document.createElement("button");
+cancel.textContent="Cancel";
+cancel.className="secondary";
+cancel.onclick=()=>editor.hidden=true;
+
 editor.append(save,cancel);
 }
 
 async function loadHelperPermissionHistory(helper,button){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.manage_helpers)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p?.manage_helpers)return;
 }
-const target=byId("helper-permission-history-"+helper.student_id);if(!target)return;
-button.disabled=true;button.textContent="Loading...";
-const {data,error}=await client.rpc("staff_get_helper_permission_history",{p_helper_id:helper.student_id});
-button.disabled=false;button.textContent="Permission History";target.replaceChildren();
-const box=document.createElement("div");box.className="history";
-const heading=document.createElement("h3");heading.textContent="Helper Permission History";box.appendChild(heading);
+
+const target=byId("helper-permission-history-"+helper.student_id);
+if(!target)return;
+
+button.disabled=true;
+button.textContent="Loading...";
+
+const {data,error}=await client.rpc("staff_get_helper_permission_history",{
+p_helper_id:helper.student_id
+});
+
+button.disabled=false;
+button.textContent="Permission History";
+target.replaceChildren();
+
+const box=document.createElement("div");
+box.className="history";
+
+const heading=document.createElement("h3");
+heading.textContent="Helper Permission History";
+box.appendChild(heading);
+
 if(error){
-const p=document.createElement("p");p.textContent="Could not load history: "+error.message;box.appendChild(p);
+const p=document.createElement("p");
+p.textContent="Could not load history: "+error.message;
+box.appendChild(p);
 }else if(!data||!data.length){
-const p=document.createElement("p");p.textContent="No permission changes recorded.";box.appendChild(p);
+const p=document.createElement("p");
+p.textContent="No permission changes recorded.";
+box.appendChild(p);
 }else{
 data.forEach(record=>{
 const entry=document.createElement("div");
-const reason=document.createElement("p");reason.textContent="Reason: "+record.reason;
-const by=document.createElement("p");by.textContent="Changed by: "+(record.changed_by_username||"Unknown");
-const date=document.createElement("small");date.textContent=new Date(record.created_at).toLocaleString();
-const permissions=document.createElement("pre");permissions.textContent=JSON.stringify(record.permissions,null,2);permissions.style.whiteSpace="pre-wrap";
-entry.append(reason,by,date,permissions);box.appendChild(entry);
+
+const reason=document.createElement("p");
+reason.textContent="Reason: "+record.reason;
+
+const by=document.createElement("p");
+by.textContent="Changed by: "+(record.changed_by_username||"Unknown");
+
+const date=document.createElement("small");
+date.textContent=new Date(record.created_at).toLocaleString();
+
+const permissions=document.createElement("pre");
+permissions.textContent=JSON.stringify(record.permissions,null,2);
+permissions.style.whiteSpace="pre-wrap";
+
+entry.append(reason,by,date,permissions);
+box.appendChild(entry);
 });
 }
-const close=document.createElement("button");close.textContent="Close History";close.className="secondary";close.onclick=()=>target.replaceChildren();
-box.appendChild(close);target.appendChild(box);
+
+const close=document.createElement("button");
+close.textContent="Close History";
+close.className="secondary";
+close.onclick=()=>target.replaceChildren();
+
+box.appendChild(close);
+target.appendChild(box);
 }
 
 async function loadHelperHistory(student,button){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.manage_helpers)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p?.manage_helpers)return;
 }
-const target=byId("helper-history-"+student.student_id);if(!target)return;
-button.disabled=true;button.textContent="Loading history...";
-const {data,error}=await client.rpc("staff_get_helper_history",{p_student_id:student.student_id});
-button.disabled=false;button.textContent="Helper Role History";target.replaceChildren();
-const box=document.createElement("div");box.className="history";
-const heading=document.createElement("h3");heading.textContent="Helper Role History";box.appendChild(heading);
+
+const target=byId("helper-history-"+student.student_id);
+if(!target)return;
+
+button.disabled=true;
+button.textContent="Loading history...";
+
+const {data,error}=await client.rpc("staff_get_helper_history",{
+p_student_id:student.student_id
+});
+
+button.disabled=false;
+button.textContent="Helper Role History";
+target.replaceChildren();
+
+const box=document.createElement("div");
+box.className="history";
+
+const heading=document.createElement("h3");
+heading.textContent="Helper Role History";
+box.appendChild(heading);
+
 if(error){
-const p=document.createElement("p");p.textContent="Could not load history: "+error.message;box.appendChild(p);
+const p=document.createElement("p");
+p.textContent="Could not load history: "+error.message;
+box.appendChild(p);
 }else if(!data||!data.length){
-const p=document.createElement("p");p.textContent="No Helper role history.";box.appendChild(p);
+const p=document.createElement("p");
+p.textContent="No Helper role history.";
+box.appendChild(p);
 }else{
 data.forEach(record=>{
 const entry=document.createElement("div");
-const action=document.createElement("strong");action.textContent=record.action==="appointed"?"Appointed as Helper":"Helper role removed";
-const reason=document.createElement("p");reason.textContent="Reason: "+record.reason;
-const by=document.createElement("p");by.textContent="Changed by: "+(record.changed_by_username||"Unknown");
-const date=document.createElement("small");date.textContent=new Date(record.changed_at).toLocaleString();
-entry.append(action,reason,by,date);box.appendChild(entry);
+
+const action=document.createElement("strong");
+action.textContent=record.action==="appointed"?"Appointed as Helper":"Helper role removed";
+
+const reason=document.createElement("p");
+reason.textContent="Reason: "+record.reason;
+
+const by=document.createElement("p");
+by.textContent="Changed by: "+(record.changed_by_username||"Unknown");
+
+const date=document.createElement("small");
+date.textContent=new Date(record.changed_at).toLocaleString();
+
+entry.append(action,reason,by,date);
+box.appendChild(entry);
 });
 }
-const close=document.createElement("button");close.textContent="Close History";close.className="secondary";close.onclick=()=>target.replaceChildren();
-box.appendChild(close);target.appendChild(box);
+
+const close=document.createElement("button");
+close.textContent="Close History";
+close.className="secondary";
+close.onclick=()=>target.replaceChildren();
+
+box.appendChild(close);
+target.appendChild(box);
 }
 
 /* SUPPORT TICKETS — ALL STAFF */
@@ -1441,12 +2091,14 @@ if(value!==undefined&&value!==null)element.textContent=String(value);
 if(className)element.className=className;
 return element;
 }
+
 function formatTicketDate(value){
 if(!value)return "Not recorded";
 const date=new Date(value);
 if(Number.isNaN(date.getTime()))return "Unknown date";
 return date.toLocaleString();
 }
+
 function ticketStatusLabel(ticket){
 let label=ticket.status||"unknown";
 if(ticket.status==="closed")label+=ticket.resolved?" · Resolved":" · Unresolved";
@@ -1455,22 +2107,35 @@ return label.replaceAll("_"," ");
 
 async function loadSupportTickets(){
 if(!["owner","admin","helper"].includes(currentRole))return;
-const container=byId("supportTicketList"),detail=byId("supportTicketDetail");
+
+const container=byId("supportTicketList");
+const detail=byId("supportTicketDetail");
+
 if(!container)return;
+
 container.textContent="Loading support tickets...";
+
 const {data,error}=await client.from("support_tickets")
 .select("id,ticket_number,user_id,subject,category,status,resolved,closing_note,closed_by,closed_at,created_at,updated_at")
 .order("updated_at",{ascending:false});
+
 if(error){
 container.textContent="Could not load tickets: "+error.message;
-if(detail)detail.hidden=true;return;
-}
-container.replaceChildren();
-if(!data||!data.length){
-container.textContent="There are no support tickets yet.";
-if(detail){detail.hidden=true;detail.replaceChildren();}
+if(detail)detail.hidden=true;
 return;
 }
+
+container.replaceChildren();
+
+if(!data||!data.length){
+container.textContent="There are no support tickets yet.";
+if(detail){
+detail.hidden=true;
+detail.replaceChildren();
+}
+return;
+}
+
 data.forEach(ticket=>{
 const card=ticketElement("div",undefined,"ticket-card");
 const heading=ticketElement("h3","Ticket #"+ticket.ticket_number);
@@ -1479,20 +2144,35 @@ const category=ticketElement("p","Category: "+ticket.category);
 const status=ticketElement("span",ticketStatusLabel(ticket),"ticket-status");
 const user=ticketElement("p","Ticket owner ID: "+ticket.user_id,"ticket-meta");
 const updated=ticketElement("p","Last updated: "+formatTicketDate(ticket.updated_at),"ticket-meta");
-const open=ticketElement("button","Open Ticket");open.onclick=()=>openSupportTicket(ticket);
-card.append(heading,subject,category,status,user,updated,open);container.appendChild(card);
+
+const open=ticketElement("button","Open Ticket");
+open.onclick=()=>openSupportTicket(ticket);
+
+card.append(heading,subject,category,status,user,updated,open);
+container.appendChild(card);
 });
+
 if(selectedSupportTicket){
 const refreshed=data.find(ticket=>ticket.id===selectedSupportTicket);
+
 if(refreshed)await openSupportTicket(refreshed);
-else{selectedSupportTicket=null;detail.hidden=true;detail.replaceChildren();}
+else{
+selectedSupportTicket=null;
+detail.hidden=true;
+detail.replaceChildren();
+}
 }
 }
 
 async function openSupportTicket(ticket){
 if(!["owner","admin","helper"].includes(currentRole))return;
+
 selectedSupportTicket=ticket.id;
-const detail=byId("supportTicketDetail");detail.hidden=false;detail.replaceChildren();
+
+const detail=byId("supportTicketDetail");
+detail.hidden=false;
+detail.replaceChildren();
+
 detail.append(
 ticketElement("h2","Ticket #"+ticket.ticket_number),
 ticketElement("h3",ticket.subject),
@@ -1501,91 +2181,193 @@ ticketElement("p","Status: "+ticketStatusLabel(ticket)),
 ticketElement("p","Created: "+formatTicketDate(ticket.created_at),"ticket-meta"),
 ticketElement("p","Last updated: "+formatTicketDate(ticket.updated_at),"ticket-meta")
 );
+
 if(ticket.status==="closed"){
 detail.append(
 ticketElement("p","Closed: "+formatTicketDate(ticket.closed_at)),
 ticketElement("p","Outcome: "+(ticket.resolved?"Resolved":"Unresolved"))
 );
-if(ticket.closing_note)detail.appendChild(ticketElement("p","Closing note: "+ticket.closing_note));
+
+if(ticket.closing_note){
+detail.appendChild(ticketElement("p","Closing note: "+ticket.closing_note));
 }
+}
+
 detail.appendChild(ticketElement("h3","Conversation"));
-const conversation=ticketElement("div","Loading replies...");detail.appendChild(conversation);
+
+const conversation=ticketElement("div","Loading replies...");
+detail.appendChild(conversation);
+
 const {data:replies,error:repliesError}=await client.from("support_ticket_replies")
 .select("id,ticket_id,user_id,message,is_staff_reply,created_at")
-.eq("ticket_id",ticket.id).order("created_at",{ascending:true});
+.eq("ticket_id",ticket.id)
+.order("created_at",{ascending:true});
+
 if(selectedSupportTicket!==ticket.id)return;
-if(repliesError)conversation.textContent="Could not load replies: "+repliesError.message;
-else{
+
+if(repliesError){
+conversation.textContent="Could not load replies: "+repliesError.message;
+}else{
 conversation.replaceChildren();
-if(!replies||!replies.length)conversation.textContent="No replies have been sent yet.";
-else replies.forEach(reply=>{
+
+if(!replies||!replies.length){
+conversation.textContent="No replies have been sent yet.";
+}else{
+replies.forEach(reply=>{
 const isStaff=!!reply.is_staff_reply;
-const message=ticketElement("div",undefined,"ticket-message "+(isStaff?"ticket-staff":"ticket-student"));
+
+const message=ticketElement(
+"div",
+undefined,
+"ticket-message "+(isStaff?"ticket-staff":"ticket-student")
+);
+
 message.append(
 ticketElement("strong",isStaff?"Staff reply":"Student reply"),
 ticketElement("small",formatTicketDate(reply.created_at),"ticket-meta"),
 ticketElement("p",reply.message)
 );
+
 conversation.appendChild(message);
 });
 }
-const divider=document.createElement("hr");divider.className="section-divider";detail.appendChild(divider);
+}
+
+const divider=document.createElement("hr");
+divider.className="section-divider";
+detail.appendChild(divider);
+
 if(ticket.status!=="closed"){
 const replyHeading=ticketElement("h3","Send a Staff Reply");
-const replyInput=document.createElement("textarea");replyInput.maxLength=5000;replyInput.placeholder="Write your reply...";replyInput.id="supportTicketReplyInput";
+
+const replyInput=document.createElement("textarea");
+replyInput.maxLength=5000;
+replyInput.placeholder="Write your reply...";
+replyInput.id="supportTicketReplyInput";
+
 const replyButton=ticketElement("button","Send Reply");
+
 replyButton.onclick=async()=>{
 if(selectedSupportTicket!==ticket.id)return;
+
 const message=replyInput.value.trim();
-if(!message||message.length>5000){alert("Your reply must be between 1 and 5000 characters.");return;}
+
+if(!message||message.length>5000){
+alert("Your reply must be between 1 and 5000 characters.");
+return;
+}
+
 replyButton.disabled=true;
-const {error}=await client.rpc("reply_to_support_ticket",{p_ticket_id:ticket.id,p_message:message});
+
+const {error}=await client.rpc("reply_to_support_ticket",{
+p_ticket_id:ticket.id,
+p_message:message
+});
+
 replyButton.disabled=false;
-if(error){alert("Could not send reply: "+error.message);return;}
-alert("Reply sent.");await loadSupportTickets();
+
+if(error){
+alert("Could not send reply: "+error.message);
+return;
+}
+
+alert("Reply sent.");
+await loadSupportTickets();
 };
+
 detail.append(replyHeading,replyInput,replyButton);
-}else detail.appendChild(ticketElement("p","This ticket is closed. Reopen it before sending another reply.","muted"));
+}else{
+detail.appendChild(ticketElement("p","This ticket is closed. Reopen it before sending another reply.","muted"));
+}
 
 detail.appendChild(ticketElement("h3","Ticket Management"));
+
 if(ticket.status==="open"){
 const progressButton=ticketElement("button","Mark In Progress","secondary");
-progressButton.onclick=()=>manageSupportTicket(ticket,"in_progress");detail.appendChild(progressButton);
+progressButton.onclick=()=>manageSupportTicket(ticket,"in_progress");
+detail.appendChild(progressButton);
 }
+
 if(ticket.status!=="closed"){
 const closingNoteLabel=ticketElement("label","Closing note (optional)");
-const closingNote=document.createElement("textarea");closingNote.id="supportTicketClosingNote";closingNote.maxLength=1000;closingNote.placeholder="Add an optional note explaining the closure...";closingNote.style.minHeight="75px";
-const resolvedLabel=document.createElement("label");resolvedLabel.className="ticket-checkbox";
-const resolvedCheckbox=document.createElement("input");resolvedCheckbox.type="checkbox";resolvedCheckbox.id="supportTicketResolved";
-const resolvedText=document.createElement("span");resolvedText.textContent="Mark this ticket as resolved";
+
+const closingNote=document.createElement("textarea");
+closingNote.id="supportTicketClosingNote";
+closingNote.maxLength=1000;
+closingNote.placeholder="Add an optional note explaining the closure...";
+closingNote.style.minHeight="75px";
+
+const resolvedLabel=document.createElement("label");
+resolvedLabel.className="ticket-checkbox";
+
+const resolvedCheckbox=document.createElement("input");
+resolvedCheckbox.type="checkbox";
+resolvedCheckbox.id="supportTicketResolved";
+
+const resolvedText=document.createElement("span");
+resolvedText.textContent="Mark this ticket as resolved";
+
 resolvedLabel.append(resolvedCheckbox,resolvedText);
+
 const closeButton=ticketElement("button","Close Ticket","danger");
 closeButton.onclick=()=>manageSupportTicket(ticket,"close",resolvedCheckbox.checked,closingNote.value.trim());
+
 detail.append(closingNoteLabel,closingNote,resolvedLabel,closeButton);
 }else{
 const reopenButton=ticketElement("button","Reopen Ticket","success");
-reopenButton.onclick=()=>manageSupportTicket(ticket,"reopen");detail.appendChild(reopenButton);
+reopenButton.onclick=()=>manageSupportTicket(ticket,"reopen");
+detail.appendChild(reopenButton);
 }
+
 const closeDetailButton=ticketElement("button","Close Ticket View","secondary");
 closeDetailButton.style.marginTop="12px";
-closeDetailButton.onclick=()=>{selectedSupportTicket=null;detail.hidden=true;detail.replaceChildren();};
+closeDetailButton.onclick=()=>{
+selectedSupportTicket=null;
+detail.hidden=true;
+detail.replaceChildren();
+};
+
 detail.appendChild(closeDetailButton);
 }
 
 async function manageSupportTicket(ticket,action,resolved=false,closingNote=null){
 if(!["owner","admin","helper"].includes(currentRole))return;
-let confirmation=action==="close"?(resolved?"Close this ticket as resolved?":"Close this ticket as unresolved?"):action==="reopen"?"Reopen this ticket?":"Mark this ticket as in progress?";
+
+const confirmation=action==="close"
+?(resolved?"Close this ticket as resolved?":"Close this ticket as unresolved?")
+:action==="reopen"
+?"Reopen this ticket?"
+:"Mark this ticket as in progress?";
+
 if(!confirm(confirmation))return;
-const detail=byId("supportTicketDetail");const buttons=detail.querySelectorAll("button");buttons.forEach(button=>button.disabled=true);
+
+const detail=byId("supportTicketDetail");
+const buttons=detail.querySelectorAll("button");
+buttons.forEach(button=>button.disabled=true);
+
 const {data,error}=await client.rpc("manage_support_ticket",{
-p_ticket_id:ticket.id,p_action:action,p_resolved:resolved,p_closing_note:closingNote
+p_ticket_id:ticket.id,
+p_action:action,
+p_resolved:resolved,
+p_closing_note:closingNote
 });
+
 buttons.forEach(button=>button.disabled=false);
-if(error){alert("Could not update ticket: "+error.message);return;}
-if(data&&data.success===false){alert(data.message||"The ticket could not be updated.");return;}
+
+if(error){
+alert("Could not update ticket: "+error.message);
+return;
+}
+
+if(data&&data.success===false){
+alert(data.message||"The ticket could not be updated.");
+return;
+}
+
 alert(action==="close"?"Ticket closed.":action==="reopen"?"Ticket reopened.":"Ticket marked as in progress.");
 await loadSupportTickets();
 }
+
 byId("refreshSupportTickets").onclick=()=>{
 if(["owner","admin","helper"].includes(currentRole))loadSupportTickets();
 };
@@ -1593,34 +2375,73 @@ if(["owner","admin","helper"].includes(currentRole))loadSupportTickets();
 /* ANNOUNCEMENTS */
 byId("postAnnouncement").onclick=async()=>{
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.manage_announcements)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p?.manage_announcements)return;
 }
-const input=byId("announcementContent"),status=byId("announcementStatus");
+
+const input=byId("announcementContent");
+const status=byId("announcementStatus");
 const content=input.value.trim();
-if(!content){status.textContent="Write an announcement first.";return;}
-const button=byId("postAnnouncement");button.disabled=true;
+
+if(!content){
+status.textContent="Write an announcement first.";
+return;
+}
+
+const button=byId("postAnnouncement");
+button.disabled=true;
+
 const {error}=await client.rpc("create_general_announcement",{p_content:content});
+
 button.disabled=false;
-if(error){status.textContent="Error: "+error.message;return;}
-input.value="";status.textContent="Announcement posted and pinned!";
+
+if(error){
+status.textContent="Error: "+error.message;
+return;
+}
+
+input.value="";
+status.textContent="Announcement posted and pinned!";
 };
 
 /* ADMIN / OWNER REPORTS */
 async function loadReports(){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.review_reports)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p?.review_reports)return;
 }
-const container=byId("reportList");container.textContent="Loading reports...";
+
+const container=byId("reportList");
+container.textContent="Loading reports...";
+
 const {data,error}=await client.rpc("get_general_message_reports");
-if(error){container.textContent="Could not load reports: "+error.message;return;}
+
+if(error){
+container.textContent="Could not load reports: "+error.message;
+return;
+}
+
 container.replaceChildren();
-if(!data||!data.length){container.textContent="No reports found.";return;}
+
+if(!data||!data.length){
+container.textContent="No reports found.";
+return;
+}
+
 data.forEach(r=>{
-const item=document.createElement("div");item.className="report";
+const item=document.createElement("div");
+item.className="report";
+
 item.append(
 ticketElement("h3","Report: "+r.reason),
 ticketElement("p","Message: "+r.message_content),
@@ -1630,90 +2451,308 @@ ticketElement("p","Details: "+(r.details||"None supplied")),
 ticketElement("p","Status: "+r.report_status),
 ticketElement("small",new Date(r.reported_at).toLocaleString())
 );
+
 if(r.report_status==="pending"){
-const actions=document.createElement("div");actions.className="actions";
-const reviewed=ticketElement("button","Mark Reviewed");reviewed.onclick=()=>reviewReport(r.report_id,"reviewed");
-const dismissed=ticketElement("button","Dismiss Report","secondary");dismissed.onclick=()=>reviewReport(r.report_id,"dismissed");
-actions.append(reviewed,dismissed);item.appendChild(actions);
+const actions=document.createElement("div");
+actions.className="actions";
+
+const reviewed=ticketElement("button","Mark Reviewed");
+reviewed.onclick=()=>reviewReport(r.report_id,"reviewed");
+
+const dismissed=ticketElement("button","Dismiss Report","secondary");
+dismissed.onclick=()=>reviewReport(r.report_id,"dismissed");
+
+actions.append(reviewed,dismissed);
+item.appendChild(actions);
 }
+
 container.appendChild(item);
 });
 }
+
 async function reviewReport(id,status){
 if(!["owner","admin"].includes(currentRole))return;
+
 if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.review_reports)return;
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return;
+
+const p=Array.isArray(data)?data[0]:data;
+if(!p?.review_reports)return;
 }
+
 const label=status==="reviewed"?"mark this report reviewed":"dismiss this report";
+
 if(!confirm("Are you sure you want to "+label+"?"))return;
-const {error}=await client.rpc("review_general_message_report",{p_report_id:id,p_new_status:status});
-if(error){alert(error.message);return;}
+
+const {error}=await client.rpc("review_general_message_report",{
+p_report_id:id,
+p_new_status:status
+});
+
+if(error){
+alert(error.message);
+return;
+}
+
 await loadReports();
 }
 
 /* GIVEAWAYS */
-async function loadGiveaways(){
-if(!["owner","admin"].includes(currentRole))return;
-if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.manage_giveaways)return;
+async function canManageGiveaways(){
+if(currentRole==="owner")return true;
+if(currentRole!=="admin")return false;
+
+const {data,error}=await client.rpc("get_my_admin_permissions");
+if(error)return false;
+
+const p=Array.isArray(data)?data[0]:data;
+return !!p?.manage_giveaways;
 }
-const container=byId("giveawayList");container.textContent="Loading giveaways...";
+
+async function loadGiveaways(){
+if(!await canManageGiveaways())return;
+
+const container=byId("giveawayList");
+container.textContent="Loading giveaways...";
+
 const {data,error}=await client.rpc("get_student_giveaways");
-if(error){container.textContent="Could not load giveaways: "+error.message;return;}
+
+if(error){
+container.textContent="Could not load giveaways: "+error.message;
+return;
+}
+
 container.replaceChildren();
-(data||[]).forEach(g=>{
-const item=document.createElement("div");item.className="student";
+
+const active=(data||[]).filter(g=>g.status!=="completed");
+
+if(!active.length){
+container.innerHTML='<p class="empty-state">There are no active giveaways waiting for management.</p>';
+return;
+}
+
+active.forEach(g=>{
+const item=document.createElement("div");
+item.className="student";
+
 item.append(
 ticketElement("strong",g.title),
-ticketElement("p","Status: "+g.status+" · Entries: "+g.entry_count+" · Prize: "+g.prize_rank)
+ticketElement("p","Status: "+g.status+" · Entries: "+g.entry_count+" · Prize: "+g.prize_rank),
+ticketElement("p","Winners to select: "+g.winner_count),
+ticketElement("small","Ends: "+formatTicketDate(g.ends_at))
 );
+
 if(g.status==="awaiting_draw"){
-const draw=document.createElement("button");draw.textContent="Draw Winners";
+const draw=document.createElement("button");
+draw.textContent="Draw Winners";
+
 draw.onclick=async()=>{
-if(!confirm("Draw the winners for this giveaway?"))return;
+if(!confirm("Draw the winners for "+g.title+"? This cannot be undone."))return;
+
 draw.disabled=true;
-const {data:result,error:drawError}=await client.rpc("draw_giveaway_winners",{p_giveaway_id:g.giveaway_id});
+draw.textContent="Drawing...";
+
+const {data:result,error:drawError}=await client.rpc("draw_giveaway_winners",{
+p_giveaway_id:g.giveaway_id
+});
+
 draw.disabled=false;
-if(drawError){alert(drawError.message);return;}
-alert("Winner draw completed:\n"+(result||[]).map(w=>w.winner_username||"Student").join("\n"));
-await loadGiveaways();
+draw.textContent="Draw Winners";
+
+if(drawError){
+alert("Could not draw winners: "+drawError.message);
+return;
+}
+
+const names=(result||[]).map(w=>w.winner_username||"Student");
+
+alert(names.length
+?"Winner draw completed!\n\n"+names.join("\n")
+:"Winner draw completed, but there were no eligible entries.");
+
+await Promise.all([loadGiveaways(),loadGiveawayHistory()]);
 };
+
 item.appendChild(draw);
 }
+
 container.appendChild(item);
 });
 }
 
+/* COMPLETED GIVEAWAY HISTORY */
+async function loadGiveawayHistory(){
+if(!await canManageGiveaways())return;
+
+const container=byId("giveawayHistoryList");
+container.textContent="Loading giveaway history...";
+
+const {data,error}=await client.rpc("get_giveaway_history");
+
+if(error){
+container.textContent="Could not load giveaway history: "+error.message;
+return;
+}
+
+container.replaceChildren();
+
+if(!data||!data.length){
+container.innerHTML='<p class="empty-state">No completed giveaways in history.</p>';
+return;
+}
+
+data.forEach(g=>{
+const item=document.createElement("div");
+item.className="giveaway-history-entry";
+
+const title=ticketElement("h3",g.title);
+const details=ticketElement(
+"p",
+"Prize: "+String(g.prize_rank||"").toUpperCase()+
+" · Entries: "+g.entry_count+
+" · Winners selected: "+g.winner_count
+);
+
+const dates=ticketElement(
+"small",
+"Created: "+formatTicketDate(g.created_at)+" · Ended: "+formatTicketDate(g.ends_at)
+);
+
+item.append(title,details,dates);
+
+if(g.description){
+const description=ticketElement("p",g.description);
+description.className="muted";
+item.appendChild(description);
+}
+
+const winnerHeading=ticketElement("strong","Selected Winners");
+item.appendChild(winnerHeading);
+
+let winners=g.winners;
+
+if(typeof winners==="string"){
+try{winners=JSON.parse(winners);}catch{winners=[];}
+}
+
+if(!Array.isArray(winners))winners=[];
+
+if(!winners.length){
+item.appendChild(ticketElement("p","No winner records were returned.","muted"));
+}else{
+winners.forEach(w=>{
+const winner=ticketElement("div",undefined,"giveaway-winner");
+winner.appendChild(ticketElement("strong",w.username||"Unknown student"));
+winner.appendChild(ticketElement("small","Selected: "+formatTicketDate(w.selected_at)));
+item.appendChild(winner);
+});
+}
+
+if(currentRole==="owner"){
+const actions=document.createElement("div");
+actions.className="actions";
+
+const hide=ticketElement("button","Hide from History","danger");
+
+hide.onclick=async()=>{
+if(currentRole!=="owner")return;
+
+const confirmed=confirm(
+"Hide '"+g.title+"' from the staff giveaway history?\n\nThis will NOT delete the giveaway, winners, rewards, claims or notifications."
+);
+
+if(!confirmed)return;
+
+hide.disabled=true;
+hide.textContent="Hiding...";
+
+const {data:hideResult,error:hideError}=await client.rpc(
+"owner_hide_giveaway_from_history",
+{p_giveaway_id:g.giveaway_id}
+);
+
+hide.disabled=false;
+hide.textContent="Hide from History";
+
+if(hideError){
+alert("Could not hide giveaway: "+hideError.message);
+return;
+}
+
+if(hideResult===false){
+alert("The giveaway could not be hidden.");
+return;
+}
+
+alert("Giveaway hidden from staff history. Student prizes and records have been preserved.");
+await loadGiveawayHistory();
+};
+
+actions.appendChild(hide);
+item.appendChild(actions);
+}
+
+container.appendChild(item);
+});
+}
+
+/* GIVEAWAY CREATION */
 byId("giveawayDuration").onchange=()=>{
 byId("customDuration").hidden=byId("giveawayDuration").value!=="custom";
 };
 
 byId("createGiveaway").onclick=async()=>{
-if(!["owner","admin"].includes(currentRole))return;
-if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");if(error)return;
-const p=Array.isArray(data)?data[0]:data;if(!p?.manage_giveaways)return;
-}
+if(!await canManageGiveaways())return;
+
 const title=byId("giveawayTitle").value.trim();
 const description=byId("giveawayDescription").value.trim();
 const prize=byId("giveawayPrize").value;
 const choice=byId("giveawayDuration").value;
 const duration=choice==="custom"?Number(byId("customDuration").value):Number(choice);
 const winners=Number(byId("winnerCount").value);
-const status=byId("giveawayStatus"),button=byId("createGiveaway");
-if(title.length<3||title.length>100){status.textContent="Title must be 3–100 characters.";return;}
-if(!Number.isInteger(duration)||duration<15||duration>43200){status.textContent="Duration must be 15–43200 minutes.";return;}
-if(!Number.isInteger(winners)||winners<1||winners>100){status.textContent="Choose 1–100 winners.";return;}
-button.disabled=true;status.textContent="Creating giveaway...";
+
+const status=byId("giveawayStatus");
+const button=byId("createGiveaway");
+
+if(title.length<3||title.length>100){
+status.textContent="Title must be 3–100 characters.";
+return;
+}
+
+if(!Number.isInteger(duration)||duration<15||duration>43200){
+status.textContent="Duration must be 15–43200 minutes.";
+return;
+}
+
+if(!Number.isInteger(winners)||winners<1||winners>100){
+status.textContent="Choose 1–100 winners.";
+return;
+}
+
+button.disabled=true;
+status.textContent="Creating giveaway...";
+
 const {error}=await client.rpc("create_giveaway",{
-p_title:title,p_description:description,p_prize_rank:prize,p_duration_minutes:duration,p_winner_count:winners
+p_title:title,
+p_description:description,
+p_prize_rank:prize,
+p_duration_minutes:duration,
+p_winner_count:winners
 });
+
 button.disabled=false;
-if(error){status.textContent="Error: "+error.message;return;}
+
+if(error){
+status.textContent="Error: "+error.message;
+return;
+}
+
 status.textContent="Giveaway created! Announcement posted in General.";
-byId("giveawayTitle").value="";byId("giveawayDescription").value="";
+
+byId("giveawayTitle").value="";
+byId("giveawayDescription").value="";
+
 await loadGiveaways();
 };
 

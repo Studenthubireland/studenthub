@@ -12,456 +12,316 @@
 <script src="supabase.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+:root{
+    color-scheme:dark;
+    --ticket-bg:#090D13;
+    --ticket-panel:rgba(16,29,36,.88);
+    --ticket-card:rgba(20,36,42,.82);
+    --ticket-border:rgba(91,196,179,.19);
+    --ticket-mint:#36C9B0;
+    --ticket-purple:#493078;
+    --ticket-text:#EDF8F7;
+    --ticket-muted:#9AADB0;
+    --ticket-danger:#FF858B;
+    --ticket-success:#69DDBB;
 }
-
-:root {
-    color-scheme: dark;
-    --ticket-bg: #090D13;
-    --ticket-panel: rgba(16, 29, 36, 0.82);
-    --ticket-card: rgba(20, 36, 42, 0.82);
-    --ticket-border: rgba(91, 196, 179, 0.19);
-    --ticket-mint: #36C9B0;
-    --ticket-purple: #493078;
-    --ticket-text: #EDF8F7;
-    --ticket-muted: #9AADB0;
-    --ticket-danger: #FF858B;
-    --ticket-success: #69DDBB;
-}
-
-body {
-    min-height: 100vh;
+body{
+    min-height:100vh;
     background:
-        radial-gradient(ellipse at 10% 5%, rgba(54, 201, 176, 0.13), transparent 35%),
-        radial-gradient(ellipse at 90% 15%, rgba(73, 48, 120, 0.22), transparent 38%),
+        radial-gradient(ellipse at 10% 5%,rgba(54,201,176,.13),transparent 35%),
+        radial-gradient(ellipse at 90% 15%,rgba(73,48,120,.22),transparent 38%),
         var(--ticket-bg);
-    color: var(--ticket-text);
-    font-family: Arial, sans-serif;
+    color:var(--ticket-text);
+    font-family:Arial,sans-serif;
+}
+.ticket-container{width:min(950px,94%);margin:35px auto;padding-bottom:35px}
+.ticket-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.ticket-title{display:flex;align-items:center;gap:15px}
+.ticket-title h1{
+    margin:0;font-size:clamp(1.7rem,4vw,2.3rem);
+    background:linear-gradient(110deg,#FFF,#36C9B0,#9873D5);
+    background-clip:text;-webkit-background-clip:text;color:transparent
+}
+.ticket-title p{color:var(--ticket-muted);margin:8px 0 0}
+.ticket-heading-icon{
+    width:54px;height:54px;flex:0 0 54px;display:flex;
+    align-items:center;justify-content:center;border-radius:16px;
+    color:var(--ticket-mint);
+    background:linear-gradient(135deg,rgba(54,201,176,.17),rgba(73,48,120,.3));
+    border:1px solid var(--ticket-border);
+    box-shadow:0 0 24px rgba(54,201,176,.1)
+}
+.ticket-heading-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ticket-panel{
+    background:var(--ticket-panel);border:1px solid var(--ticket-border);
+    border-radius:17px;padding:24px;margin-bottom:22px;
+    box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025);
+    backdrop-filter:blur(14px)
+}
+.ticket-panel h2{margin:0 0 18px;font-size:1.35rem}
+.ticket-container label{display:block;font-size:.92rem;font-weight:650;margin-top:12px}
+.ticket-container input,.ticket-container select,.ticket-container textarea{
+    width:100%;padding:13px 14px;margin:8px 0 12px;
+    background:rgba(5,12,17,.8);border:1px solid rgba(135,174,177,.2);
+    border-radius:9px;color:var(--ticket-text);font:inherit;outline:none;
+    transition:border-color .2s,box-shadow .2s
+}
+.ticket-container input:focus,.ticket-container select:focus,.ticket-container textarea:focus,
+.ticket-dialog textarea:focus{
+    border-color:var(--ticket-mint);box-shadow:0 0 0 3px rgba(54,201,176,.1)
+}
+.ticket-container select option{background:#101C24;color:white}
+.ticket-container textarea{min-height:125px;resize:vertical}
+.ticket-container button,.ticket-dialog button{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(110deg,#36C9B0,#73DCC6);color:#071412;
+    border:1px solid rgba(255,255,255,.12);border-radius:9px;
+    padding:11px 17px;font-weight:750;cursor:pointer;margin:4px;
+    transition:transform .2s,box-shadow .2s,filter .2s
+}
+.ticket-container button:hover,.ticket-dialog button:hover{
+    transform:translateY(-2px);box-shadow:0 5px 20px rgba(54,201,176,.17);filter:brightness(1.07)
+}
+.ticket-container button:disabled,.ticket-dialog button:disabled{
+    opacity:.5;cursor:not-allowed;transform:none;box-shadow:none
+}
+.ticket-container .secondary,.ticket-dialog .secondary{
+    background:rgba(73,48,120,.23);color:var(--ticket-text);
+    border:1px solid rgba(152,115,213,.3)
+}
+.ticket-container .danger,.ticket-dialog .danger{
+    background:rgba(255,100,115,.13);color:#FFB0B5;
+    border:1px solid rgba(255,133,139,.35)
+}
+.ticket-container .success,.ticket-dialog .success{
+    background:rgba(54,201,176,.13);color:#8CE8D2;
+    border:1px solid rgba(54,201,176,.35)
+}
+.ticket-card{
+    background:var(--ticket-card);border:1px solid var(--ticket-border);
+    border-radius:12px;padding:17px;margin:13px 0;
+    transition:border-color .2s,transform .2s
+}
+.ticket-card:hover{border-color:rgba(54,201,176,.4);transform:translateY(-1px)}
+.ticket-card h3{margin-top:0;overflow-wrap:anywhere}
+.ticket-status{
+    display:inline-block;background:rgba(73,48,120,.25);
+    border:1px solid rgba(152,115,213,.28);color:#D7C8F4;
+    border-radius:7px;padding:5px 10px;font-size:13px;margin:5px 0
+}
+.ticket-message{
+    background:rgba(5,12,17,.72);border:1px solid rgba(135,174,177,.13);
+    border-radius:10px;padding:14px;margin:12px 0;
+    white-space:pre-wrap;overflow-wrap:anywhere
+}
+.ticket-message p{line-height:1.55}
+.ticket-staff{border-left:3px solid var(--ticket-mint)}
+.ticket-student{border-left:3px solid #8066B6}
+.ticket-muted{color:var(--ticket-muted);font-size:13px}
+.ticket-error{color:var(--ticket-danger);margin:10px 0}
+.ticket-success-message{color:var(--ticket-success);margin:10px 0}
+#ticketList{margin-top:15px}
+
+/* Centre the native dialog reliably */
+dialog.ticket-dialog{
+    position:fixed !important;
+    top:50% !important;
+    left:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+
+    width:min(850px,calc(100% - 30px));
+    max-width:850px;
+    max-height:90vh;
+    padding:23px;
+    overflow-y:auto;
+
+    color:var(--ticket-text);
+    background:linear-gradient(145deg,rgba(16,32,39,.99),rgba(13,17,29,.99));
+    border:1px solid rgba(54,201,176,.35);
+    border-radius:18px;
+    box-shadow:0 20px 80px rgba(0,0,0,.65),0 0 35px rgba(54,201,176,.1);
 }
 
-.ticket-container {
-    width: min(950px, 94%);
-    margin: 35px auto;
-    padding-bottom: 35px;
+dialog.ticket-dialog:not([open]){
+    display:none !important;
 }
 
-.ticket-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 28px;
+dialog.ticket-dialog[open]{
+    display:block !important;
 }
 
-.ticket-title {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+dialog.ticket-dialog::backdrop{
+    background:rgba(0,0,0,.82);
+    backdrop-filter:blur(9px);
 }
 
-.ticket-title h1 {
-    margin: 0;
-    font-size: clamp(1.7rem, 4vw, 2.3rem);
-    background: linear-gradient(110deg, #FFFFFF, #36C9B0, #9873D5);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
+.modal-header{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    gap:15px;border-bottom:1px solid var(--ticket-border);
+    padding-bottom:15px;margin-bottom:17px
+}
+.modal-header h2{margin:0 0 7px;overflow-wrap:anywhere}
+.modal-close{
+    flex:0 0 auto;background:rgba(255,255,255,.07)!important;
+    color:white!important;border:1px solid rgba(255,255,255,.12)!important;
+    font-size:20px;padding:7px 12px!important;margin:0!important
+}
+.modal-actions{
+    display:flex;flex-wrap:wrap;gap:5px;
+    padding:13px 0;border-top:1px solid var(--ticket-border);
+    border-bottom:1px solid var(--ticket-border);margin:15px 0
+}
+.modal-actions button{margin:3px}
+.modal-conversation{margin:18px 0}
+.modal-conversation h3{margin-bottom:12px}
+.modal-reply{margin-top:20px}
+.ticket-dialog textarea{
+    width:100%;padding:13px 14px;margin:8px 0 12px;
+    min-height:110px;resize:vertical;
+    background:rgba(5,12,17,.8);border:1px solid rgba(135,174,177,.2);
+    border-radius:9px;color:var(--ticket-text);font:inherit;outline:none
+}
+.modal-note{color:var(--ticket-muted);font-size:13px;line-height:1.5}
+.ticket-dialog button:focus-visible,.ticket-container button:focus-visible{
+    outline:2px solid var(--ticket-mint);outline-offset:3px
 }
 
-.ticket-title p {
-    color: var(--ticket-muted);
-    margin: 8px 0 0;
-}
+@media(max-width:600px){
+    .ticket-container{margin:20px auto}
+    .ticket-panel{padding:16px}
+    .ticket-header{align-items:flex-start;flex-direction:column}
+    .ticket-header>button{width:100%}
+    .ticket-title{align-items:flex-start}
+    .ticket-container button{max-width:100%}
 
-.ticket-heading-icon {
-    width: 54px;
-    height: 54px;
-    flex: 0 0 54px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 16px;
-    color: var(--ticket-mint);
-    background: linear-gradient(
-        135deg,
-        rgba(54, 201, 176, 0.17),
-        rgba(73, 48, 120, 0.3)
-    );
-    border: 1px solid var(--ticket-border);
-    box-shadow: 0 0 24px rgba(54, 201, 176, 0.1);
-}
-
-.ticket-heading-icon svg {
-    width: 29px;
-    height: 29px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.ticket-panel {
-    position: relative;
-    overflow: hidden;
-    background: var(--ticket-panel);
-    border: 1px solid var(--ticket-border);
-    border-radius: 17px;
-    padding: 24px;
-    margin-bottom: 22px;
-    box-shadow:
-        0 12px 35px rgba(0, 0, 0, 0.2),
-        inset 0 1px rgba(255, 255, 255, 0.025);
-    backdrop-filter: blur(14px);
-}
-
-.ticket-panel h2 {
-    margin: 0 0 18px;
-    font-size: 1.35rem;
-}
-
-.ticket-panel > p {
-    color: var(--ticket-muted);
-}
-
-.ticket-container label {
-    display: block;
-    font-size: 0.92rem;
-    font-weight: 650;
-    margin-top: 12px;
-}
-
-.ticket-container input,
-.ticket-container select,
-.ticket-container textarea {
-    width: 100%;
-    padding: 13px 14px;
-    margin: 8px 0 12px;
-    background: rgba(5, 12, 17, 0.8);
-    border: 1px solid rgba(135, 174, 177, 0.2);
-    border-radius: 9px;
-    color: var(--ticket-text);
-    font: inherit;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.ticket-container input:focus,
-.ticket-container select:focus,
-.ticket-container textarea:focus {
-    border-color: var(--ticket-mint);
-    box-shadow: 0 0 0 3px rgba(54, 201, 176, 0.1);
-}
-
-.ticket-container select option {
-    background: #101C24;
-    color: white;
-}
-
-.ticket-container textarea {
-    min-height: 125px;
-    resize: vertical;
-}
-
-.ticket-container button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: linear-gradient(110deg, #36C9B0, #73DCC6);
-    color: #071412;
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 9px;
-    padding: 11px 17px;
-    font-weight: 750;
-    cursor: pointer;
-    margin: 4px;
-    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
-}
-
-.ticket-container button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(54, 201, 176, 0.17);
-    filter: brightness(1.07);
-}
-
-.ticket-container button:active {
-    transform: translateY(0);
-}
-
-.ticket-container button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-.ticket-container .secondary {
-    background: rgba(73, 48, 120, 0.23);
-    color: var(--ticket-text);
-    border: 1px solid rgba(152, 115, 213, 0.3);
-}
-
-.ticket-container .secondary:hover {
-    background: rgba(73, 48, 120, 0.38);
-    box-shadow: 0 5px 18px rgba(73, 48, 120, 0.18);
-}
-
-.ticket-card {
-    background: var(--ticket-card);
-    border: 1px solid var(--ticket-border);
-    border-radius: 12px;
-    padding: 17px;
-    margin: 13px 0;
-    transition: border-color 0.2s, transform 0.2s;
-}
-
-.ticket-card:hover {
-    border-color: rgba(54, 201, 176, 0.4);
-    transform: translateY(-1px);
-}
-
-.ticket-card h3 {
-    margin-top: 0;
-    overflow-wrap: anywhere;
-}
-
-.ticket-status {
-    display: inline-block;
-    background: rgba(73, 48, 120, 0.25);
-    border: 1px solid rgba(152, 115, 213, 0.28);
-    color: #D7C8F4;
-    border-radius: 7px;
-    padding: 5px 10px;
-    font-size: 13px;
-    margin: 5px 0;
-}
-
-.ticket-message {
-    background: rgba(5, 12, 17, 0.72);
-    border: 1px solid rgba(135, 174, 177, 0.13);
-    border-radius: 10px;
-    padding: 14px;
-    margin: 12px 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.ticket-message p {
-    line-height: 1.55;
-}
-
-.ticket-staff {
-    border-left: 3px solid var(--ticket-mint);
-}
-
-.ticket-student {
-    border-left: 3px solid #8066B6;
-}
-
-.ticket-detail {
-    border-top: 1px solid var(--ticket-border);
-    margin-top: 20px;
-    padding-top: 20px;
-}
-
-.ticket-muted {
-    color: var(--ticket-muted);
-    font-size: 13px;
-}
-
-.ticket-error {
-    color: var(--ticket-danger);
-    margin: 10px 0;
-}
-
-.ticket-success {
-    color: var(--ticket-success);
-    margin: 10px 0;
-}
-
-.hidden {
-    display: none !important;
-}
-
-#ticketList {
-    margin-top: 15px;
-}
-
-#ticketReplyText {
-    min-height: 110px;
-}
-
-.ticket-container button:focus-visible {
-    outline: 2px solid var(--ticket-mint);
-    outline-offset: 3px;
-}
-
-@media(max-width: 600px) {
-    .ticket-container {
-        margin: 20px auto;
+    dialog.ticket-dialog{
+        width:calc(100% - 16px);
+        max-height:94vh;
+        padding:15px;
     }
 
-    .ticket-panel {
-        padding: 16px;
-    }
-
-    .ticket-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .ticket-header > button {
-        width: 100%;
-    }
-
-    .ticket-title {
-        align-items: flex-start;
-    }
-
-    .ticket-container button {
-        max-width: 100%;
-    }
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr}
+    .modal-actions button{width:100%;margin:2px}
 }
-
-@media(prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-    }
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 </style>
 </head>
 
 <body>
-
 <main class="ticket-container">
 
-    <header class="ticket-header">
-        <div class="ticket-title">
-            <span class="ticket-heading-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/>
-                    <path d="M14 6v2m0 3v2m0 3v2"/>
-                </svg>
-            </span>
-
-            <div>
-                <h1>Support Tickets</h1>
-                <p>Get help from the StudentHub staff team.</p>
-            </div>
+<header class="ticket-header">
+    <div class="ticket-title">
+        <span class="ticket-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/>
+                <path d="M14 6v2m0 3v2m0 3v2"/>
+            </svg>
+        </span>
+        <div>
+            <h1>Support Tickets</h1>
+            <p>Get help from the StudentHub staff team.</p>
         </div>
+    </div>
+    <button class="secondary" onclick="window.location.href='index.html'">Back to Home</button>
+</header>
 
-        <button class="secondary" onclick="window.location.href='index.html'">
-            Back to Home
-        </button>
-    </header>
+<section class="ticket-panel">
+    <h2>Create a Ticket</h2>
+    <form id="createTicketForm">
+        <label for="ticketSubject">Subject</label>
+        <input id="ticketSubject" type="text" minlength="3" maxlength="120"
+            placeholder="Briefly describe your issue" required>
 
-    <section class="ticket-panel">
-        <h2>Create a Ticket</h2>
+        <label for="ticketCategory">Category</label>
+        <select id="ticketCategory" required>
+            <option value="">Choose a category</option>
+            <option value="General question">General question</option>
+            <option value="Bug report">Bug report</option>
+            <option value="Account issue">Account issue</option>
+            <option value="Payment issue">Payment issue</option>
+            <option value="Report a user">Report a user</option>
+            <option value="Ban appeal">Ban appeal</option>
+            <option value="Other">Other</option>
+        </select>
 
-        <form id="createTicketForm">
-            <label for="ticketSubject">Subject</label>
-            <input
-                id="ticketSubject"
-                type="text"
-                minlength="3"
-                maxlength="120"
-                placeholder="Briefly describe your issue"
-                required
-            >
+        <label for="ticketDescription">Describe your issue</label>
+        <textarea id="ticketDescription" minlength="1" maxlength="5000"
+            placeholder="Explain what happened and what help you need..." required></textarea>
 
-            <label for="ticketCategory">Category</label>
-            <select id="ticketCategory" required>
-                <option value="">Choose a category</option>
-                <option value="General question">General question</option>
-                <option value="Bug report">Bug report</option>
-                <option value="Account issue">Account issue</option>
-                <option value="Payment issue">Payment issue</option>
-                <option value="Report a user">Report a user</option>
-                <option value="Ban appeal">Ban appeal</option>
-                <option value="Other">Other</option>
-            </select>
+        <button type="submit" id="createTicketButton">Submit Ticket</button>
+        <div id="createTicketMessage" aria-live="polite"></div>
+    </form>
+</section>
 
-            <label for="ticketDescription">Describe your issue</label>
-            <textarea
-                id="ticketDescription"
-                minlength="1"
-                maxlength="5000"
-                placeholder="Explain what happened and what help you need..."
-                required
-            ></textarea>
-
-            <button type="submit" id="createTicketButton">
-                Submit Ticket
-            </button>
-
-            <div id="createTicketMessage" aria-live="polite"></div>
-        </form>
-    </section>
-
-    <section class="ticket-panel">
-        <h2>My Tickets</h2>
-
-        <button class="secondary" id="refreshTickets">
-            Refresh Tickets
-        </button>
-
-        <div id="ticketList">
-            Loading tickets...
-        </div>
-
-        <div id="ticketDetail" class="ticket-detail hidden"></div>
-    </section>
-
+<section class="ticket-panel">
+    <h2 id="ticketListHeading">My Tickets</h2>
+    <button class="secondary" id="refreshTickets">Refresh Tickets</button>
+    <div id="ticketList" aria-live="polite">Loading tickets...</div>
+</section>
 </main>
+
+<dialog id="ticketDialog" class="ticket-dialog" aria-labelledby="modalTicketTitle">
+    <div class="modal-header">
+        <div>
+            <h2 id="modalTicketTitle">Ticket</h2>
+            <div id="modalTicketMeta" class="ticket-muted"></div>
+        </div>
+        <button type="button" class="modal-close" id="closeTicketDialog"
+            aria-label="Close ticket window">×</button>
+    </div>
+    <div id="modalTicketContent">Loading conversation...</div>
+</dialog>
 
 <script>
 const client = window.studentHubClient ||
     window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
+let currentStaffRole = "student";
 let selectedTicket = null;
+let hiddenTicketIds = new Set();
+let dialogRequestNumber = 0;
 
 const byId = id => document.getElementById(id);
+const isStaff = () => ["owner", "admin", "helper"].includes(currentStaffRole);
+
+function makeElement(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined && text !== null) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+}
+
+function formatDate(value) {
+    if (!value) return "Unknown date";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleString();
+}
+
+function readableStatus(status, resolved = false) {
+    if (status === "closed" && resolved) return "Resolved";
+    if (status === "closed") return "Closed";
+    if (status === "in_progress") return "In Progress";
+    if (!status) return "Unknown";
+    return status.charAt(0).toUpperCase() + status.slice(1);
+}
 
 function showMessage(element, message, type) {
     element.textContent = message;
     element.className = type || "";
 }
 
-function makeElement(tag, text, className) {
-    const element = document.createElement(tag);
-
-    if (text !== undefined && text !== null) {
-        element.textContent = text;
-    }
-
-    if (className) {
-        element.className = className;
-    }
-
-    return element;
-}
-
-function formatDate(value) {
-    if (!value) return "Unknown date";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "Unknown date";
-
-    return date.toLocaleString();
-}
-
-function readableStatus(status) {
-    if (status === "in_progress") return "In Progress";
-
-    return status.charAt(0).toUpperCase() + status.slice(1);
+function closeTicketDialog() {
+    if (byId("ticketDialog").open) byId("ticketDialog").close();
+    selectedTicket = null;
+    dialogRequestNumber++;
 }
 
 async function start() {
@@ -476,7 +336,23 @@ async function start() {
 
         currentUser = data.user;
 
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("staff_role")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (profileError) {
+            console.warn("Could not read staff role:", profileError.message);
+        } else {
+            currentStaffRole = profile?.staff_role || "student";
+        }
+
+        byId("ticketListHeading").textContent =
+            isStaff() ? "All Support Tickets" : "My Tickets";
+
         await loadTickets();
+
     } catch (error) {
         console.error(error);
         byId("ticketList").textContent =
@@ -484,69 +360,101 @@ async function start() {
     }
 }
 
+async function loadHiddenTickets() {
+    const { data, error } = await client
+        .from("support_ticket_user_hides")
+        .select("ticket_id")
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        throw new Error(
+            "Could not load your ticket history settings. Check that the ticket history SQL has been run. " +
+            error.message
+        );
+    }
+
+    hiddenTicketIds = new Set((data || []).map(row => row.ticket_id));
+}
+
 async function loadTickets() {
     const list = byId("ticketList");
     list.replaceChildren(makeElement("p", "Loading tickets..."));
 
-    const { data, error } = await client
-        .from("support_tickets")
-        .select(`
-            id,
-            ticket_number,
-            subject,
-            category,
-            status,
-            resolved,
-            closing_note,
-            closed_at,
-            created_at,
-            updated_at
-        `)
-        .order("updated_at", { ascending: false });
+    try {
+        await loadHiddenTickets();
 
-    if (error) {
+        const { data, error } = await client
+            .from("support_tickets")
+            .select(`
+                id,ticket_number,user_id,subject,category,status,
+                resolved,closing_note,closed_at,created_at,updated_at
+            `)
+            .order("updated_at", { ascending: false });
+
+        if (error) throw error;
+
+        list.replaceChildren();
+
+        const visibleTickets = (data || []).filter(
+            ticket => !hiddenTicketIds.has(ticket.id)
+        );
+
+        if (!visibleTickets.length) {
+            list.appendChild(makeElement(
+                "p",
+                isStaff()
+                    ? "There are no support tickets in your visible history."
+                    : "You haven't created any support tickets yet."
+            ));
+            return;
+        }
+
+        visibleTickets.forEach(ticket => {
+            const card = makeElement("div", undefined, "ticket-card");
+
+            card.appendChild(makeElement(
+                "h3",
+                "#" + ticket.ticket_number + " — " + ticket.subject
+            ));
+            card.appendChild(makeElement("p", "Category: " + ticket.category));
+            card.appendChild(makeElement(
+                "span",
+                readableStatus(ticket.status, ticket.resolved),
+                "ticket-status"
+            ));
+            card.appendChild(makeElement(
+                "p",
+                "Last updated: " + formatDate(ticket.updated_at),
+                "ticket-muted"
+            ));
+
+            if (isStaff()) {
+                card.appendChild(makeElement(
+                    "p",
+                    "Ticket owner: " + (ticket.user_id === currentUser.id ? "You" : "Student"),
+                    "ticket-muted"
+                ));
+            }
+
+            const viewButton = makeElement("button", "View Ticket");
+            viewButton.addEventListener("click", () => openTicket(ticket));
+            card.appendChild(viewButton);
+
+            const hideButton = makeElement("button", "Remove from history", "secondary");
+            hideButton.addEventListener("click", () => hideTicket(ticket));
+            card.appendChild(hideButton);
+
+            list.appendChild(card);
+        });
+
+    } catch (error) {
         console.error(error);
-        list.replaceChildren(
-            makeElement("p", "Could not load tickets: " + error.message, "ticket-error")
-        );
-        return;
+        list.replaceChildren(makeElement(
+            "p",
+            "Could not load tickets: " + error.message,
+            "ticket-error"
+        ));
     }
-
-    list.replaceChildren();
-
-    if (!data || data.length === 0) {
-        list.appendChild(
-            makeElement("p", "You haven't created any support tickets yet.")
-        );
-        byId("ticketDetail").classList.add("hidden");
-        return;
-    }
-
-    data.forEach(ticket => {
-        const card = makeElement("div", undefined, "ticket-card");
-
-        card.appendChild(
-            makeElement("h3", "#" + ticket.ticket_number + " — " + ticket.subject)
-        );
-
-        card.appendChild(
-            makeElement("p", "Category: " + ticket.category)
-        );
-
-        card.appendChild(
-            makeElement("span", readableStatus(ticket.status), "ticket-status")
-        );
-
-        card.appendChild(
-            makeElement("p", "Last updated: " + formatDate(ticket.updated_at), "ticket-muted")
-        );
-
-        const openButton = makeElement("button", "View Ticket");
-        openButton.addEventListener("click", () => openTicket(ticket));
-
-        card.appendChild(openButton);
-        list.appendChild(card);
-    });
 }
 
 async function createTicket(event) {
@@ -554,7 +462,6 @@ async function createTicket(event) {
 
     const button = byId("createTicketButton");
     const message = byId("createTicketMessage");
-
     const subject = byId("ticketSubject").value.trim();
     const category = byId("ticketCategory").value;
     const description = byId("ticketDescription").value.trim();
@@ -587,45 +494,30 @@ async function createTicket(event) {
 
         const { error: replyError } = await client.rpc(
             "reply_to_support_ticket",
-            {
-                p_ticket_id: ticket.id,
-                p_message: description
-            }
+            { p_ticket_id: ticket.id, p_message: description }
         );
 
         if (replyError) {
             console.error(replyError);
-
             showMessage(
                 message,
-                "Your ticket was created, but its first message could not be saved. Open the ticket and try sending your message again.",
+                "Your ticket was created, but its first message could not be saved. Open the ticket and try sending it again.",
                 "ticket-error"
             );
-
             await loadTickets();
             await openTicket(ticket);
             return;
         }
 
         byId("createTicketForm").reset();
-
-        showMessage(
-            message,
-            "Your ticket was submitted successfully!",
-            "ticket-success"
-        );
+        showMessage(message, "Your ticket was submitted successfully!", "ticket-success-message");
 
         await loadTickets();
         await openTicket(ticket);
 
     } catch (error) {
         console.error(error);
-
-        showMessage(
-            message,
-            "Could not create ticket: " + error.message,
-            "ticket-error"
-        );
+        showMessage(message, "Could not create ticket: " + error.message, "ticket-error");
     } finally {
         button.disabled = false;
         button.textContent = "Submit Ticket";
@@ -634,125 +526,243 @@ async function createTicket(event) {
 
 async function openTicket(ticket) {
     selectedTicket = ticket;
+    const requestNumber = ++dialogRequestNumber;
+    const dialog = byId("ticketDialog");
 
-    const detail = byId("ticketDetail");
-    detail.classList.remove("hidden");
-    detail.replaceChildren(makeElement("p", "Loading conversation..."));
+    if (!dialog.open) dialog.showModal();
+
+    byId("modalTicketTitle").textContent =
+        "Ticket #" + ticket.ticket_number + " — " + ticket.subject;
+
+    byId("modalTicketMeta").textContent =
+        ticket.category + " • " + readableStatus(ticket.status, ticket.resolved);
+
+    const content = byId("modalTicketContent");
+    content.replaceChildren(makeElement("p", "Loading conversation..."));
 
     const { data: replies, error } = await client
         .from("support_ticket_replies")
-        .select("id, user_id, message, is_staff_reply, created_at")
+        .select("id,user_id,message,is_staff_reply,created_at")
         .eq("ticket_id", ticket.id)
         .order("created_at", { ascending: true });
 
+    if (requestNumber !== dialogRequestNumber) return;
+
     if (error) {
         console.error(error);
-        detail.replaceChildren(
-            makeElement("p", "Could not load replies: " + error.message, "ticket-error")
-        );
+        content.replaceChildren(makeElement(
+            "p",
+            "Could not load replies: " + error.message,
+            "ticket-error"
+        ));
         return;
     }
 
-    detail.replaceChildren();
+    content.replaceChildren();
 
-    detail.appendChild(
-        makeElement("h2", "Ticket #" + ticket.ticket_number)
-    );
+    const details = makeElement("div", undefined, "ticket-muted");
+    details.appendChild(makeElement("p", "Created: " + formatDate(ticket.created_at)));
+    details.appendChild(makeElement("p", "Last updated: " + formatDate(ticket.updated_at)));
+    content.appendChild(details);
 
-    detail.appendChild(
-        makeElement("h3", ticket.subject)
-    );
+    if (isStaff()) {
+        content.appendChild(makeElement("h3", "Staff Ticket Controls"));
 
-    detail.appendChild(
-        makeElement("p", "Category: " + ticket.category)
-    );
+        const actions = makeElement("div", undefined, "modal-actions");
 
-    detail.appendChild(
-        makeElement("span", readableStatus(ticket.status), "ticket-status")
-    );
+        if (ticket.status !== "closed") {
+            const progressButton = makeElement("button", "Mark In Progress", "secondary");
+            progressButton.addEventListener("click", () =>
+                manageTicket(ticket, "in_progress")
+            );
+            actions.appendChild(progressButton);
 
-    detail.appendChild(
-        makeElement("p", "Created: " + formatDate(ticket.created_at), "ticket-muted")
-    );
+            const resolveButton = makeElement("button", "Resolve Ticket", "success");
+            resolveButton.addEventListener("click", () =>
+                manageTicket(ticket, "close", true)
+            );
+            actions.appendChild(resolveButton);
 
-    const conversation = makeElement("div");
+            const closeButton = makeElement("button", "Close Ticket", "danger");
+            closeButton.addEventListener("click", () =>
+                manageTicket(ticket, "close", false)
+            );
+            actions.appendChild(closeButton);
+        } else {
+            const reopenButton = makeElement("button", "Reopen Ticket", "secondary");
+            reopenButton.addEventListener("click", () =>
+                manageTicket(ticket, "reopen")
+            );
+            actions.appendChild(reopenButton);
+        }
 
+        content.appendChild(actions);
+        content.appendChild(makeElement(
+            "p",
+            "Staff actions change the ticket status for everyone who can view this ticket.",
+            "modal-note"
+        ));
+    }
+
+    const conversation = makeElement("div", undefined, "modal-conversation");
     conversation.appendChild(makeElement("h3", "Conversation"));
 
-    if (!replies || replies.length === 0) {
+    if (!replies || !replies.length) {
         conversation.appendChild(makeElement("p", "No messages yet."));
     }
 
     (replies || []).forEach(reply => {
-        const isStaff = reply.is_staff_reply;
-
         const messageCard = makeElement(
             "div",
             undefined,
-            "ticket-message " + (isStaff ? "ticket-staff" : "ticket-student")
+            "ticket-message " + (reply.is_staff_reply ? "ticket-staff" : "ticket-student")
         );
 
-        messageCard.appendChild(
-            makeElement("strong", isStaff ? "Staff reply" : "Your message")
-        );
-
-        messageCard.appendChild(
-            makeElement("p", reply.message)
-        );
-
-        messageCard.appendChild(
-            makeElement("small", formatDate(reply.created_at), "ticket-muted")
-        );
+        messageCard.appendChild(makeElement(
+            "strong",
+            reply.is_staff_reply ? "Staff reply" : "Student message"
+        ));
+        messageCard.appendChild(makeElement("p", reply.message));
+        messageCard.appendChild(makeElement(
+            "small",
+            formatDate(reply.created_at),
+            "ticket-muted"
+        ));
 
         conversation.appendChild(messageCard);
     });
 
-    detail.appendChild(conversation);
+    content.appendChild(conversation);
 
     if (ticket.status === "closed") {
         const closedInfo = makeElement("div", undefined, "ticket-card");
 
-        closedInfo.appendChild(makeElement("h3", "Ticket Closed"));
+        closedInfo.appendChild(makeElement(
+            "h3",
+            ticket.resolved ? "Ticket Resolved" : "Ticket Closed"
+        ));
 
-        closedInfo.appendChild(
-            makeElement(
-                "p",
-                ticket.resolved ? "Marked as resolved." : "Closed without being marked as resolved."
-            )
-        );
+        closedInfo.appendChild(makeElement(
+            "p",
+            ticket.resolved
+                ? "This ticket has been marked as resolved."
+                : "This ticket was closed without being marked as resolved."
+        ));
 
         if (ticket.closing_note) {
-            closedInfo.appendChild(
-                makeElement("p", "Closing note: " + ticket.closing_note)
-            );
+            closedInfo.appendChild(makeElement("p", "Closing note: " + ticket.closing_note));
         }
 
         if (ticket.closed_at) {
-            closedInfo.appendChild(
-                makeElement("p", "Closed: " + formatDate(ticket.closed_at), "ticket-muted")
-            );
+            closedInfo.appendChild(makeElement(
+                "p",
+                "Closed: " + formatDate(ticket.closed_at),
+                "ticket-muted"
+            ));
         }
 
-        detail.appendChild(closedInfo);
+        content.appendChild(closedInfo);
     } else {
-        const replyArea = makeElement("div");
+        const replyArea = makeElement("div", undefined, "modal-reply");
         replyArea.appendChild(makeElement("h3", "Send a Reply"));
 
         const textarea = makeElement("textarea");
         textarea.placeholder = "Write your reply...";
         textarea.maxLength = 5000;
         textarea.id = "ticketReplyText";
-
         replyArea.appendChild(textarea);
 
         const replyButton = makeElement("button", "Send Reply");
-
-        replyButton.addEventListener("click", async () => {
-            await sendReply(ticket.id, textarea, replyButton);
-        });
+        replyButton.addEventListener("click", () =>
+            sendReply(ticket.id, textarea, replyButton)
+        );
 
         replyArea.appendChild(replyButton);
-        detail.appendChild(replyArea);
+        content.appendChild(replyArea);
+    }
+}
+
+async function manageTicket(ticket, action, resolved = false) {
+    let closingNote = null;
+
+    if (action === "close") {
+        closingNote = prompt(
+            resolved
+                ? "Optional closing note for this resolved ticket:"
+                : "Optional closing note for this ticket:"
+        );
+
+        if (closingNote === null) return;
+
+        closingNote = closingNote.trim();
+
+        if (closingNote.length > 1000) {
+            alert("Closing notes must be 1000 characters or fewer.");
+            return;
+        }
+    }
+
+    const labels = {
+        in_progress: "mark this ticket as in progress",
+        close: resolved ? "resolve this ticket" : "close this ticket",
+        reopen: "reopen this ticket"
+    };
+
+    if (!confirm("Are you sure you want to " + labels[action] + "?")) return;
+
+    try {
+        const { error } = await client.rpc("manage_support_ticket", {
+            p_ticket_id: ticket.id,
+            p_action: action,
+            p_resolved: resolved,
+            p_closing_note: closingNote
+        });
+
+        if (error) throw error;
+
+        await loadTickets();
+
+        const { data: updatedTicket, error: fetchError } = await client
+            .from("support_tickets")
+            .select(`
+                id,ticket_number,user_id,subject,category,status,
+                resolved,closing_note,closed_at,created_at,updated_at
+            `)
+            .eq("id", ticket.id)
+            .single();
+
+        if (fetchError) throw fetchError;
+
+        await openTicket(updatedTicket);
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not update ticket: " + error.message);
+    }
+}
+
+async function hideTicket(ticket) {
+    const confirmed = confirm(
+        "Remove ticket #" + ticket.ticket_number +
+        " from your history?\n\nThis only hides it for your account. It does not delete the ticket or its replies."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const { error } = await client.rpc("hide_support_ticket_for_me", {
+            p_ticket_id: ticket.id
+        });
+
+        if (error) throw error;
+
+        if (selectedTicket?.id === ticket.id) closeTicketDialog();
+
+        await loadTickets();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not remove ticket from your history: " + error.message);
     }
 }
 
@@ -768,13 +778,10 @@ async function sendReply(ticketId, textarea, button) {
     button.textContent = "Sending...";
 
     try {
-        const { error } = await client.rpc(
-            "reply_to_support_ticket",
-            {
-                p_ticket_id: ticketId,
-                p_message: message
-            }
-        );
+        const { error } = await client.rpc("reply_to_support_ticket", {
+            p_ticket_id: ticketId,
+            p_message: message
+        });
 
         if (error) throw error;
 
@@ -782,7 +789,10 @@ async function sendReply(ticketId, textarea, button) {
 
         const { data: updatedTicket, error: fetchError } = await client
             .from("support_tickets")
-            .select("*")
+            .select(`
+                id,ticket_number,user_id,subject,category,status,
+                resolved,closing_note,closed_at,created_at,updated_at
+            `)
             .eq("id", ticketId)
             .single();
 
@@ -793,18 +803,25 @@ async function sendReply(ticketId, textarea, button) {
     } catch (error) {
         console.error(error);
         alert("Could not send reply: " + error.message);
-    } finally {
         button.disabled = false;
         button.textContent = "Send Reply";
     }
 }
 
 byId("createTicketForm").addEventListener("submit", createTicket);
-
 byId("refreshTickets").addEventListener("click", loadTickets);
+byId("closeTicketDialog").addEventListener("click", closeTicketDialog);
+
+byId("ticketDialog").addEventListener("click", event => {
+    if (event.target === byId("ticketDialog")) closeTicketDialog();
+});
+
+byId("ticketDialog").addEventListener("close", () => {
+    selectedTicket = null;
+    dialogRequestNumber++;
+});
 
 start();
 </script>
-
 </body>
 </html>

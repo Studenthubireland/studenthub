@@ -936,6 +936,11 @@
 
         ui.chat.classList.add("open");
 
+        // Clear the previous conversation only when switching chats.
+        ui.history.replaceChildren(
+            el("p", "messages-empty", "Loading messages...")
+        );
+
         await loadMessages();
         ui.input.focus();
     }
@@ -1038,17 +1043,86 @@
         return container;
     }
 
+    // CREATE ONE MESSAGE ELEMENT
+    function renderSingleMessage(message) {
+        const mine = message.sender_id === currentUser.id;
+
+        const bubble = el(
+            "div",
+            mine ? "message-bubble mine" : "message-bubble"
+        );
+
+        bubble.dataset.messageId = String(message.message_id);
+
+        const usernameColour = safeAppearanceColour(
+            message.username_colour
+        );
+
+        const badgeColour = safeAppearanceColour(
+            message.badge_colour
+        );
+
+        const profileFont = safeAppearanceFont(
+            message.profile_font
+        );
+
+        const sender = el(
+            "div",
+            "message-sender",
+            message.sender_username || "Student"
+        );
+
+        sender.style.color = usernameColour;
+        sender.style.fontFamily = profileFont;
+        sender.style.fontWeight = "bold";
+
+        let badge = null;
+
+        if (message.sender_role === "owner") {
+            badge = el("span", "badge owner", "♛ OWNER");
+        } else if (message.sender_role === "admin") {
+            badge = el("span", "badge admin", "✦ ADMIN");
+        } else if (message.sender_role === "helper") {
+            badge = el("span", "badge helper", "♢ HELPER");
+        }
+
+        if (badge) {
+            badge.style.backgroundColor = badgeColour;
+            badge.style.color = "#111";
+            badge.style.fontFamily = profileFont;
+            badge.style.display = "inline-block";
+            badge.style.marginLeft = "6px";
+            badge.style.padding = "2px 6px";
+            badge.style.borderRadius = "6px";
+            badge.style.fontSize = "11px";
+
+            sender.append(badge);
+        }
+
+        bubble.append(sender);
+
+        const content = el("div", "", message.content || "");
+        content.style.fontFamily = profileFont;
+
+        bubble.append(content);
+
+        const time = new Date(message.created_at).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        bubble.append(el("div", "message-time", time));
+        bubble.append(createMessageDeleteMenu(message));
+
+        return bubble;
+    }
+
     // LOAD AND DISPLAY MESSAGES
+    // Existing message elements are kept in the DOM during automatic refresh.
     async function loadMessages(silent = false, refreshList = true) {
         if (!currentConversation || !currentUser) return;
 
         const requestedConversation = currentConversation;
-
-        if (!silent) {
-            ui.history.replaceChildren(
-                el("p", "messages-empty", "Loading messages...")
-            );
-        }
 
         const { data, error } = await client.rpc(
             "get_conversation_messages_v2",
@@ -1073,134 +1147,92 @@
 
         const messages = Array.isArray(data) ? data : [];
 
-        const previousScrollTop = ui.history.scrollTop;
-
-        const wasNearBottom =
-            ui.history.scrollHeight -
-            ui.history.scrollTop -
-            ui.history.clientHeight < 100;
-
-        ui.history.replaceChildren();
-
         const visibleMessages = messages.filter(message =>
             !message.is_deleted
         );
 
+        const history = ui.history;
+
+        const wasNearBottom =
+            history.scrollHeight -
+            history.scrollTop -
+            history.clientHeight < 100;
+
+        const previousScrollTop = history.scrollTop;
+        const previousScrollHeight = history.scrollHeight;
+
+        // Find existing message elements without rebuilding them.
+        const existingMessages = new Map();
+
+        history.querySelectorAll("[data-message-id]").forEach(element => {
+            existingMessages.set(element.dataset.messageId, element);
+        });
+
+        const newMessageIds = new Set(
+            visibleMessages.map(message => String(message.message_id))
+        );
+
+        // Remove messages that were deleted.
+        existingMessages.forEach((element, id) => {
+            if (!newMessageIds.has(id)) {
+                element.remove();
+            }
+        });
+
+        // Remove the empty-state message if messages now exist.
+        history.querySelectorAll(".messages-empty").forEach(element => {
+            element.remove();
+        });
+
         if (!visibleMessages.length) {
-            ui.history.append(
-                el("p", "messages-empty", "Start the conversation!")
-            );
+            if (!history.querySelector(".messages-empty")) {
+                history.append(
+                    el("p", "messages-empty", "Start the conversation!")
+                );
+            }
 
             if (refreshList) await loadConversations();
             return;
         }
 
+        // Only append genuinely new messages.
         for (const message of visibleMessages) {
             if (requestedConversation !== currentConversation) return;
 
-            const mine = message.sender_id === currentUser.id;
+            const id = String(message.message_id);
 
-            const bubble = el(
-                "div",
-                mine ? "message-bubble mine" : "message-bubble"
-            );
-
-            const usernameColour = safeAppearanceColour(
-                message.username_colour
-            );
-
-            const badgeColour = safeAppearanceColour(
-                message.badge_colour
-            );
-
-            const profileFont = safeAppearanceFont(
-                message.profile_font
-            );
-
-            const sender = el(
-                "div",
-                "message-sender",
-                message.sender_username || "Student"
-            );
-
-            sender.style.color = usernameColour;
-            sender.style.fontFamily = profileFont;
-            sender.style.fontWeight = "bold";
-
-            let badge = null;
-
-            if (message.sender_role === "owner") {
-                badge = el("span", "badge owner", "♛ OWNER");
-            } else if (message.sender_role === "admin") {
-                badge = el("span", "badge admin", "✦ ADMIN");
-            } else if (message.sender_role === "helper") {
-                badge = el("span", "badge helper", "♢ HELPER");
+            if (existingMessages.has(id)) {
+                continue;
             }
 
-            if (badge) {
-                badge.style.backgroundColor = badgeColour;
-                badge.style.color = "#111";
-                badge.style.fontFamily = profileFont;
-                badge.style.display = "inline-block";
-                badge.style.marginLeft = "6px";
-                badge.style.padding = "2px 6px";
-                badge.style.borderRadius = "6px";
-                badge.style.fontSize = "11px";
+            const bubble = renderSingleMessage(message);
+            history.append(bubble);
 
-                sender.append(badge);
-            }
-
-            bubble.append(sender);
-
-            const content = el(
-                "div",
-                "",
-                message.content || ""
-            );
-
-            content.style.fontFamily = profileFont;
-            bubble.append(content);
-
-            const time = new Date(message.created_at).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit"
-            });
-
-            bubble.append(el("div", "message-time", time));
-
-            bubble.append(createMessageDeleteMenu(message));
-
-            ui.history.append(bubble);
-
-            if (!mine) {
-                const { error: readError } = await client.rpc(
-                    "mark_message_read",
-                    {
-                        p_message_id: message.message_id
+            // Mark incoming messages as read without delaying rendering.
+            if (message.sender_id !== currentUser.id) {
+                client.rpc("mark_message_read", {
+                    p_message_id: message.message_id
+                }).then(({ error }) => {
+                    if (error) {
+                        console.error(
+                            "Could not mark message as read:",
+                            error.message
+                        );
                     }
-                );
-
-                if (readError) {
-                    console.error(
-                        "Could not mark message as read:",
-                        readError.message
-                    );
-                }
+                });
             }
         }
 
         if (requestedConversation !== currentConversation) return;
 
-        if (!ui.history.children.length) {
-            ui.history.append(
-                el("p", "messages-empty", "Start the conversation!")
-            );
-        }
-
+        // Preserve the user's scroll position.
         if (!silent || wasNearBottom) {
-            ui.history.scrollTop = ui.history.scrollHeight;
+            history.scrollTop = history.scrollHeight;
         } else {
-            ui.history.scrollTop = previousScrollTop;
+            const heightDifference =
+                history.scrollHeight - previousScrollHeight;
+
+            history.scrollTop = previousScrollTop + heightDifference;
         }
 
         if (refreshList) {

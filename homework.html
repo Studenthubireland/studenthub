@@ -24,6 +24,7 @@
         }
 
         .homework-panel textarea {
+            box-sizing: border-box;
             width: 100%;
             min-height: 150px;
             background: #080808;
@@ -44,22 +45,88 @@
             border: 1px solid #666;
             border-radius: 8px;
             cursor: pointer;
-        }
-
-        #imagePreview {
-            display: none;
-            margin-top: 20px;
-            max-width: 100%;
-            max-height: 300px;
-            border-radius: 10px;
-            border: 1px solid #444;
-        }
-
-        #removeImage {
-            display: none;
-            margin-top: 10px;
-            background: #333;
             color: white;
+        }
+
+        .upload-button:hover {
+            background: #303030;
+        }
+
+        #attachmentList {
+            display: none;
+            margin-top: 18px;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: #080808;
+            border: 1px solid #333;
+            border-radius: 10px;
+            min-width: 0;
+        }
+
+        .attachment-thumbnail {
+            width: 58px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 7px;
+            border: 1px solid #444;
+            flex-shrink: 0;
+        }
+
+        .attachment-file-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #202020;
+            border-radius: 7px;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .attachment-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .attachment-name {
+            color: white;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .attachment-size {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .remove-attachment {
+            background: #292929;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 7px;
+            padding: 8px 11px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .remove-attachment:hover {
+            background: #444;
+        }
+
+        #attachmentCount {
+            display: none;
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 10px;
         }
 
         #askButton {
@@ -70,6 +137,7 @@
         #status {
             margin-top: 15px;
             color: #bbb;
+            overflow-wrap: anywhere;
         }
 
         #answer {
@@ -82,6 +150,17 @@
             line-height: 1.7;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+            .homework-panel {
+                padding: 18px;
+            }
+
+            .remove-attachment {
+                padding: 7px;
+                font-size: 12px;
+            }
         }
     </style>
 </head>
@@ -107,7 +186,7 @@
             <h1>Homework Bot</h1>
 
             <p style="color:#aaa; margin-top:10px;">
-                Ask a question or upload a picture of your homework.
+                Ask a question, upload homework images or attach a PDF.
             </p>
 
             <textarea
@@ -115,24 +194,20 @@
                 placeholder="Type your homework question here..."
             ></textarea>
 
-            <label class="upload-button" for="imageInput">
-                📷 Upload Homework Image
+            <label class="upload-button" for="attachmentInput">
+                📎 Add Images or PDFs
             </label>
 
             <input
-                id="imageInput"
+                id="attachmentInput"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
+                multiple
                 hidden
             >
 
-            <img id="imagePreview" alt="Homework image preview">
-
-            <br>
-
-            <button id="removeImage" type="button">
-                Remove Image
-            </button>
+            <div id="attachmentList"></div>
+            <p id="attachmentCount"></p>
 
             <button id="askButton" type="button">
                 Ask Homework Bot
@@ -156,16 +231,138 @@
     const WORKER_URL =
         "https://homework-bot-api.shadowlord449yt.workers.dev";
 
+    const MAX_FILES = 6;
+    const MAX_FILE_SIZE = 8 * 1024 * 1024;
+    const MAX_TOTAL_SIZE = 12 * 1024 * 1024;
+
     let loggedIn = false;
-    let selectedImage = null;
+    let selectedFiles = [];
+    let previewUrls = [];
 
     const questionInput = document.getElementById("question");
-    const imageInput = document.getElementById("imageInput");
-    const imagePreview = document.getElementById("imagePreview");
-    const removeImageButton = document.getElementById("removeImage");
+    const attachmentInput = document.getElementById("attachmentInput");
+    const attachmentList = document.getElementById("attachmentList");
+    const attachmentCount = document.getElementById("attachmentCount");
     const askButton = document.getElementById("askButton");
     const status = document.getElementById("status");
     const answer = document.getElementById("answer");
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024 * 1024) {
+            return Math.round(bytes / 1024) + " KB";
+        }
+
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function getFileMimeType(file) {
+        if (
+            ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+                .includes(file.type)
+        ) {
+            return file.type;
+        }
+
+        const name = file.name.toLowerCase();
+
+        if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
+            return "image/jpeg";
+        }
+
+        if (name.endsWith(".png")) {
+            return "image/png";
+        }
+
+        if (name.endsWith(".webp")) {
+            return "image/webp";
+        }
+
+        if (name.endsWith(".pdf")) {
+            return "application/pdf";
+        }
+
+        return "";
+    }
+
+    function clearPreviewUrls() {
+        for (const url of previewUrls) {
+            URL.revokeObjectURL(url);
+        }
+
+        previewUrls = [];
+    }
+
+    function renderAttachments() {
+        clearPreviewUrls();
+        attachmentList.replaceChildren();
+
+        if (selectedFiles.length === 0) {
+            attachmentList.style.display = "none";
+            attachmentCount.style.display = "none";
+            return;
+        }
+
+        attachmentList.style.display = "flex";
+        attachmentCount.style.display = "block";
+
+        attachmentCount.textContent =
+            selectedFiles.length + " of " + MAX_FILES +
+            " attachments selected";
+
+        selectedFiles.forEach((file, index) => {
+            const item = document.createElement("div");
+            item.className = "attachment-item";
+
+            const mimeType = getFileMimeType(file);
+
+            if (mimeType.startsWith("image/")) {
+                const image = document.createElement("img");
+                image.className = "attachment-thumbnail";
+                image.alt = "Image attachment";
+
+                const url = URL.createObjectURL(file);
+                previewUrls.push(url);
+                image.src = url;
+
+                item.appendChild(image);
+            } else {
+                const icon = document.createElement("div");
+                icon.className = "attachment-file-icon";
+                icon.textContent = "📄";
+                item.appendChild(icon);
+            }
+
+            const info = document.createElement("div");
+            info.className = "attachment-info";
+
+            const name = document.createElement("div");
+            name.className = "attachment-name";
+            name.textContent = file.name;
+
+            const size = document.createElement("div");
+            size.className = "attachment-size";
+            size.textContent = formatFileSize(file.size);
+
+            info.appendChild(name);
+            info.appendChild(size);
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "remove-attachment";
+            removeButton.textContent = "Remove";
+
+            removeButton.addEventListener("click", () => {
+                selectedFiles.splice(index, 1);
+                renderAttachments();
+                status.textContent = "Attachment removed.";
+            });
+
+            item.appendChild(info);
+            item.appendChild(removeButton);
+
+            attachmentList.appendChild(item);
+        });
+    }
 
     async function checkLogin() {
         const { data: { user }, error } =
@@ -185,58 +382,82 @@
             window.location.href = "auth.html";
         });
 
-    imageInput.addEventListener("change", () => {
-        const file = imageInput.files[0];
+    attachmentInput.addEventListener("change", () => {
+        const incomingFiles = Array.from(attachmentInput.files || []);
 
-        if (!file) return;
+        if (!incomingFiles.length) return;
 
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
+        let added = 0;
+        const currentTotal = selectedFiles.reduce(
+            (total, file) => total + file.size,
+            0
+        );
 
-        if (!allowedTypes.includes(file.type)) {
-            status.textContent =
-                "Please choose a JPEG, PNG or WebP image.";
-            imageInput.value = "";
-            return;
+        for (const file of incomingFiles) {
+            const mimeType = getFileMimeType(file);
+
+            if (!mimeType) {
+                status.textContent =
+                    "Unsupported file: " + file.name +
+                    ". Choose JPEG, PNG, WebP or PDF.";
+                continue;
+            }
+
+            if (file.size === 0) {
+                status.textContent =
+                    file.name + " is empty.";
+                continue;
+            }
+
+            if (file.size > MAX_FILE_SIZE) {
+                status.textContent =
+                    file.name + " is too large. Maximum size is 8 MB.";
+                continue;
+            }
+
+            if (selectedFiles.length >= MAX_FILES) {
+                status.textContent =
+                    "You can attach a maximum of 6 files.";
+                break;
+            }
+
+            const totalSize = selectedFiles.reduce(
+                (total, item) => total + item.size,
+                0
+            );
+
+            if (totalSize + file.size > MAX_TOTAL_SIZE) {
+                status.textContent =
+                    "Attachments cannot exceed 12 MB in total.";
+                break;
+            }
+
+            selectedFiles.push(file);
+            added++;
         }
 
-        if (file.size > 4 * 1024 * 1024) {
+        attachmentInput.value = "";
+        renderAttachments();
+
+        if (added > 0) {
             status.textContent =
-                "Image must be smaller than 4 MB.";
-            imageInput.value = "";
-            return;
+                added + " attachment(s) added successfully.";
         }
-
-        selectedImage = file;
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-            imagePreview.src = reader.result;
-            imagePreview.style.display = "block";
-            removeImageButton.style.display = "inline-block";
-            status.textContent = "Image ready to upload.";
-        };
-
-        reader.onerror = () => {
-            status.textContent = "Could not read that image.";
-            selectedImage = null;
-        };
-
-        reader.readAsDataURL(file);
     });
 
-    removeImageButton.addEventListener("click", () => {
-        selectedImage = null;
-        imageInput.value = "";
-        imagePreview.src = "";
-        imagePreview.style.display = "none";
-        removeImageButton.style.display = "none";
-        status.textContent = "Image removed.";
-    });
+    function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+
+            reader.onerror = () => {
+                reject(new Error("Could not read " + file.name + "."));
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
 
     askButton.addEventListener("click", async () => {
         if (!loggedIn) {
@@ -246,15 +467,15 @@
 
         const question = questionInput.value.trim();
 
-        if (!question && !selectedImage) {
+        if (!question && selectedFiles.length === 0) {
             status.textContent =
-                "Enter a question or upload an image.";
+                "Enter a question or attach an image or PDF.";
             return;
         }
 
         askButton.disabled = true;
         answer.style.display = "none";
-        status.textContent = "Thinking...";
+        status.textContent = "Preparing your attachments...";
 
         try {
             const { data: { session }, error } =
@@ -264,19 +485,19 @@
                 throw new Error("Please log in again.");
             }
 
-            let image = null;
+            const attachments = [];
 
-            if (selectedImage) {
-                image = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
+            for (const file of selectedFiles) {
+                const data = await readFileAsDataUrl(file);
 
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = () =>
-                        reject(new Error("Could not read image."));
-
-                    reader.readAsDataURL(selectedImage);
+                attachments.push({
+                    name: file.name,
+                    mimeType: getFileMimeType(file),
+                    data
                 });
             }
+
+            status.textContent = "Sending your question...";
 
             const response = await fetch(WORKER_URL, {
                 method: "POST",
@@ -287,11 +508,17 @@
                 },
                 body: JSON.stringify({
                     question,
-                    image
+                    attachments
                 })
             });
 
-            const data = await response.json();
+            let data;
+
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error("The server returned an invalid response.");
+            }
 
             if (!response.ok) {
                 throw new Error(
@@ -304,7 +531,8 @@
             status.textContent = "Answer received!";
 
         } catch (error) {
-            status.textContent = error.message;
+            status.textContent =
+                error.message || "Something went wrong.";
         } finally {
             askButton.disabled = false;
         }

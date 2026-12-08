@@ -65,27 +65,27 @@
 
             <label for="usernameColour">Username colour</label>
             <select id="usernameColour">
-    <option value="#FFFFFF">White</option>
-    <option value="#AAAAAA">Grey</option>
-    <option value="#55AAFF">Blue</option>
-    <option value="#55FF55">Green</option>
-    <option value="#FFAA00">Orange</option>
-    <option value="#FF55FF">Pink</option>
-    <option value="#FF5555">Red</option>
-    <option value="#00FFFF">Cyan</option>
-</select>
+                <option value="#FFFFFF">White</option>
+                <option value="#AAAAAA">Grey</option>
+                <option value="#55AAFF">Blue</option>
+                <option value="#55FF55">Green</option>
+                <option value="#FFAA00">Orange</option>
+                <option value="#FF55FF">Pink</option>
+                <option value="#FF5555">Red</option>
+                <option value="#00FFFF">Cyan</option>
+            </select>
 
             <label for="badgeColour">Rank badge colour</label>
-           <select id="badgeColour">
-    <option value="#FFFFFF">White</option>
-    <option value="#AAAAAA">Grey</option>
-    <option value="#55AAFF">Blue</option>
-    <option value="#55FF55">Green</option>
-    <option value="#FFAA00">Orange</option>
-    <option value="#FF55FF">Pink</option>
-    <option value="#FF5555">Red</option>
-    <option value="#00FFFF">Cyan</option>
-</select>
+            <select id="badgeColour">
+                <option value="#FFFFFF">White</option>
+                <option value="#AAAAAA">Grey</option>
+                <option value="#55AAFF">Blue</option>
+                <option value="#55FF55">Green</option>
+                <option value="#FFAA00">Orange</option>
+                <option value="#FF55FF">Pink</option>
+                <option value="#FF5555">Red</option>
+                <option value="#00FFFF">Cyan</option>
+            </select>
 
             <label for="profileFont">Profile font</label>
             <select id="profileFont">
@@ -98,8 +98,8 @@
             </select>
 
             <div id="appearancePreview">
-                <h2 id="previewUsername">Your Username</h2>
-                <p id="previewBadge">♛ Owner</p>
+                <h2 id="previewUsername">Loading username...</h2>
+                <p id="previewBadge">Loading rank...</p>
                 <p>Appearance preview</p>
             </div>
 
@@ -120,8 +120,11 @@
         const previewUsername = document.getElementById("previewUsername");
         const previewBadge = document.getElementById("previewBadge");
         const message = document.getElementById("appearanceMessage");
+        const saveButton = document.getElementById("saveAppearance");
 
         let currentUser = null;
+
+        let currentRank = "free";
 
         const fonts = {
             default: "inherit",
@@ -132,10 +135,61 @@
             trebuchet: "'Trebuchet MS', sans-serif"
         };
 
+        const rankDetails = {
+            owner: {
+                label: "♛ Owner"
+            },
+            admin: {
+                label: "✦ Admin"
+            },
+            helper: {
+                label: "♢ Helper"
+            },
+            founder: {
+                label: "Founder"
+            },
+            premium: {
+                label: "Premium"
+            },
+            basic_plus: {
+                label: "Basic+"
+            },
+            basic: {
+                label: "Basic"
+            },
+            free: {
+                label: "Free"
+            },
+            trial: {
+                label: "Trial"
+            }
+        };
+
+        function getDisplayRank(profile) {
+            const role = (profile.staff_role || "student").toLowerCase();
+            const subscriptionRank = (
+                profile.subscription_rank || "free"
+            ).toLowerCase();
+
+            // Staff roles take priority over subscription ranks.
+            if (["owner", "admin", "helper"].includes(role)) {
+                return role;
+            }
+
+            return subscriptionRank;
+        }
+
         function updatePreview() {
             previewUsername.style.color = usernameColour.value;
             previewBadge.style.color = badgeColour.value;
             previewUsername.style.fontFamily = fonts[profileFont.value];
+            previewBadge.style.fontFamily = fonts[profileFont.value];
+
+            const details = rankDetails[currentRank];
+
+            previewBadge.textContent = details
+                ? details.label
+                : currentRank.replace(/_/g, " ");
         }
 
         usernameColour.addEventListener("input", updatePreview);
@@ -143,7 +197,10 @@
         profileFont.addEventListener("change", updatePreview);
 
         async function loadAppearance() {
-            const { data: { user }, error } = await client.auth.getUser();
+            const {
+                data: { user },
+                error
+            } = await client.auth.getUser();
 
             if (error || !user) {
                 window.location.href = "auth.html";
@@ -154,7 +211,16 @@
 
             const { data: profile, error: profileError } = await client
                 .from("profiles")
-                .select("username, username_colour, badge_colour, profile_font, staff_role, subscription_rank, is_suspended")
+                .select(`
+                    username,
+                    username_colour,
+                    badge_colour,
+                    profile_font,
+                    staff_role,
+                    subscription_rank,
+                    plan,
+                    is_suspended
+                `)
                 .eq("id", user.id)
                 .single();
 
@@ -173,53 +239,55 @@
             if (!eligible) {
                 message.textContent =
                     "Your current rank does not support custom appearance.";
-                document.getElementById("saveAppearance").disabled = true;
+
+                saveButton.disabled = true;
                 return;
             }
 
-            usernameColour.value = profile.username_colour || "#FFFFFF";
-            badgeColour.value = profile.badge_colour || "#FFFFFF";
-            profileFont.value = profile.profile_font || "default";
+            usernameColour.value =
+                profile.username_colour || "#FFFFFF";
 
-            previewUsername.textContent = profile.username || "Your Username";
+            badgeColour.value =
+                profile.badge_colour || "#FFFFFF";
 
-            const symbols = {
-                owner: "♛",
-                admin: "✦",
-                helper: "♢"
-            };
+            profileFont.value =
+                profile.profile_font || "default";
 
-            const role = profile.staff_role || "";
-            previewBadge.textContent = symbols[role] ?
-                symbols[role] + " " + role :
-                (profile.subscription_rank || "Member");
+            previewUsername.textContent =
+                profile.username || "Your Username";
+
+            // Load the actual rank belonging to this account.
+            currentRank = getDisplayRank(profile);
 
             updatePreview();
         }
 
-        document.getElementById("saveAppearance")
-            .addEventListener("click", async () => {
-                if (!currentUser) return;
+        saveButton.addEventListener("click", async () => {
+            if (!currentUser) return;
 
-                message.textContent = "Saving...";
+            message.textContent = "Saving...";
+            saveButton.disabled = true;
 
-                const { error } = await client.rpc(
-                    "update_my_appearance",
-                    {
-                        p_username_colour: usernameColour.value.toUpperCase(),
-                        p_badge_colour: badgeColour.value.toUpperCase(),
-                        p_profile_font: profileFont.value
-                    }
-                );
-
-                if (error) {
-                    message.textContent = error.message;
-                    return;
+            const { error } = await client.rpc(
+                "update_my_appearance",
+                {
+                    p_username_colour: usernameColour.value.toUpperCase(),
+                    p_badge_colour: badgeColour.value.toUpperCase(),
+                    p_profile_font: profileFont.value
                 }
+            );
 
-                message.textContent = "Appearance saved successfully!";
-                updatePreview();
-            });
+            if (error) {
+                message.textContent = error.message;
+                saveButton.disabled = false;
+                return;
+            }
+
+            message.textContent = "Appearance saved successfully!";
+
+            updatePreview();
+            saveButton.disabled = false;
+        });
 
         loadAppearance();
     </script>

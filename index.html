@@ -43,13 +43,11 @@
             height: 48px;
             border-radius: 14px;
             margin-bottom: 20px;
-
             background: linear-gradient(
                 135deg,
                 rgba(54, 201, 176, 0.14),
                 rgba(73, 48, 120, 0.25)
             );
-
             border: 1px solid rgba(54, 201, 176, 0.18);
             color: #36C9B0;
         }
@@ -75,7 +73,6 @@
                 #36C9B0,
                 #9873D5
             );
-
             background-clip: text;
             -webkit-background-clip: text;
             color: transparent;
@@ -131,6 +128,13 @@
             stroke-linejoin: round;
         }
 
+        #staffDashboardIcon .staff-rank-symbol {
+            font-family: Georgia, serif;
+            font-size: 25px;
+            line-height: 1;
+            display: block;
+        }
+
         #staffDashboardText {
             display: block;
             flex: 1 1 auto;
@@ -152,15 +156,12 @@
             align-items: center;
             justify-content: center;
             border-radius: 32px;
-
             background: linear-gradient(
                 145deg,
                 rgba(54, 201, 176, 0.16),
                 rgba(73, 48, 120, 0.34)
             );
-
             border: 1px solid rgba(120, 220, 207, 0.28);
-
             box-shadow:
                 0 0 28px rgba(54, 201, 176, 0.12),
                 inset 0 0 24px rgba(255, 255, 255, 0.035);
@@ -195,14 +196,12 @@
             right: 3%;
             top: -150px;
             border-radius: 50%;
-
             background: radial-gradient(
                 circle,
                 rgba(54, 201, 176, 0.12),
                 rgba(73, 48, 120, 0.08) 45%,
                 transparent 70%
             );
-
             pointer-events: none;
         }
 
@@ -240,6 +239,121 @@
             gap: 12px;
         }
 
+        /* XP AND LEVEL */
+
+        .progress-section {
+            margin: 30px 0;
+        }
+
+        .progress-content {
+            padding: 25px 0;
+            border-top: 1px solid rgba(255,255,255,0.09);
+            border-bottom: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .progress-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .progress-level {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .level-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 17px;
+            background: linear-gradient(
+                145deg,
+                rgba(54, 201, 176, 0.18),
+                rgba(73, 48, 120, 0.28)
+            );
+            border: 1px solid rgba(54, 201, 176, 0.22);
+            color: #36C9B0;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .level-details p {
+            margin: 0 0 5px;
+            color: #9BAEB0;
+            font-size: 0.85rem;
+        }
+
+        .level-details h2 {
+            margin: 0;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+
+        .xp-total {
+            text-align: right;
+        }
+
+        .xp-total strong {
+            display: block;
+            color: #36C9B0;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .xp-total span {
+            color: #9BAEB0;
+            font-size: 0.82rem;
+        }
+
+        .xp-bar-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: #B8C6C8;
+            font-size: 0.85rem;
+        }
+
+        .xp-bar-track {
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            background: linear-gradient(
+                90deg,
+                #36C9B0,
+                #9873D5
+            );
+            box-shadow: 0 0 12px rgba(54,201,176,0.25);
+            transition: width 0.6s ease;
+        }
+
+        .xp-next-level {
+            margin: 10px 0 0;
+            color: #84999B;
+            font-size: 0.8rem;
+        }
+
+        .progress-error {
+            color: #C4D0D3;
+            font-size: 0.9rem;
+        }
+
         @media (max-width: 700px) {
             .dashboard-topbar {
                 position: relative;
@@ -252,6 +366,30 @@
             .dashboard-footer {
                 justify-content: center;
                 text-align: center;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .progress-top {
+                align-items: flex-start;
+            }
+
+            .progress-level {
+                gap: 11px;
+            }
+
+            .level-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 21px;
+            }
+
+            .level-details h2 {
+                font-size: 1.35rem;
+            }
+
+            .xp-total strong {
+                font-size: 1.25rem;
             }
         }
 
@@ -396,8 +534,6 @@
                 Appearance
             </a>
 
-            <!-- STAFF DASHBOARD -->
-
             <a href="admin.html" id="staffDashboardLink" class="staff-dashboard-link" style="display:none;">
                 <span class="menu-icon" id="staffDashboardIcon"></span>
                 <span id="staffDashboardText">Staff Dashboard</span>
@@ -417,8 +553,6 @@
 
     <div class="dashboard-content">
 
-        <!-- TOP BAR -->
-
         <header class="dashboard-topbar">
 
             <div>
@@ -434,11 +568,7 @@
         </header>
 
 
-        <!-- PAGE CONTENT -->
-
         <main class="dashboard-main">
-
-            <!-- WELCOME -->
 
             <section class="dashboard-welcome">
 
@@ -463,8 +593,6 @@
                     </a>
 
                 </div>
-
-                <!-- STUDENTHUB LOGO -->
 
                 <div class="welcome-decoration" aria-label="StudentHub logo">
                     <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
@@ -506,7 +634,59 @@
             </section>
 
 
-            <!-- FEATURES -->
+            <!-- XP AND LEVEL -->
+
+            <section class="progress-section" aria-label="Your level and XP">
+
+                <div class="progress-content" id="progressContent">
+
+                    <div class="progress-top">
+
+                        <div class="progress-level">
+
+                            <div class="level-icon">
+                                <span id="levelNumber">1</span>
+                            </div>
+
+                            <div class="level-details">
+                                <p>YOUR PROGRESS</p>
+                                <h2 id="levelTitle">Level 1</h2>
+                            </div>
+
+                        </div>
+
+                        <div class="xp-total">
+                            <strong id="xpTotal">0 XP</strong>
+                            <span>Total experience</span>
+                        </div>
+
+                    </div>
+
+                    <div class="xp-bar-heading">
+                        <span>Next level</span>
+                        <span id="xpProgressText">0 / 100 XP</span>
+                    </div>
+
+                    <div
+                        class="xp-bar-track"
+                        role="progressbar"
+                        id="xpProgressBar"
+                        aria-label="Progress towards next level"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    >
+                        <div class="xp-bar-fill" id="xpProgressFill"></div>
+                    </div>
+
+                    <p class="xp-next-level" id="xpNextLevel">
+                        100 XP needed for Level 2
+                    </p>
+
+                </div>
+
+            </section>
+
 
             <section class="dashboard-section">
 
@@ -522,11 +702,7 @@
 
                 <div class="dashboard-grid">
 
-
-                    <!-- HOMEWORK BOT -->
-
                     <a href="homework.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M12 7v14"/>
@@ -534,24 +710,13 @@
                                 <path d="M12 7c3-2.5 6.5-3 9.5-2v14c-3-1-6.5-.5-9.5 2"/>
                             </svg>
                         </span>
-
                         <h3>Homework Bot</h3>
-
-                        <p>
-                            Get help understanding homework with AI.
-                        </p>
-
-                        <span class="card-link">
-                            Open feature →
-                        </span>
-
+                        <p>Get help understanding homework with AI.</p>
+                        <span class="card-link">Open feature →</span>
                     </a>
 
 
-                    <!-- PLANS -->
-
                     <a href="plans.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <rect x="2.5" y="5" width="19" height="15" rx="2.5"/>
@@ -560,24 +725,13 @@
                                 <path d="M6 5V3.5h12V5"/>
                             </svg>
                         </span>
-
                         <h3>My Plans</h3>
-
-                        <p>
-                            View your current plan and available features.
-                        </p>
-
-                        <span class="card-link">
-                            View plans →
-                        </span>
-
+                        <p>View your current plan and available features.</p>
+                        <span class="card-link">View plans →</span>
                     </a>
 
 
-                    <!-- GENERAL -->
-
                     <a href="general.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M4 5h16"/>
@@ -585,48 +739,26 @@
                                 <path d="M4 19h16"/>
                             </svg>
                         </span>
-
                         <h3>General Channel</h3>
-
-                        <p>
-                            Join the shared StudentHub discussion.
-                        </p>
-
-                        <span class="card-link">
-                            Open channel →
-                        </span>
-
+                        <p>Join the shared StudentHub discussion.</p>
+                        <span class="card-link">Open channel →</span>
                     </a>
 
 
-                    <!-- COMMUNITIES -->
-
                     <a href="communities.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="m12 2 9 10-9 10L3 12 12 2Z"/>
                                 <path d="m12 7 4.5 5-4.5 5-4.5-5L12 7Z"/>
                             </svg>
                         </span>
-
                         <h3>Communities</h3>
-
-                        <p>
-                            Discover and create study communities.
-                        </p>
-
-                        <span class="card-link">
-                            Explore →
-                        </span>
-
+                        <p>Discover and create study communities.</p>
+                        <span class="card-link">Explore →</span>
                     </a>
 
 
-                    <!-- FRIENDS -->
-
                     <a href="friends.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <circle cx="9" cy="8" r="3.5"/>
@@ -635,24 +767,13 @@
                                 <path d="M18 14a5.5 5.5 0 0 1 3.5 5.1V20"/>
                             </svg>
                         </span>
-
                         <h3>Friends</h3>
-
-                        <p>
-                            Connect with friends and study partners.
-                        </p>
-
-                        <span class="card-link">
-                            Find friends →
-                        </span>
-
+                        <p>Connect with friends and study partners.</p>
+                        <span class="card-link">Find friends →</span>
                     </a>
 
 
-                    <!-- GIVEAWAYS -->
-
                     <a href="giveaways.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <rect x="3" y="9" width="18" height="12" rx="1.5"/>
@@ -661,74 +782,41 @@
                                 <path d="M12 9h4.5a2.5 2.5 0 1 0-2.4-3.2C13.6 7.3 12 9 12 9Z"/>
                             </svg>
                         </span>
-
                         <h3>Giveaways</h3>
-
-                        <p>
-                            See current giveaways and enter.
-                        </p>
-
-                        <span class="card-link">
-                            View giveaways →
-                        </span>
-
+                        <p>See current giveaways and enter.</p>
+                        <span class="card-link">View giveaways →</span>
                     </a>
 
 
-                    <!-- TICKETS -->
-
                     <a href="tickets.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/>
                                 <path d="M14 6v2m0 3v2m0 3v2"/>
                             </svg>
                         </span>
-
                         <h3>Support Tickets</h3>
-
-                        <p>
-                            Contact the staff team if you need help.
-                        </p>
-
-                        <span class="card-link">
-                            Get support →
-                        </span>
-
+                        <p>Contact the staff team if you need help.</p>
+                        <span class="card-link">Get support →</span>
                     </a>
 
 
-                    <!-- ACCOUNT -->
-
                     <a href="account.html" class="dashboard-card">
-
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <circle cx="12" cy="8" r="4"/>
                                 <path d="M4 21a8 8 0 0 1 16 0"/>
                             </svg>
                         </span>
-
                         <h3>Account Settings</h3>
-
-                        <p>
-                            Manage your StudentHub account.
-                        </p>
-
-                        <span class="card-link">
-                            Manage account →
-                        </span>
-
+                        <p>Manage your StudentHub account.</p>
+                        <span class="card-link">Manage account →</span>
                     </a>
-
 
                 </div>
 
             </section>
 
-
-            <!-- FOOTER -->
 
             <footer class="dashboard-footer">
                 <p>© StudentHub. Made for students.</p>
@@ -743,7 +831,6 @@
     <!-- SUPABASE AND ACCOUNT SYSTEM -->
 
     <script>
-
         window.studentHubClient = window.supabase.createClient(
             SUPABASE_URL,
             SUPABASE_KEY
@@ -752,42 +839,103 @@
         const client = window.studentHubClient;
 
 
-        async function loadStudent() {
+        // LOAD XP AND LEVEL
 
-            const { data: { user }, error } =
-                await client.auth.getUser();
+        async function loadStudentProgress(userId) {
+            const elements = {
+                levelNumber: document.getElementById("levelNumber"),
+                levelTitle: document.getElementById("levelTitle"),
+                xpTotal: document.getElementById("xpTotal"),
+                progressText: document.getElementById("xpProgressText"),
+                progressFill: document.getElementById("xpProgressFill"),
+                progressBar: document.getElementById("xpProgressBar"),
+                nextLevel: document.getElementById("xpNextLevel")
+            };
 
+            try {
+                const { data, error } = await client
+                    .from("student_progress")
+                    .select("xp, current_level")
+                    .eq("user_id", userId)
+                    .maybeSingle();
 
-            // CHECK LOGIN
+                if (error) {
+                    throw error;
+                }
 
-            if (error || !user) {
+                if (!data) {
+                    throw new Error("No progression record was found.");
+                }
 
-                window.location.href = "auth.html";
-                return;
+                const xp = Math.max(0, Number(data.xp) || 0);
+                const level = Math.max(
+                    1,
+                    Number(data.current_level) || 1
+                );
 
+                // XP required to reach the current level.
+                const currentLevelStart =
+                    50 * (level - 1) * level;
+
+                // XP required to reach the next level.
+                const nextLevelTarget =
+                    50 * level * (level + 1);
+
+                const xpIntoLevel = Math.max(
+                    0,
+                    xp - currentLevelStart
+                );
+
+                const xpNeededForLevel =
+                    nextLevelTarget - currentLevelStart;
+
+                const remainingXP = Math.max(
+                    0,
+                    nextLevelTarget - xp
+                );
+
+                const percentage = Math.min(
+                    100,
+                    Math.max(
+                        0,
+                        (xpIntoLevel / xpNeededForLevel) * 100
+                    )
+                );
+
+                elements.levelNumber.textContent = level;
+                elements.levelTitle.textContent = "Level " + level;
+                elements.xpTotal.textContent =
+                    xp.toLocaleString() + " XP";
+
+                elements.progressText.textContent =
+                    xpIntoLevel.toLocaleString() +
+                    " / " +
+                    xpNeededForLevel.toLocaleString() +
+                    " XP";
+
+                elements.progressFill.style.width =
+                    percentage + "%";
+
+                elements.progressBar.setAttribute(
+                    "aria-valuenow",
+                    Math.round(percentage)
+                );
+
+                elements.nextLevel.textContent =
+                    remainingXP.toLocaleString() +
+                    " XP needed for Level " +
+                    (level + 1);
+
+            } catch (error) {
+                console.error("Could not load student progress:", error);
+
+                document.getElementById("progressContent").innerHTML =
+                    '<p class="progress-error">Your XP progress could not be loaded. Please refresh the page.</p>';
             }
+        }
 
 
-            // LOAD USERNAME
-
-            const username = user.user_metadata?.username;
-
-            document.getElementById("studentName").textContent =
-                username
-                    ? "Welcome, " + username
-                    : "Welcome, Student";
-
-
-            // LOAD STAFF ROLE
-
-            const { data: profile, error: profileError } =
-                await client
-                    .from("profiles")
-                    .select("staff_role")
-                    .eq("id", user.id)
-                    .single();
-
-
+        async function loadStudent() {
             const staffDashboardLink =
                 document.getElementById("staffDashboardLink");
 
@@ -797,17 +945,57 @@
             const staffDashboardText =
                 document.getElementById("staffDashboardText");
 
+            staffDashboardLink.style.display = "none";
+            staffDashboardIcon.innerHTML = "";
+            staffDashboardText.textContent = "Staff Dashboard";
 
-            // STAFF DASHBOARD CONFIGURATION
+            const { data: { user }, error: authError } =
+                await client.auth.getUser();
+
+            if (authError || !user) {
+                window.location.href = "auth.html";
+                return;
+            }
+
+            const username = user.user_metadata?.username;
+
+            document.getElementById("studentName").textContent =
+                username
+                    ? "Welcome, " + username
+                    : "Welcome, Student";
+
+            // Load the student's own XP and level.
+            await loadStudentProgress(user.id);
+
+            // Fetch the role belonging to this authenticated user.
+            const { data: profile, error: profileError } =
+                await client
+                    .from("profiles")
+                    .select("staff_role")
+                    .eq("id", user.id)
+                    .maybeSingle();
+
+            if (profileError) {
+                console.error(
+                    "Could not load staff role:",
+                    profileError.message
+                );
+                return;
+            }
+
+            if (!profile) {
+                console.error("No profile found for logged-in user.");
+                return;
+            }
+
+            const role = String(profile.staff_role || "student")
+                .trim()
+                .toLowerCase();
 
             const staffRanks = {
-
                 owner: {
                     icon: `
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="m3 8 5 4 4-7 4 7 5-4-2 12H5L3 8Z"/>
-                            <path d="M5 20h14"/>
-                        </svg>
+                        <span class="staff-rank-symbol" aria-hidden="true">♛</span>
                     `,
                     name: "Owner Dashboard"
                 },
@@ -829,30 +1017,23 @@
                     `,
                     name: "Helper Dashboard"
                 }
-
             };
 
-
-            const rank = !profileError && profile
-                ? staffRanks[profile.staff_role]
+            const rank = Object.prototype.hasOwnProperty.call(
+                staffRanks,
+                role
+            )
+                ? staffRanks[role]
                 : null;
 
-
-            // SHOW CORRECT STAFF DASHBOARD
-
-            if (rank) {
-
-                staffDashboardIcon.innerHTML = rank.icon;
-                staffDashboardText.textContent = rank.name;
-
-                staffDashboardLink.style.display = "flex";
-
-            } else {
-
+            if (!rank) {
                 staffDashboardLink.style.display = "none";
-
+                return;
             }
 
+            staffDashboardIcon.innerHTML = rank.icon;
+            staffDashboardText.textContent = rank.name;
+            staffDashboardLink.style.display = "flex";
         }
 
 
@@ -860,24 +1041,22 @@
 
         document.getElementById("logoutButton")
             .addEventListener("click", async () => {
-
                 const { error } = await client.auth.signOut();
 
                 if (error) {
-
                     alert("Could not log out. Please try again.");
                     return;
-
                 }
 
                 window.location.href = "auth.html";
-
             });
 
 
         // START DASHBOARD
 
-        loadStudent();
+        loadStudent().catch(error => {
+            console.error("Dashboard loading error:", error);
+        });
 
     </script>
 

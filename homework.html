@@ -8,6 +8,8 @@
 
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="supabase.js"></script>
 
     <style>
@@ -180,13 +182,12 @@
 
 <main>
     <section class="homework-container">
-
         <div class="homework-panel">
 
             <h1>Homework Bot</h1>
 
             <p style="color:#aaa; margin-top:10px;">
-                Ask a question, upload homework images or attach a PDF.
+                Ask a question or attach your homework.
             </p>
 
             <textarea
@@ -195,13 +196,13 @@
             ></textarea>
 
             <label class="upload-button" for="attachmentInput">
-                📎 Add Images or PDFs
+                📎 Attach
             </label>
 
             <input
                 id="attachmentInput"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
+                accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
                 multiple
                 hidden
             >
@@ -214,11 +215,9 @@
             </button>
 
             <p id="status"></p>
-
             <div id="answer"></div>
 
         </div>
-
     </section>
 </main>
 
@@ -234,6 +233,13 @@
     const MAX_FILES = 6;
     const MAX_FILE_SIZE = 8 * 1024 * 1024;
     const MAX_TOTAL_SIZE = 12 * 1024 * 1024;
+    const MAX_DOCUMENT_TEXT_LENGTH = 100000;
+
+    const DOCX_MIME_TYPE =
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+    const PPTX_MIME_TYPE =
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
     let loggedIn = false;
     let selectedFiles = [];
@@ -256,14 +262,22 @@
     }
 
     function getFileMimeType(file) {
+        const name = file.name.toLowerCase();
+
+        if (name.endsWith(".docx") || file.type === DOCX_MIME_TYPE) {
+            return DOCX_MIME_TYPE;
+        }
+
+        if (name.endsWith(".pptx") || file.type === PPTX_MIME_TYPE) {
+            return PPTX_MIME_TYPE;
+        }
+
         if (
             ["image/jpeg", "image/png", "image/webp", "application/pdf"]
                 .includes(file.type)
         ) {
             return file.type;
         }
-
-        const name = file.name.toLowerCase();
 
         if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
             return "image/jpeg";
@@ -328,7 +342,13 @@
             } else {
                 const icon = document.createElement("div");
                 icon.className = "attachment-file-icon";
-                icon.textContent = "📄";
+
+                icon.textContent =
+                    mimeType === "application/pdf" ? "📕" :
+                    mimeType === DOCX_MIME_TYPE ? "📝" :
+                    mimeType === PPTX_MIME_TYPE ? "📊" :
+                    "📄";
+
                 item.appendChild(icon);
             }
 
@@ -388,10 +408,6 @@
         if (!incomingFiles.length) return;
 
         let added = 0;
-        const currentTotal = selectedFiles.reduce(
-            (total, file) => total + file.size,
-            0
-        );
 
         for (const file of incomingFiles) {
             const mimeType = getFileMimeType(file);
@@ -399,13 +415,12 @@
             if (!mimeType) {
                 status.textContent =
                     "Unsupported file: " + file.name +
-                    ". Choose JPEG, PNG, WebP or PDF.";
+                    ". Choose JPEG, PNG, WebP, PDF, DOCX or PPTX.";
                 continue;
             }
 
             if (file.size === 0) {
-                status.textContent =
-                    file.name + " is empty.";
+                status.textContent = file.name + " is empty.";
                 continue;
             }
 
@@ -459,6 +474,156 @@
         });
     }
 
+    async function extractWordText(file) {
+        if (!window.mammoth) {
+            throw new Error(
+                "The Word document reader could not load. Refresh the page and try again."
+            );
+        }
+
+        const arrayBuffer = await file.arrayBuffer();
+
+        let result;
+
+        try {
+            result = await window.mammoth.extractRawText({
+                arrayBuffer
+            });
+        } catch {
+            throw new Error(
+                "Could not read " + file.name +
+                ". Make sure it is a valid .docx file."
+            );
+        }
+
+        const text = String(result.value || "").trim();
+
+        if (!text) {
+            throw new Error(
+                file.name + " does not contain readable text."
+            );
+        }
+
+        if (text.length > MAX_DOCUMENT_TEXT_LENGTH) {
+            throw new Error(
+                file.name + " contains too much text. Please shorten the document."
+            );
+        }
+
+        return text;
+    }
+
+    async function extractPowerPointText(file) {
+        if (!window.JSZip) {
+            throw new Error(
+                "The PowerPoint reader could not load. Refresh the page and try again."
+            );
+        }
+
+        let zip;
+
+        try {
+            zip = await JSZip.loadAsync(file);
+        } catch {
+            throw new Error(
+                "Could not open " + file.name +
+                ". Make sure it is a valid .pptx file."
+            );
+        }
+
+        const slideFiles = Object.keys(zip.files)
+            .filter(path =>
+                /^ppt\/slides\/slide\d+\.xml$/.test(path) &&
+                !zip.files[path].dir
+            )
+            .sort((a, b) => {
+                const numberA = Number(
+                    a.match(/slide(\d+)\.xml$/)[1]
+                );
+
+                const numberB = Number(
+                    b.match(/slide(\d+)\.xml$/)[1]
+                );
+
+                return numberA - numberB;
+            });
+
+        if (!slideFiles.length) {
+            throw new Error(
+                file.name + " does not contain any readable slides."
+            );
+        }
+
+        const parser = new DOMParser();
+        const drawingNamespace =
+            "http://schemas.openxmlformats.org/drawingml/2006/main";
+
+        const slideTexts = [];
+        let totalLength = 0;
+
+        for (let index = 0; index < slideFiles.length; index++) {
+            const xmlText = await zip.files[slideFiles[index]].async("text");
+            const xml = parser.parseFromString(xmlText, "application/xml");
+
+            if (xml.getElementsByTagName("parsererror").length > 0) {
+                continue;
+            }
+
+            const paragraphs = Array.from(
+                xml.getElementsByTagNameNS(drawingNamespace, "p")
+            );
+
+            const paragraphTexts = paragraphs.map(paragraph => {
+                const textNodes = Array.from(
+                    paragraph.getElementsByTagNameNS(drawingNamespace, "t")
+                );
+
+                return textNodes
+                    .map(node => node.textContent || "")
+                    .join("")
+                    .trim();
+            }).filter(Boolean);
+
+            let slideText = paragraphTexts.join("\n");
+
+            if (!slideText) {
+                const allTextNodes = Array.from(
+                    xml.getElementsByTagNameNS(drawingNamespace, "t")
+                );
+
+                slideText = allTextNodes
+                    .map(node => node.textContent || "")
+                    .join(" ")
+                    .trim();
+            }
+
+            if (slideText) {
+                const section =
+                    "--- SLIDE " + (index + 1) + " ---\n" +
+                    slideText;
+
+                totalLength += section.length;
+
+                if (totalLength > MAX_DOCUMENT_TEXT_LENGTH) {
+                    throw new Error(
+                        file.name +
+                        " contains too much slide text. Please shorten the presentation."
+                    );
+                }
+
+                slideTexts.push(section);
+            }
+        }
+
+        if (!slideTexts.length) {
+            throw new Error(
+                file.name + " does not contain readable slide text."
+            );
+        }
+
+        return slideTexts.join("\n\n");
+    }
+
     askButton.addEventListener("click", async () => {
         if (!loggedIn) {
             status.textContent = "Please log in first.";
@@ -469,7 +634,7 @@
 
         if (!question && selectedFiles.length === 0) {
             status.textContent =
-                "Enter a question or attach an image or PDF.";
+                "Enter a question or attach a file.";
             return;
         }
 
@@ -488,13 +653,45 @@
             const attachments = [];
 
             for (const file of selectedFiles) {
-                const data = await readFileAsDataUrl(file);
+                const mimeType = getFileMimeType(file);
 
-                attachments.push({
-                    name: file.name,
-                    mimeType: getFileMimeType(file),
-                    data
-                });
+                if (mimeType === DOCX_MIME_TYPE) {
+                    status.textContent =
+                        "Reading Word document: " + file.name + "...";
+
+                    const documentText = await extractWordText(file);
+
+                    attachments.push({
+                        name: file.name,
+                        mimeType: "text/plain",
+                        text: documentText
+                    });
+
+                } else if (mimeType === PPTX_MIME_TYPE) {
+                    status.textContent =
+                        "Reading PowerPoint slides: " + file.name + "...";
+
+                    const presentationText =
+                        await extractPowerPointText(file);
+
+                    attachments.push({
+                        name: file.name,
+                        mimeType: "text/plain",
+                        text: presentationText
+                    });
+
+                } else {
+                    status.textContent =
+                        "Preparing file: " + file.name + "...";
+
+                    const data = await readFileAsDataUrl(file);
+
+                    attachments.push({
+                        name: file.name,
+                        mimeType,
+                        data
+                    });
+                }
             }
 
             status.textContent = "Sending your question...";

@@ -1,3 +1,6 @@
+**Part 1 of 2 — continued**
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1396,9 +1399,9 @@ if(suspend){
 reason=prompt("Enter the reason for suspending "+(student.username||"this student")+":");
 if(reason===null)return;
 
-reason=reason.trim();
+const cleanReason=reason.trim();
 
-if(reason.length<3||reason.length>500){
+if(cleanReason.length<3||cleanReason.length>500){
 alert("The reason must be between 3 and 500 characters.");
 return;
 }
@@ -1481,7 +1484,6 @@ close.onclick=()=>target.replaceChildren();
 box.appendChild(close);
 target.appendChild(box);
 }
-
 /* ADMINS — OWNER ONLY */
 async function loadAdmins(){
 if(currentRole!=="owner")return;
@@ -2510,6 +2512,51 @@ const p=Array.isArray(data)?data[0]:data;
 return !!p?.manage_giveaways;
 }
 
+/* OWNER-ONLY PERMANENT GIVEAWAY REMOVAL */
+async function deleteGiveaway(g,button){
+if(currentRole!=="owner"){
+alert("Only the Owner can permanently remove giveaways.");
+return;
+}
+
+const confirmed=confirm(
+"Permanently remove '"+g.title+"'?\n\n"+
+"This will remove the giveaway from Active Giveaways and Giveaway History, " +
+"along with its entries, winner records, claims, notifications and General announcement.\n\n"+
+"IMPORTANT: Winners keep their awarded prizes and existing expiry dates.\n\n"+
+"This cannot be undone."
+);
+
+if(!confirmed)return;
+
+button.disabled=true;
+button.textContent="Removing...";
+
+const {data,error}=await client.rpc("owner_delete_giveaway",{
+p_giveaway_id:g.giveaway_id
+});
+
+button.disabled=false;
+button.textContent="Remove Giveaway";
+
+if(error){
+alert("Could not remove giveaway: "+error.message);
+return;
+}
+
+if(data===false){
+alert("The giveaway could not be removed.");
+return;
+}
+
+alert("Giveaway removed successfully. All winners have kept their awarded prizes and existing expiry dates.");
+
+await Promise.all([
+loadGiveaways(),
+loadGiveawayHistory()
+]);
+}
+
 async function loadGiveaways(){
 if(!await canManageGiveaways())return;
 
@@ -2543,6 +2590,9 @@ ticketElement("p","Winners to select: "+g.winner_count),
 ticketElement("small","Ends: "+formatTicketDate(g.ends_at))
 );
 
+const actions=document.createElement("div");
+actions.className="actions";
+
 if(g.status==="awaiting_draw"){
 const draw=document.createElement("button");
 draw.textContent="Draw Winners";
@@ -2574,9 +2624,16 @@ alert(names.length
 await Promise.all([loadGiveaways(),loadGiveawayHistory()]);
 };
 
-item.appendChild(draw);
+actions.appendChild(draw);
 }
 
+if(currentRole==="owner"){
+const remove=ticketElement("button","Remove Giveaway","danger");
+remove.onclick=()=>deleteGiveaway(g,remove);
+actions.appendChild(remove);
+}
+
+if(actions.children.length)item.appendChild(actions);
 container.appendChild(item);
 });
 }
@@ -2653,43 +2710,10 @@ if(currentRole==="owner"){
 const actions=document.createElement("div");
 actions.className="actions";
 
-const hide=ticketElement("button","Hide from History","danger");
+const remove=ticketElement("button","Remove Giveaway","danger");
+remove.onclick=()=>deleteGiveaway(g,remove);
 
-hide.onclick=async()=>{
-if(currentRole!=="owner")return;
-
-const confirmed=confirm(
-"Hide '"+g.title+"' from the staff giveaway history?\n\nThis will NOT delete the giveaway, winners, rewards, claims or notifications."
-);
-
-if(!confirmed)return;
-
-hide.disabled=true;
-hide.textContent="Hiding...";
-
-const {data:hideResult,error:hideError}=await client.rpc(
-"owner_hide_giveaway_from_history",
-{p_giveaway_id:g.giveaway_id}
-);
-
-hide.disabled=false;
-hide.textContent="Hide from History";
-
-if(hideError){
-alert("Could not hide giveaway: "+hideError.message);
-return;
-}
-
-if(hideResult===false){
-alert("The giveaway could not be hidden.");
-return;
-}
-
-alert("Giveaway hidden from staff history. Student prizes and records have been preserved.");
-await loadGiveawayHistory();
-};
-
-actions.appendChild(hide);
+actions.appendChild(remove);
 item.appendChild(actions);
 }
 

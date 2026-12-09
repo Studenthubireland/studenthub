@@ -73,6 +73,38 @@
             font-weight: bold;
         }
 
+        .friend-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .friend-progression {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            font-size: 12px;
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            color: #36C9B0;
+            background: rgba(54, 201, 176, 0.10);
+            border: 1px solid rgba(54, 201, 176, 0.22);
+            font-weight: bold;
+        }
+
+        .xp-value {
+            color: #aaa;
+        }
+
         .empty-message {
             color: #aaa;
         }
@@ -214,6 +246,70 @@
         return element;
     }
 
+
+    // GET A USER ID FROM DIFFERENT RPC RESPONSE FORMATS
+
+    function getAccountUserId(account) {
+        return (
+            account.id ||
+            account.user_id ||
+            account.friend_id ||
+            account.sender_id ||
+            account.receiver_id ||
+            account.requester_id ||
+            account.profile_id ||
+            null
+        );
+    }
+
+
+    // LOAD PUBLIC XP AND LEVELS
+
+    async function loadPublicLevels(accounts) {
+        const levelMap = new Map();
+
+        const userIds = [
+            ...new Set(
+                accounts
+                    .map(getAccountUserId)
+                    .filter(id => typeof id === "string" && id.length > 0)
+            )
+        ];
+
+        if (userIds.length === 0) {
+            return levelMap;
+        }
+
+        try {
+            const { data, error } = await client.rpc(
+                "get_public_student_levels",
+                {
+                    p_user_ids: userIds
+                }
+            );
+
+            if (error) {
+                console.error("Public level loading error:", error);
+                return levelMap;
+            }
+
+            (data || []).forEach(progress => {
+                levelMap.set(progress.user_id, {
+                    xp: Number(progress.xp) || 0,
+                    level: Number(progress.current_level) || 1
+                });
+            });
+
+        } catch (error) {
+            console.error("Public level loading error:", error);
+        }
+
+        return levelMap;
+    }
+
+
+    // STAFF AND SUBSCRIPTION BADGES
+
     function getRoleBadge(account) {
         const badge = createElement("span", "rank-badge");
 
@@ -246,8 +342,14 @@
         return badge;
     }
 
-    function createUserName(account) {
-        const wrapper = createElement("span", "friend-name");
+
+    // CREATE USERNAME WITH XP AND LEVEL
+
+    function createUserName(account, levelMap) {
+        const wrapper = createElement("div", "friend-info");
+
+        const nameRow = createElement("div", "friend-name");
+
         const username = createElement(
             "span",
             "",
@@ -262,11 +364,49 @@
             username.style.fontFamily = account.profile_font;
         }
 
-        wrapper.appendChild(username);
-        wrapper.appendChild(getRoleBadge(account));
+        nameRow.appendChild(username);
+        nameRow.appendChild(getRoleBadge(account));
+
+        wrapper.appendChild(nameRow);
+
+        const userId = getAccountUserId(account);
+        const progress = userId ? levelMap.get(userId) : null;
+
+        const progression = createElement(
+            "div",
+            "friend-progression"
+        );
+
+        if (progress) {
+            const level = createElement(
+                "span",
+                "level-badge",
+                "◆ Level " + progress.level
+            );
+
+            const xp = createElement(
+                "span",
+                "xp-value",
+                progress.xp.toLocaleString() + " XP"
+            );
+
+            progression.appendChild(level);
+            progression.appendChild(xp);
+        } else {
+            progression.appendChild(
+                createElement(
+                    "span",
+                    "xp-value",
+                    "Level unavailable"
+                )
+            );
+        }
+
+        wrapper.appendChild(progression);
 
         return wrapper;
     }
+
 
     async function callRPC(name, parameters = {}) {
         const { data, error } = await client.rpc(name, parameters);
@@ -278,6 +418,9 @@
 
         return data;
     }
+
+
+    // LOAD CURRENT PROFILE
 
     async function loadProfile() {
         const { data: { user }, error } =
@@ -311,6 +454,9 @@
 
         return true;
     }
+
+
+    // SEARCH STUDENTS
 
     async function searchStudents() {
         hideMessage();
@@ -350,9 +496,11 @@
                 return;
             }
 
+            const levels = await loadPublicLevels(accounts);
+
             accounts.forEach(account => {
                 const item = createElement("div", "friend-item");
-                const name = createUserName(account);
+                const name = createUserName(account, levels);
                 const actions = createElement("div", "friend-actions");
                 const button = createElement("button", "", "Add Friend");
 
@@ -388,6 +536,9 @@
         }
     }
 
+
+    // INCOMING FRIEND REQUESTS
+
     async function loadIncomingRequests() {
         const container = document.getElementById("incomingRequests");
         container.replaceChildren();
@@ -404,9 +555,11 @@
                 return;
             }
 
+            const levels = await loadPublicLevels(requests);
+
             requests.forEach(request => {
                 const item = createElement("div", "friend-item");
-                const name = createUserName(request);
+                const name = createUserName(request, levels);
                 const actions = createElement("div", "friend-actions");
 
                 const accept = createElement("button", "", "Accept");
@@ -457,6 +610,9 @@
         }
     }
 
+
+    // SENT FRIEND REQUESTS
+
     async function loadSentRequests() {
         const container = document.getElementById("sentRequests");
         container.replaceChildren();
@@ -471,12 +627,16 @@
                 return;
             }
 
+            const levels = await loadPublicLevels(requests);
+
             requests.forEach(request => {
                 const item = createElement("div", "friend-item");
-                item.appendChild(createUserName(request));
+
+                item.appendChild(createUserName(request, levels));
                 item.appendChild(
                     createElement("span", "empty-message", "Pending")
                 );
+
                 container.appendChild(item);
             });
 
@@ -485,6 +645,9 @@
             console.error(error);
         }
     }
+
+
+    // MY FRIENDS
 
     async function loadMyFriends() {
         const container = document.getElementById("myFriends");
@@ -500,9 +663,11 @@
                 return;
             }
 
+            const levels = await loadPublicLevels(friends);
+
             friends.forEach(friend => {
                 const item = createElement("div", "friend-item");
-                const name = createUserName(friend);
+                const name = createUserName(friend, levels);
                 const actions = createElement("div", "friend-actions");
 
                 const remove = createElement("button", "", "Remove Friend");
@@ -541,7 +706,6 @@
                             p_blocked_user_id: friend.friend_id
                         });
 
-                        // Also remove the friendship if it still exists.
                         await callRPC("remove_friend", {
                             p_friend_id: friend.friend_id
                         });
@@ -589,6 +753,9 @@
         }
     }
 
+
+    // REFRESH ALL FRIEND LISTS
+
     async function refreshFriends() {
         await Promise.all([
             loadIncomingRequests(),
@@ -596,6 +763,9 @@
             loadMyFriends()
         ]);
     }
+
+
+    // EVENT LISTENERS
 
     document.getElementById("searchButton")
         .addEventListener("click", searchStudents);
@@ -619,6 +789,9 @@
             window.location.href = "auth.html";
         });
 
+
+    // START FRIENDS PAGE
+
     async function startFriendsPage() {
         const loggedIn = await loadProfile();
 
@@ -627,7 +800,10 @@
         await refreshFriends();
     }
 
-    startFriendsPage();
+    startFriendsPage().catch(error => {
+        console.error("Friends page startup error:", error);
+        showMessage("Could not load the Friends page. Please refresh.");
+    });
 </script>
 
 </body>

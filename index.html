@@ -31,6 +31,7 @@
             width: 22px;
             height: 22px;
             flex: 0 0 22px;
+            color: #9299A5;
         }
 
         .menu-icon svg {
@@ -49,7 +50,7 @@
                 rgba(73, 48, 120, 0.25)
             );
             border: 1px solid rgba(54, 201, 176, 0.18);
-            color: #36C9B0;
+            color: #9299A5;
         }
 
         .card-icon svg {
@@ -64,6 +65,14 @@
             stroke-width: 1.8;
             stroke-linecap: round;
             stroke-linejoin: round;
+        }
+
+        .sidebar-nav a:hover .menu-icon {
+            color: #36C9B0;
+        }
+
+        .sidebar-nav a.active .menu-icon {
+            color: #36C9B0;
         }
 
         .sidebar-brand h2 {
@@ -148,14 +157,24 @@
             box-sizing: border-box;
         }
 
-        /* QUESTS SIDEBAR ICON */
+        /* QUESTS ICON COLOUR */
 
         .quests-menu-link .menu-icon {
+            color: #9299A5;
+            transition: color 0.2s ease;
+        }
+
+        .quests-menu-link:hover .menu-icon,
+        .quests-menu-link.active .menu-icon {
             color: #36C9B0;
         }
 
-        .quests-menu-link:hover .menu-icon {
-            color: #36C9B0;
+        .dashboard-card[href="quests.html"] .card-icon {
+            color: #9299A5;
+        }
+
+        .dashboard-card[href="quests.html"]:hover .card-icon {
+            color: #9299A5;
         }
 
         /* STAFF DASHBOARD BUTTON */
@@ -243,6 +262,10 @@
         .dashboard-card:hover .card-icon {
             background: rgba(54, 201, 176, 0.2);
             box-shadow: 0 0 22px rgba(54, 201, 176, 0.15);
+        }
+
+        .dashboard-card[href="quests.html"]:hover .card-icon {
+            color: #9299A5;
         }
 
         .dashboard-welcome {

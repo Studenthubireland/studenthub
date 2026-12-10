@@ -4,31 +4,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090D13">
     <title>Student Hub - Homework Bot</title>
 
     <link rel="stylesheet" href="style.css">
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="supabase.js"></script>
 
     <style>
-        .homework-container {
-            max-width: 850px;
+        .homework-layout {
+            max-width: 1200px;
             margin: 30px auto;
+            padding: 0 18px;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            gap: 20px;
         }
 
+        .history-panel,
         .homework-panel {
             background: #111;
             border: 1px solid #333;
             border-radius: 16px;
-            padding: 30px;
+        }
+
+        .history-panel {
+            padding: 18px;
+            height: fit-content;
+            max-height: 750px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .history-heading h2 {
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .new-chat-button {
+            background: #36C9B0;
+            color: #07110F;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .new-chat-button:hover {
+            background: #55dec6;
+        }
+
+        #historyList {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            max-height: 650px;
+        }
+
+        .history-empty {
+            color: #888;
+            font-size: 13px;
+            padding: 12px 4px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px;
+            background: #080808;
+            border: 1px solid #292929;
+            border-radius: 9px;
+        }
+
+        .history-item.active {
+            border-color: #36C9B0;
+            background: #10201e;
+        }
+
+        .history-open {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            color: #ddd;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            padding: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .history-delete {
+            flex-shrink: 0;
+            background: transparent;
+            color: #888;
+            border: none;
+            border-radius: 6px;
+            padding: 7px;
+            cursor: pointer;
+        }
+
+        .history-delete:hover {
+            color: #ff7777;
+            background: #292020;
+        }
+
+        .homework-panel {
+            padding: 25px;
+            min-width: 0;
         }
 
         .homework-panel textarea {
             box-sizing: border-box;
             width: 100%;
-            min-height: 150px;
+            min-height: 120px;
             background: #080808;
             color: white;
             border: 1px solid #444;
@@ -72,25 +177,25 @@
             min-width: 0;
         }
 
-        .attachment-thumbnail {
-            width: 58px;
-            height: 58px;
-            object-fit: cover;
-            border-radius: 7px;
-            border: 1px solid #444;
+        .attachment-thumbnail,
+        .attachment-file-icon {
+            width: 48px;
+            height: 48px;
             flex-shrink: 0;
+            border-radius: 7px;
+        }
+
+        .attachment-thumbnail {
+            object-fit: cover;
+            border: 1px solid #444;
         }
 
         .attachment-file-icon {
-            width: 58px;
-            height: 58px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: #202020;
-            border-radius: 7px;
-            font-size: 25px;
-            flex-shrink: 0;
+            font-size: 22px;
         }
 
         .attachment-info {
@@ -142,26 +247,77 @@
             overflow-wrap: anywhere;
         }
 
-        #answer {
-            display: none;
-            margin-top: 25px;
-            padding: 22px;
-            background: #080808;
-            border: 1px solid #444;
-            border-radius: 12px;
-            line-height: 1.7;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
+        #conversationMessages {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 22px;
         }
 
-        @media (max-width: 600px) {
+        .chat-message {
+            padding: 15px 17px;
+            border-radius: 12px;
+            max-width: 90%;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: #17352f;
+            border: 1px solid #286457;
+            color: white;
+        }
+
+        .chat-message.assistant {
+            align-self: flex-start;
+            background: #080808;
+            border: 1px solid #444;
+            color: #eee;
+        }
+
+        .message-label {
+            color: #36C9B0;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .chat-message.user .message-label {
+            color: #9cebdc;
+        }
+
+        .empty-chat {
+            color: #777;
+            text-align: center;
+            padding: 35px 10px;
+            border: 1px dashed #333;
+            border-radius: 12px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 750px) {
+            .homework-layout {
+                grid-template-columns: 1fr;
+                margin-top: 15px;
+            }
+
+            .history-panel {
+                max-height: 220px;
+            }
+
+            #historyList {
+                max-height: 130px;
+            }
+
             .homework-panel {
                 padding: 18px;
             }
 
-            .remove-attachment {
-                padding: 7px;
-                font-size: 12px;
+            .chat-message {
+                max-width: 100%;
             }
         }
     </style>
@@ -181,7 +337,21 @@
 </header>
 
 <main>
-    <section class="homework-container">
+    <section class="homework-layout">
+
+        <aside class="history-panel">
+            <div class="history-heading">
+                <h2>Chat History</h2>
+                <button class="new-chat-button" id="newChatButton">
+                    + New
+                </button>
+            </div>
+
+            <div id="historyList">
+                <p class="history-empty">Loading conversations...</p>
+            </div>
+        </aside>
+
         <div class="homework-panel">
 
             <h1>Homework Bot</h1>
@@ -190,13 +360,19 @@
                 Ask a question or attach your homework.
             </p>
 
+            <div id="conversationMessages">
+                <div class="empty-chat">
+                    Start a new conversation or choose one from your history.
+                </div>
+            </div>
+
             <textarea
                 id="question"
                 placeholder="Type your homework question here..."
             ></textarea>
 
             <label class="upload-button" for="attachmentInput">
-                📎 Attach
+                📎 Attach files
             </label>
 
             <input
@@ -215,7 +391,6 @@
             </button>
 
             <p id="status"></p>
-            <div id="answer"></div>
 
         </div>
     </section>
@@ -241,9 +416,11 @@
     const PPTX_MIME_TYPE =
         "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
-    let loggedIn = false;
+    let currentUser = null;
+    let activeConversationId = null;
     let selectedFiles = [];
     let previewUrls = [];
+    let sending = false;
 
     const questionInput = document.getElementById("question");
     const attachmentInput = document.getElementById("attachmentInput");
@@ -251,7 +428,13 @@
     const attachmentCount = document.getElementById("attachmentCount");
     const askButton = document.getElementById("askButton");
     const status = document.getElementById("status");
-    const answer = document.getElementById("answer");
+    const historyList = document.getElementById("historyList");
+    const conversationMessages =
+        document.getElementById("conversationMessages");
+
+    function setStatus(message) {
+        status.textContent = message;
+    }
 
     function formatFileSize(bytes) {
         if (bytes < 1024 * 1024) {
@@ -283,17 +466,9 @@
             return "image/jpeg";
         }
 
-        if (name.endsWith(".png")) {
-            return "image/png";
-        }
-
-        if (name.endsWith(".webp")) {
-            return "image/webp";
-        }
-
-        if (name.endsWith(".pdf")) {
-            return "application/pdf";
-        }
+        if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".webp")) return "image/webp";
+        if (name.endsWith(".pdf")) return "application/pdf";
 
         return "";
     }
@@ -304,6 +479,12 @@
         }
 
         previewUrls = [];
+    }
+
+    function clearAttachments() {
+        selectedFiles = [];
+        attachmentInput.value = "";
+        renderAttachments();
     }
 
     function renderAttachments() {
@@ -344,10 +525,9 @@
                 icon.className = "attachment-file-icon";
 
                 icon.textContent =
-                    mimeType === "application/pdf" ? "📕" :
-                    mimeType === DOCX_MIME_TYPE ? "📝" :
-                    mimeType === PPTX_MIME_TYPE ? "📊" :
-                    "📄";
+                    mimeType === "application/pdf" ? "PDF" :
+                    mimeType === DOCX_MIME_TYPE ? "DOC" :
+                    mimeType === PPTX_MIME_TYPE ? "PPT" : "FILE";
 
                 item.appendChild(icon);
             }
@@ -374,7 +554,7 @@
             removeButton.addEventListener("click", () => {
                 selectedFiles.splice(index, 1);
                 renderAttachments();
-                status.textContent = "Attachment removed.";
+                setStatus("Attachment removed.");
             });
 
             item.appendChild(info);
@@ -382,6 +562,50 @@
 
             attachmentList.appendChild(item);
         });
+    }
+
+    function addMessage(role, content) {
+        const message = document.createElement("div");
+        message.className = "chat-message " + role;
+
+        const label = document.createElement("div");
+        label.className = "message-label";
+        label.textContent =
+            role === "user" ? "You" : "Homework Bot";
+
+        const text = document.createElement("div");
+        text.textContent = content;
+
+        message.appendChild(label);
+        message.appendChild(text);
+
+        conversationMessages.appendChild(message);
+        conversationMessages.scrollTop =
+            conversationMessages.scrollHeight;
+    }
+
+    function showEmptyChat(message) {
+        conversationMessages.replaceChildren();
+
+        const empty = document.createElement("div");
+        empty.className = "empty-chat";
+        empty.textContent = message;
+
+        conversationMessages.appendChild(empty);
+    }
+
+    function getConversationTitle(question, files) {
+        let title = question.trim();
+
+        if (!title && files.length) {
+            title = files.map(file => file.name).join(", ");
+        }
+
+        if (!title) title = "New conversation";
+
+        return title.length > 55
+            ? title.slice(0, 52) + "..."
+            : title;
     }
 
     async function checkLogin() {
@@ -393,8 +617,204 @@
             return;
         }
 
-        loggedIn = true;
+        currentUser = user;
+        await loadHistory();
     }
+
+    async function loadHistory() {
+        if (!currentUser) return;
+
+        const { data, error } = await client
+            .from("homework_conversations")
+            .select("id, title, created_at, updated_at")
+            .eq("user_id", currentUser.id)
+            .order("updated_at", { ascending: false });
+
+        if (error) {
+            console.error("History loading error:", error);
+            historyList.textContent =
+                "Could not load chat history.";
+            return;
+        }
+
+        historyList.replaceChildren();
+
+        if (!data || data.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "history-empty";
+            empty.textContent = "No previous conversations yet.";
+            historyList.appendChild(empty);
+            return;
+        }
+
+        data.forEach(conversation => {
+            const item = document.createElement("div");
+            item.className = "history-item";
+
+            if (conversation.id === activeConversationId) {
+                item.classList.add("active");
+            }
+
+            const openButton = document.createElement("button");
+            openButton.type = "button";
+            openButton.className = "history-open";
+            openButton.textContent =
+                conversation.title || "New conversation";
+            openButton.title = conversation.title || "New conversation";
+
+            openButton.addEventListener("click", () => {
+                openConversation(conversation.id);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "history-delete";
+            deleteButton.textContent = "✕";
+            deleteButton.title = "Delete conversation";
+
+            deleteButton.addEventListener("click", event => {
+                event.stopPropagation();
+                deleteConversation(conversation.id);
+            });
+
+            item.appendChild(openButton);
+            item.appendChild(deleteButton);
+
+            historyList.appendChild(item);
+        });
+    }
+
+    async function createConversation(title) {
+        const { data, error } = await client
+            .from("homework_conversations")
+            .insert({
+                user_id: currentUser.id,
+                title: title
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error("Conversation creation error:", error);
+            throw new Error(
+                "Could not create a conversation. Please try again."
+            );
+        }
+
+        activeConversationId = data.id;
+        await loadHistory();
+
+        return data.id;
+    }
+
+    async function saveMessage(role, content) {
+        const { error } = await client
+            .from("homework_messages")
+            .insert({
+                conversation_id: activeConversationId,
+                user_id: currentUser.id,
+                role,
+                content
+            });
+
+        if (error) {
+            console.error("Message saving error:", error);
+            throw new Error(
+                "Your message could not be saved. Please try again."
+            );
+        }
+
+        await client
+            .from("homework_conversations")
+            .update({
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", activeConversationId)
+            .eq("user_id", currentUser.id);
+    }
+
+    async function openConversation(conversationId) {
+        if (sending) return;
+
+        setStatus("Loading conversation...");
+
+        const { data, error } = await client
+            .from("homework_messages")
+            .select("id, role, content, created_at")
+            .eq("conversation_id", conversationId)
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: true });
+
+        if (error) {
+            console.error("Conversation loading error:", error);
+            setStatus("Could not open this conversation.");
+            return;
+        }
+
+        activeConversationId = conversationId;
+        clearAttachments();
+        questionInput.value = "";
+        conversationMessages.replaceChildren();
+
+        if (!data || data.length === 0) {
+            showEmptyChat("This conversation has no messages yet.");
+        } else {
+            data.forEach(message => {
+                addMessage(message.role, message.content);
+            });
+        }
+
+        await loadHistory();
+        setStatus("");
+    }
+
+    async function deleteConversation(conversationId) {
+        if (sending) return;
+
+        const confirmed = window.confirm(
+            "Delete this conversation and all its messages?"
+        );
+
+        if (!confirmed) return;
+
+        const { error } = await client
+            .from("homework_conversations")
+            .delete()
+            .eq("id", conversationId)
+            .eq("user_id", currentUser.id);
+
+        if (error) {
+            console.error("Conversation deletion error:", error);
+            setStatus("Could not delete this conversation.");
+            return;
+        }
+
+        if (activeConversationId === conversationId) {
+            activeConversationId = null;
+            showEmptyChat(
+                "Start a new conversation or choose one from your history."
+            );
+        }
+
+        await loadHistory();
+        setStatus("Conversation deleted.");
+    }
+
+    document.getElementById("newChatButton")
+        .addEventListener("click", () => {
+            if (sending) return;
+
+            activeConversationId = null;
+            questionInput.value = "";
+            clearAttachments();
+
+            showEmptyChat(
+                "Ask a question or attach your homework to get started."
+            );
+
+            loadHistory();
+            setStatus("New conversation started.");
+        });
 
     document.getElementById("logoutButton")
         .addEventListener("click", async () => {
@@ -413,26 +833,27 @@
             const mimeType = getFileMimeType(file);
 
             if (!mimeType) {
-                status.textContent =
+                setStatus(
                     "Unsupported file: " + file.name +
-                    ". Choose JPEG, PNG, WebP, PDF, DOCX or PPTX.";
+                    ". Choose JPEG, PNG, WebP, PDF, DOCX or PPTX."
+                );
                 continue;
             }
 
             if (file.size === 0) {
-                status.textContent = file.name + " is empty.";
+                setStatus(file.name + " is empty.");
                 continue;
             }
 
             if (file.size > MAX_FILE_SIZE) {
-                status.textContent =
-                    file.name + " is too large. Maximum size is 8 MB.";
+                setStatus(
+                    file.name + " is too large. Maximum size is 8 MB."
+                );
                 continue;
             }
 
             if (selectedFiles.length >= MAX_FILES) {
-                status.textContent =
-                    "You can attach a maximum of 6 files.";
+                setStatus("You can attach a maximum of 6 files.");
                 break;
             }
 
@@ -442,8 +863,9 @@
             );
 
             if (totalSize + file.size > MAX_TOTAL_SIZE) {
-                status.textContent =
-                    "Attachments cannot exceed 12 MB in total.";
+                setStatus(
+                    "Attachments cannot exceed 12 MB in total."
+                );
                 break;
             }
 
@@ -455,8 +877,7 @@
         renderAttachments();
 
         if (added > 0) {
-            status.textContent =
-                added + " attachment(s) added successfully.";
+            setStatus(added + " attachment(s) added successfully.");
         }
     });
 
@@ -481,13 +902,11 @@
             );
         }
 
-        const arrayBuffer = await file.arrayBuffer();
-
         let result;
 
         try {
             result = await window.mammoth.extractRawText({
-                arrayBuffer
+                arrayBuffer: await file.arrayBuffer()
             });
         } catch {
             throw new Error(
@@ -537,13 +956,8 @@
                 !zip.files[path].dir
             )
             .sort((a, b) => {
-                const numberA = Number(
-                    a.match(/slide(\d+)\.xml$/)[1]
-                );
-
-                const numberB = Number(
-                    b.match(/slide(\d+)\.xml$/)[1]
-                );
+                const numberA = Number(a.match(/slide(\d+)\.xml$/)[1]);
+                const numberB = Number(b.match(/slide(\d+)\.xml$/)[1]);
 
                 return numberA - numberB;
             });
@@ -562,8 +976,13 @@
         let totalLength = 0;
 
         for (let index = 0; index < slideFiles.length; index++) {
-            const xmlText = await zip.files[slideFiles[index]].async("text");
-            const xml = parser.parseFromString(xmlText, "application/xml");
+            const xmlText =
+                await zip.files[slideFiles[index]].async("text");
+
+            const xml = parser.parseFromString(
+                xmlText,
+                "application/xml"
+            );
 
             if (xml.getElementsByTagName("parsererror").length > 0) {
                 continue;
@@ -624,84 +1043,115 @@
         return slideTexts.join("\n\n");
     }
 
+    async function prepareAttachments() {
+        const attachments = [];
+
+        for (const file of selectedFiles) {
+            const mimeType = getFileMimeType(file);
+
+            if (mimeType === DOCX_MIME_TYPE) {
+                setStatus("Reading Word document: " + file.name + "...");
+
+                const documentText = await extractWordText(file);
+
+                attachments.push({
+                    name: file.name,
+                    mimeType: "text/plain",
+                    text: documentText
+                });
+
+            } else if (mimeType === PPTX_MIME_TYPE) {
+                setStatus("Reading PowerPoint: " + file.name + "...");
+
+                const presentationText =
+                    await extractPowerPointText(file);
+
+                attachments.push({
+                    name: file.name,
+                    mimeType: "text/plain",
+                    text: presentationText
+                });
+
+            } else {
+                setStatus("Preparing file: " + file.name + "...");
+
+                const data = await readFileAsDataUrl(file);
+
+                attachments.push({
+                    name: file.name,
+                    mimeType,
+                    data
+                });
+            }
+        }
+
+        return attachments;
+    }
+
     askButton.addEventListener("click", async () => {
-        if (!loggedIn) {
-            status.textContent = "Please log in first.";
+        if (sending) return;
+
+        if (!currentUser) {
+            setStatus("Please log in first.");
             return;
         }
 
         const question = questionInput.value.trim();
 
         if (!question && selectedFiles.length === 0) {
-            status.textContent =
-                "Enter a question or attach a file.";
+            setStatus("Enter a question or attach a file.");
             return;
         }
 
+        sending = true;
         askButton.disabled = true;
-        answer.style.display = "none";
-        status.textContent = "Preparing your attachments...";
-
+        askButton.textContent = "Working...";
+        
         try {
-            const { data: { session }, error } =
+            const { data: { session }, error: sessionError } =
                 await client.auth.getSession();
 
-            if (error || !session) {
+            if (sessionError || !session) {
                 throw new Error("Please log in again.");
             }
 
-            const attachments = [];
+            const filesForRequest = [...selectedFiles];
 
-            for (const file of selectedFiles) {
-                const mimeType = getFileMimeType(file);
+            const attachments = await prepareAttachments();
 
-                if (mimeType === DOCX_MIME_TYPE) {
-                    status.textContent =
-                        "Reading Word document: " + file.name + "...";
+            const title = getConversationTitle(
+                question,
+                filesForRequest
+            );
 
-                    const documentText = await extractWordText(file);
-
-                    attachments.push({
-                        name: file.name,
-                        mimeType: "text/plain",
-                        text: documentText
-                    });
-
-                } else if (mimeType === PPTX_MIME_TYPE) {
-                    status.textContent =
-                        "Reading PowerPoint slides: " + file.name + "...";
-
-                    const presentationText =
-                        await extractPowerPointText(file);
-
-                    attachments.push({
-                        name: file.name,
-                        mimeType: "text/plain",
-                        text: presentationText
-                    });
-
-                } else {
-                    status.textContent =
-                        "Preparing file: " + file.name + "...";
-
-                    const data = await readFileAsDataUrl(file);
-
-                    attachments.push({
-                        name: file.name,
-                        mimeType,
-                        data
-                    });
-                }
+            if (!activeConversationId) {
+                await createConversation(title);
             }
 
-            status.textContent = "Sending your question...";
+            const savedUserMessage =
+                (question || "Please help me with these attachments.") +
+                (
+                    filesForRequest.length
+                        ? "\n\nAttachments: " +
+                          filesForRequest.map(file => file.name).join(", ")
+                        : ""
+                );
+
+            await saveMessage("user", savedUserMessage);
+
+            addMessage("user", savedUserMessage);
+
+            questionInput.value = "";
+            clearAttachments();
+
+            setStatus("Sending your question to Homework Bot...");
 
             const response = await fetch(WORKER_URL, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization":
-                        `Bearer ${session.access_token}`
+                        "Bearer " + session.access_token
                 },
                 body: JSON.stringify({
                     question,
@@ -714,7 +1164,9 @@
             try {
                 data = await response.json();
             } catch {
-                throw new Error("The server returned an invalid response.");
+                throw new Error(
+                    "The server returned an invalid response."
+                );
             }
 
             if (!response.ok) {
@@ -723,15 +1175,31 @@
                 );
             }
 
-            answer.textContent = data.answer;
-            answer.style.display = "block";
-            status.textContent = "Answer received!";
+            if (!data.answer || typeof data.answer !== "string") {
+                throw new Error(
+                    "Homework Bot returned an empty answer."
+                );
+            }
+
+            await saveMessage("assistant", data.answer);
+
+            addMessage("assistant", data.answer);
+
+            await loadHistory();
+
+            setStatus("Answer received and conversation saved!");
 
         } catch (error) {
-            status.textContent =
-                error.message || "Something went wrong.";
+            console.error("Homework Bot error:", error);
+
+            setStatus(
+                error.message || "Something went wrong."
+            );
+
         } finally {
+            sending = false;
             askButton.disabled = false;
+            askButton.textContent = "Ask Homework Bot";
         }
     });
 

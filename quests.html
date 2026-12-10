@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090D13">
+    <meta name="description" content="Complete quests and earn XP on StudentHub.">
+    <title>StudentHub | Quests</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <style>
+        body.quests-page {
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .quests-page .dashboard-content {
+            width: 100%;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .quests-page .dashboard-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 22px 4%;
+        }
+
+        .quests-page .topbar-account {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* Dashboard text link */
+        .back-dashboard {
+            display: inline-flex;
+            align-items: center;
+            padding: 0;
+            margin-right: 4px;
+            background: none;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            color: #aeb8c8;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .back-dashboard:hover {
+            color: #36C9B0;
+            background: none;
+            border: none;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .quest-main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 4%;
+        }
+
+        .quest-intro {
+            margin-bottom: 35px;
+        }
+
+        .quest-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .quest-intro h1 {
+            font-size: clamp(30px, 4vw, 42px);
+            margin-bottom: 10px;
+        }
+
+        .quest-intro h1 span {
+            background: var(--gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .quest-intro p {
+            color: var(--muted);
+            max-width: 650px;
+        }
+
+        .quest-summary {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            padding: 22px 0;
+            margin-bottom: 30px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .summary-item strong {
+            display: block;
+            font-size: 23px;
+            color: var(--primary);
+        }
+
+        .quest-tabs {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .quest-tab {
+            background: rgba(255,255,255,0.035);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 11px 19px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .quest-tab:hover {
+            color: var(--text);
+            border-color: var(--border-hover);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .quest-tab.active {
+            color: var(--primary);
+            background: rgba(54,201,176,0.1);
+            border-color: rgba(54,201,176,0.35);
+        }
+
+        .quest-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .quest-card {
+            background: var(--card-gradient);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 23px;
+            transition: border-color 0.2s ease;
+        }
+
+        .quest-card.completed {
+            border-color: rgba(54,201,176,0.35);
+        }
+
+        .quest-card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .quest-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .quest-title-area {
+            min-width: 0;
+        }
+
+        .quest-card h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .quest-description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .quest-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .quest-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            background: rgba(255,255,255,0.045);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .rarity-common {
+            color: #B5C6CC;
+        }
+
+        .rarity-rare {
+            color: #66B8FF;
+            border-color: rgba(102,184,255,0.25);
+        }
+
+        .rarity-epic {
+            color: #BA91FF;
+            border-color: rgba(186,145,255,0.25);
+        }
+
+        .rarity-secret {
+            color: #E5A7FF;
+            border-color: rgba(229,167,255,0.25);
+        }
+
+        .rarity-special {
+            color: #F1CC83;
+            border-color: rgba(241,204,131,0.25);
+        }
+
+        .quest-reward {
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .quest-xp {
+            display: block;
+            color: var(--primary);
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .quest-reward small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .quest-progress-area {
+            margin-top: 21px;
+        }
+
+        .quest-progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 9px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .quest-progress-track {
+            height: 8px;
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .quest-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gradient);
+            border-radius: inherit;
+            transition: width 0.35s ease;
+        }
+
+        .quest-card.completed .quest-progress-fill {
+            background: #36C9B0;
+        }
+
+        .quest-card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .quest-badge-reward {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .quest-status {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .quest-empty,
+        .quest-loading,
+        .quest-error {
+            padding: 45px 20px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .quest-error {
+            color: #E8A1A1;
+        }
+
+        .quest-refresh-note {
+            color: var(--muted-dark);
+            font-size: 11px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .quests-page .dashboard-topbar {
+                align-items: flex-start;
+                flex-wrap: wrap;
+                padding: 18px 5%;
+            }
+
+            .quests-page .topbar-account {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .quest-main {
+                padding: 25px 5%;
+            }
+
+            .quest-card {
+                padding: 18px;
+            }
+
+            .quest-card-top {
+                flex-direction: column;
+            }
+
+            .quest-reward {
+                text-align: left;
+            }
+
+            .quest-tabs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .quest-tab {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page quests-page">
+
+    <div class="dashboard-content">
+
+        <header class="dashboard-topbar">
+            <div>
+                <h2>Quests</h2>
+                <p>Complete challenges and earn rewards</p>
+            </div>
+
+            <div class="topbar-account">
+                <a href="index.html" class="back-dashboard">Dashboard</a>
+                <span id="studentName">Loading...</span>
+                <button id="logoutButton">Log Out</button>
+            </div>
+        </header>
+
+        <main class="quest-main">
+
+            <section class="quest-intro">
+                <p class="quest-label">STUDENTHUB REWARDS</p>
+                <h1>Take on a <span>quest.</span></h1>
+                <p>
+                    Complete challenges across StudentHub, earn XP,
+                    unlock badges and build your progress.
+                </p>
+            </section>
+
+            <section class="quest-summary">
+                <div class="summary-item">
+                    <strong id="activeQuestCount">0</strong>
+                    <span>Available quests</span>
+                </div>
+
+                <div class="summary-item">
+                    <strong id="completedQuestCount">0</strong>
+                    <span>Completed quests</span>
+                </div>
+
+                <div class="summary-item">
+                    <strong id="earnedQuestXP">0</strong>
+                    <span>XP earned from quests</span>
+                </div>
+            </section>
+
+            <div class="quest-tabs" role="tablist" aria-label="Quest categories">
+                <button class="quest-tab active" data-category="daily" role="tab" aria-selected="true">Daily</button>
+                <button class="quest-tab" data-category="weekly" role="tab" aria-selected="false">Weekly</button>
+                <button class="quest-tab" data-category="monthly" role="tab" aria-selected="false">Monthly</button>
+                <button class="quest-tab" data-category="special" role="tab" aria-selected="false">Special</button>
+            </div>
+
+            <section id="questList" class="quest-list" aria-live="polite">
+                <div class="quest-loading">Loading your quests...</div>
+            </section>
+
+            <p class="quest-refresh-note">
+                Quest progress updates automatically when new activity is detected.
+            </p>
+
+        </main>
+
+        <footer class="dashboard-footer" style="padding:20px 4%;">
+            <p>© StudentHub. Made for students.</p>
+            <p>Learn. Connect. Achieve.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        window.studentHubClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const client = window.studentHubClient;
+        const questList = document.getElementById("questList");
+
+        const state = {
+            userId: null,
+            quests: new Map(),
+            activeCategory: "daily",
+            channel: null,
+            refreshRunning: false,
+            refreshAgain: false
+        };
+
+        const categories = ["daily", "weekly", "monthly", "special"];
+
+        function safeNumber(value) {
+            return Math.max(0, Number(value) || 0);
+        }
+
+        function makeElement(tag, className, text) {
+            const element = document.createElement(tag);
+
+            if (className) {
+                element.className = className;
+            }
+
+            if (text !== undefined) {
+                element.textContent = text;
+            }
+
+            return element;
+        }
+
+        function createQuestCard(quest) {
+            const card = makeElement("article", "quest-card");
+            card.dataset.questId = quest.quest_id;
+            card.dataset.category = quest.category;
+
+            const top = makeElement("div", "quest-card-top");
+
+            const titleArea = makeElement("div", "quest-title-area");
+            const title = makeElement("h3", "quest-title");
+            const description = makeElement("p", "quest-description");
+            const tags = makeElement("div", "quest-tags");
+
+            const categoryTag = makeElement("span", "quest-tag category-tag");
+            const rarityTag = makeElement("span", "quest-tag rarity-tag");
+
+            tags.append(categoryTag, rarityTag);
+            titleArea.append(title, description, tags);
+
+            const reward = makeElement("div", "quest-reward");
+            const xp = makeElement("strong", "quest-xp");
+            const rewardLabel = makeElement("small", "", "XP reward");
+            reward.append(xp, rewardLabel);
+
+            top.append(titleArea, reward);
+
+            const progressArea = makeElement("div", "quest-progress-area");
+            const progressHeading = makeElement("div", "quest-progress-heading");
+            const progressLabel = makeElement("span", "", "Progress");
+            const progressCount = makeElement("span", "quest-progress-count");
+
+            progressHeading.append(progressLabel, progressCount);
+
+            const track = makeElement("div", "quest-progress-track");
+            track.setAttribute("role", "progressbar");
+            track.setAttribute("aria-valuemin", "0");
+
+            const fill = makeElement("div", "quest-progress-fill");
+            track.append(fill);
+
+            progressArea.append(progressHeading, track);
+
+            const bottom = makeElement("div", "quest-card-bottom");
+            const badge = makeElement("span", "quest-badge-reward");
+            const status = makeElement("span", "quest-status");
+
+            bottom.append(badge, status);
+            card.append(top, progressArea, bottom);
+
+            card._elements = {
+                title,
+                description,
+                categoryTag,
+                rarityTag,
+                xp,
+                progressCount,
+                track,
+                fill,
+                badge,
+                status
+            };
+
+            return card;
+        }
+
+        function updateQuestCard(card, quest) {
+            const elements = card._elements;
+
+            const target = Math.max(1, safeNumber(quest.objective_target));
+            const progress = Math.min(
+                target,
+                safeNumber(quest.progress_count)
+            );
+
+            const completed = Boolean(quest.completed);
+            const percentage = Math.min(100, (progress / target) * 100);
+
+            card.classList.toggle("completed", completed);
+            card.dataset.category = quest.category;
+
+            elements.title.textContent = quest.title || "Quest";
+            elements.description.textContent = quest.description || "";
+
+            elements.categoryTag.textContent = quest.category || "Quest";
+            elements.rarityTag.textContent = quest.rarity || "Common";
+
+            elements.rarityTag.className =
+                "quest-tag rarity-tag rarity-" +
+                String(quest.rarity || "common").toLowerCase();
+
+            elements.xp.textContent =
+                safeNumber(quest.xp_reward) + " XP";
+
+            elements.progressCount.textContent =
+                progress + " / " + target;
+
+            elements.fill.style.width = percentage + "%";
+
+            elements.track.setAttribute("aria-valuemax", String(target));
+            elements.track.setAttribute("aria-valuenow", String(progress));
+            elements.track.setAttribute(
+                "aria-label",
+                "Quest progress: " + progress + " of " + target
+            );
+
+            elements.badge.textContent = quest.badge_reward_name
+                ? "Badge reward: " + quest.badge_reward_name
+                : "XP reward only";
+
+            elements.status.textContent = completed
+                ? "✓ Completed"
+                : "In progress";
+
+            card.hidden = quest.category !== state.activeCategory;
+        }
+
+        function updateSummary() {
+            const quests = Array.from(state.quests.values());
+
+            const visibleQuests = quests.filter(quest =>
+                !quest.is_secret || quest.completed
+            );
+
+            const completed = visibleQuests.filter(quest =>
+                Boolean(quest.completed)
+            );
+
+            const earnedXP = completed.reduce((total, quest) => {
+                return total + safeNumber(quest.xp_reward);
+            }, 0);
+
+            document.getElementById("activeQuestCount").textContent =
+                visibleQuests.length;
+
+            document.getElementById("completedQuestCount").textContent =
+                completed.length;
+
+            document.getElementById("earnedQuestXP").textContent =
+                earnedXP.toLocaleString();
+        }
+
+        function updateEmptyState() {
+            const visible = Array.from(state.quests.values()).filter(
+                quest => quest.category === state.activeCategory
+            );
+
+            let empty = document.getElementById("questEmptyState");
+
+            if (visible.length === 0) {
+                if (!empty) {
+                    empty = makeElement(
+                        "div",
+                        "quest-empty",
+                        "No quests are available in this category right now."
+                    );
+
+                    empty.id = "questEmptyState";
+                    questList.append(empty);
+                }
+            } else if (empty) {
+                empty.remove();
+            }
+        }
+
+        function reconcileQuests(rows) {
+            const received = new Set();
+
+            for (const quest of rows || []) {
+                if (!quest.quest_id || !categories.includes(quest.category)) {
+                    continue;
+                }
+
+                received.add(quest.quest_id);
+
+                let card = questList.querySelector(
+                    '[data-quest-id="' + CSS.escape(quest.quest_id) + '"]'
+                );
+
+                if (!card) {
+                    card = createQuestCard(quest);
+                    questList.append(card);
+                }
+
+                state.quests.set(quest.quest_id, quest);
+                updateQuestCard(card, quest);
+            }
+
+            for (const [id] of state.quests) {
+                if (!received.has(id)) {
+                    state.quests.delete(id);
+
+                    const oldCard = questList.querySelector(
+                        '[data-quest-id="' + CSS.escape(id) + '"]'
+                    );
+
+                    if (oldCard) {
+                        oldCard.remove();
+                    }
+                }
+            }
+
+            updateSummary();
+            updateEmptyState();
+        }
+
+        function setActiveCategory(category) {
+            if (!categories.includes(category)) return;
+
+            state.activeCategory = category;
+
+            document.querySelectorAll(".quest-tab").forEach(button => {
+                const active = button.dataset.category === category;
+
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-selected", String(active));
+            });
+
+            questList.querySelectorAll(".quest-card").forEach(card => {
+                card.hidden = card.dataset.category !== category;
+            });
+
+            updateEmptyState();
+        }
+
+        async function refreshQuests() {
+            if (state.refreshRunning) {
+                state.refreshAgain = true;
+                return;
+            }
+
+            state.refreshRunning = true;
+
+            try {
+                do {
+                    state.refreshAgain = false;
+
+                    const { data, error } = await client.rpc(
+                        "get_student_quests"
+                    );
+
+                    if (error) throw error;
+
+                    reconcileQuests(data || []);
+
+                } while (state.refreshAgain);
+
+            } catch (error) {
+                console.error("Quest refresh failed:", error);
+
+                if (state.quests.size === 0) {
+                    questList.replaceChildren(
+                        makeElement(
+                            "div",
+                            "quest-error",
+                            "Your quests could not be loaded. Please try again."
+                        )
+                    );
+                }
+            } finally {
+                state.refreshRunning = false;
+            }
+        }
+
+        function listenForQuestUpdates() {
+            if (state.channel || !state.userId) return;
+
+            state.channel = client
+                .channel("student-quest-progress-" + state.userId)
+                .on(
+                    "postgres_changes",
+                    {
+                        event: "*",
+                        schema: "public",
+                        table: "quest_progress",
+                        filter: "user_id=eq." + state.userId
+                    },
+                    () => refreshQuests()
+                )
+                .on(
+                    "postgres_changes",
+                    {
+                        event: "*",
+                        schema: "public",
+                        table: "quest_completions",
+                        filter: "user_id=eq." + state.userId
+                    },
+                    () => refreshQuests()
+                )
+                .subscribe(status => {
+                    if (
+                        status === "CHANNEL_ERROR" ||
+                        status === "TIMED_OUT"
+                    ) {
+                        console.warn(
+                            "Quest live updates are unavailable. " +
+                            "The page will refresh its data when reopened."
+                        );
+                    }
+                });
+        }
+
+        async function loadStudent() {
+            const {
+                data: { user },
+                error
+            } = await client.auth.getUser();
+
+            if (error || !user) {
+                window.location.href = "auth.html";
+                return;
+            }
+
+            state.userId = user.id;
+
+            const username = user.user_metadata?.username;
+
+            document.getElementById("studentName").textContent =
+                username ? "Welcome, " + username : "Welcome, Student";
+
+            await refreshQuests();
+            listenForQuestUpdates();
+        }
+
+        document.querySelectorAll(".quest-tab").forEach(button => {
+            button.addEventListener("click", () => {
+                setActiveCategory(button.dataset.category);
+            });
+        });
+
+        document.getElementById("logoutButton")
+            .addEventListener("click", async () => {
+                const { error } = await client.auth.signOut();
+
+                if (error) {
+                    alert("Could not log out. Please try again.");
+                    return;
+                }
+
+                window.location.href = "auth.html";
+            });
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && state.userId) {
+                refreshQuests();
+            }
+        });
+
+        window.addEventListener("focus", () => {
+            if (state.userId) {
+                refreshQuests();
+            }
+        });
+
+        window.addEventListener("beforeunload", () => {
+            if (state.channel) {
+                client.removeChannel(state.channel);
+            }
+        });
+
+        loadStudent().catch(error => {
+            console.error("Quest page startup failed:", error);
+
+            questList.replaceChildren(
+                makeElement(
+                    "div",
+                    "quest-error",
+                    "Something went wrong while opening your quests."
+                )
+            );
+        });
+    </script>
+
+</body>
+</html>

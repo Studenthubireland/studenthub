@@ -1,6 +1,3 @@
-**Part 1 of 2 — continued**
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -308,6 +305,24 @@
         animation-duration:.01ms!important;
     }
 }
+
+/* HOMEPAGE ANNOUNCEMENT EDITOR */
+.announcement-form {max-width:760px;display:grid;gap:17px;margin-top:18px;}
+.announcement-field {display:grid;gap:8px;}
+.announcement-field label {font-weight:650;color:var(--admin-text);}
+.announcement-field input:not([type="file"]),.announcement-field textarea,.announcement-field select {
+    width:100%;box-sizing:border-box;background:#0b171d;color:var(--admin-text);
+    border:1px solid rgba(54,201,176,.25);border-radius:8px;padding:12px 13px;
+    font:inherit;min-width:0;
+}
+.announcement-field textarea {resize:vertical;min-height:120px;}
+.announcement-field input[type="file"] {width:100%;box-sizing:border-box;color:var(--admin-muted);padding:10px 0;}
+.announcement-field small {color:var(--admin-muted);}
+.announcement-preview-wrap {margin-top:8px;max-width:560px;}
+.announcement-preview {display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid var(--admin-border);}
+.announcement-form-actions {display:flex;gap:10px;flex-wrap:wrap;}
+#announcementStatus {min-height:1.4em;color:var(--admin-mint);overflow-wrap:anywhere;}
+
 </style>
 </head>
 
@@ -383,11 +398,43 @@
 
 <div class="tab-content" id="announcementTab" hidden>
     <section class="panel" id="announcementPanel" hidden>
-        <h2>Create Announcement</h2>
-        <p class="muted">Announcements are automatically pinned in General.</p>
-        <textarea id="announcementContent" maxlength="2000" placeholder="Write your announcement..."></textarea>
-        <button id="postAnnouncement">Post Announcement</button>
-        <p id="announcementStatus"></p>
+        <h2>Create Homepage Announcement</h2>
+        <p class="muted">Publish a text announcement or an image/poster. Published announcements appear in the homepage carousel.</p>
+
+        <form id="announcementForm" class="announcement-form" novalidate>
+            <div class="announcement-field">
+                <label for="announcementTitle">Announcement title</label>
+                <input id="announcementTitle" type="text" maxlength="100" placeholder="Enter a title" required>
+            </div>
+
+            <div class="announcement-field">
+                <label for="announcementType">Announcement type</label>
+                <select id="announcementType">
+                    <option value="text">Text announcement</option>
+                    <option value="image">Image / poster</option>
+                </select>
+            </div>
+
+            <div class="announcement-field" id="announcementTextField">
+                <label for="announcementText">Message</label>
+                <textarea id="announcementText" maxlength="2000" rows="5" placeholder="Write your announcement..."></textarea>
+            </div>
+
+            <div class="announcement-field" id="announcementImageField" hidden>
+                <label for="announcementImageFile">Upload image / poster</label>
+                <input id="announcementImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WebP. Maximum file size: 8 MB.</small>
+                <div class="announcement-preview-wrap" id="announcementPreviewWrap" hidden>
+                    <img id="announcementPreview" class="announcement-preview" alt="Announcement image preview">
+                </div>
+            </div>
+
+            <div class="announcement-form-actions">
+                <button type="submit" id="announcementSubmit">Publish Announcement</button>
+                <button type="reset" class="secondary" id="announcementCancel">Clear</button>
+            </div>
+            <p id="announcementStatus" role="status" aria-live="polite"></p>
+        </form>
     </section>
 </div>
 
@@ -2374,42 +2421,136 @@ byId("refreshSupportTickets").onclick=()=>{
 if(["owner","admin","helper"].includes(currentRole))loadSupportTickets();
 };
 
-/* ANNOUNCEMENTS */
-byId("postAnnouncement").onclick=async()=>{
-if(!["owner","admin"].includes(currentRole))return;
+/* HOMEPAGE ANNOUNCEMENTS */
+let announcementPreviewUrl=null;
+const announcementForm=byId("announcementForm");
+const announcementType=byId("announcementType");
+const announcementImageFile=byId("announcementImageFile");
+const announcementPreview=byId("announcementPreview");
+const announcementStatus=byId("announcementStatus");
 
-if(currentRole==="admin"){
-const {data,error}=await client.rpc("get_my_admin_permissions");
-if(error)return;
-
-const p=Array.isArray(data)?data[0]:data;
-if(!p?.manage_announcements)return;
+function setAnnouncementStatus(message,isError=false){
+    announcementStatus.textContent=message;
+    announcementStatus.style.color=isError?"var(--admin-danger)":"var(--admin-mint)";
 }
 
-const input=byId("announcementContent");
-const status=byId("announcementStatus");
-const content=input.value.trim();
-
-if(!content){
-status.textContent="Write an announcement first.";
-return;
+function updateAnnouncementType(){
+    const isImage=announcementType.value==="image";
+    byId("announcementTextField").hidden=isImage;
+    byId("announcementImageField").hidden=!isImage;
+    byId("announcementText").required=!isImage;
+    announcementImageFile.required=isImage;
 }
 
-const button=byId("postAnnouncement");
-button.disabled=true;
-
-const {error}=await client.rpc("create_general_announcement",{p_content:content});
-
-button.disabled=false;
-
-if(error){
-status.textContent="Error: "+error.message;
-return;
+function clearAnnouncementPreview(){
+    if(announcementPreviewUrl){URL.revokeObjectURL(announcementPreviewUrl);announcementPreviewUrl=null;}
+    announcementPreview.removeAttribute("src");
+    byId("announcementPreviewWrap").hidden=true;
 }
 
-input.value="";
-status.textContent="Announcement posted and pinned!";
-};
+announcementType.addEventListener("change",updateAnnouncementType);
+announcementImageFile.addEventListener("change",()=>{
+    clearAnnouncementPreview();
+    const file=announcementImageFile.files?.[0];
+    if(!file)return;
+    const allowed=["image/jpeg","image/png","image/webp"];
+    if(!allowed.includes(file.type)){
+        announcementImageFile.value="";
+        setAnnouncementStatus("Choose a JPG, PNG or WebP image.",true);
+        return;
+    }
+    if(file.size>8*1024*1024){
+        announcementImageFile.value="";
+        setAnnouncementStatus("The image must be 8 MB or smaller.",true);
+        return;
+    }
+    announcementPreviewUrl=URL.createObjectURL(file);
+    announcementPreview.src=announcementPreviewUrl;
+    byId("announcementPreviewWrap").hidden=false;
+    setAnnouncementStatus("");
+});
+
+announcementForm.addEventListener("reset",()=>{
+    clearAnnouncementPreview();
+    setAnnouncementStatus("");
+    setTimeout(updateAnnouncementType,0);
+});
+
+async function userCanManageHomepageAnnouncements(){
+    if(!currentUser||!currentRole)return false;
+    if(currentRole==="owner")return true;
+    if(currentRole!=="admin")return false;
+    const {data,error}=await client.rpc("get_my_admin_permissions");
+    if(error){setAnnouncementStatus("Could not verify announcement permissions: "+error.message,true);return false;}
+    const permissions=Array.isArray(data)?data[0]:data;
+    return permissions?.manage_announcements===true;
+}
+
+announcementForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!await userCanManageHomepageAnnouncements()){
+        setAnnouncementStatus("You do not have permission to publish homepage announcements.",true);
+        return;
+    }
+
+    const title=byId("announcementTitle").value.trim();
+    const type=announcementType.value;
+    const content=byId("announcementText").value.trim();
+    const file=announcementImageFile.files?.[0]||null;
+
+    if(title.length<1||title.length>100){
+        setAnnouncementStatus("Enter a title between 1 and 100 characters.",true);return;
+    }
+    if(type==="text"&&(!content||content.length>2000)){
+        setAnnouncementStatus("Enter a message between 1 and 2000 characters.",true);return;
+    }
+    if(type==="image"){
+        if(!file){setAnnouncementStatus("Choose an image or poster to upload.",true);return;}
+        if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+            setAnnouncementStatus("Choose a JPG, PNG or WebP image.",true);return;
+        }
+        if(file.size>8*1024*1024){setAnnouncementStatus("The image must be 8 MB or smaller.",true);return;}
+    }
+
+    const submit=byId("announcementSubmit");
+    submit.disabled=true;
+    setAnnouncementStatus("Publishing announcement...");
+    let imagePath=null;
+
+    try{
+        if(type==="image"){
+            const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+            const safeName=(globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`)+"."+extension;
+            const upload=await client.storage.from("homepage-announcements").upload(safeName,file,{
+                cacheControl:"3600",upsert:false,contentType:file.type
+            });
+            if(upload.error)throw upload.error;
+            imagePath=upload.data.path;
+        }
+
+        const {error}=await client.from("homepage_announcements").insert({
+            title,
+            content:type==="text"?content:"",
+            announcement_type:type,
+            image_path:imagePath,
+            author_id:currentUser.id
+        });
+        if(error){
+            if(imagePath)await client.storage.from("homepage-announcements").remove([imagePath]);
+            throw error;
+        }
+
+        announcementForm.reset();
+        setAnnouncementStatus("Announcement published! It will now appear on the homepage carousel.");
+    }catch(error){
+        console.error("Homepage announcement publish error:",error);
+        setAnnouncementStatus("Could not publish announcement: "+(error.message||"Unknown error"),true);
+    }finally{
+        submit.disabled=false;
+    }
+});
+
+updateAnnouncementType();
 
 /* ADMIN / OWNER REPORTS */
 async function loadReports(){

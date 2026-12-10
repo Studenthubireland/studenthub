@@ -1,13 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#090D13">
     <meta name="description" content="StudentHub - Your student space.">
-
     <title>StudentHub | Dashboard</title>
 
     <link rel="stylesheet" href="style.css">
@@ -17,492 +14,451 @@
     <script src="supabase.js"></script>
 
     <style>
-        /* DASHBOARD ICONS */
-
-        .menu-icon,
-        .card-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+        .menu-icon,.card-icon {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            flex-shrink:0;
         }
 
         .menu-icon {
-            width: 22px;
-            height: 22px;
-            flex: 0 0 22px;
-            color: #9299A5;
+            width:22px;height:22px;flex:0 0 22px;color:#9299A5;
         }
 
-        .menu-icon svg {
-            width: 20px;
-            height: 20px;
-        }
+        .menu-icon svg {width:20px;height:20px;}
 
         .card-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            margin-bottom: 20px;
-            background: linear-gradient(
-                135deg,
-                rgba(54, 201, 176, 0.14),
-                rgba(73, 48, 120, 0.25)
-            );
-            border: 1px solid rgba(54, 201, 176, 0.18);
-            color: #9299A5;
+            width:48px;height:48px;border-radius:14px;margin-bottom:20px;
+            background:linear-gradient(135deg,rgba(54,201,176,.14),rgba(73,48,120,.25));
+            border:1px solid rgba(54,201,176,.18);color:#9299A5;
         }
 
-        .card-icon svg {
-            width: 25px;
-            height: 25px;
+        .card-icon svg {width:25px;height:25px;}
+
+        .menu-icon svg,.card-icon svg {
+            fill:none;stroke:currentColor;stroke-width:1.8;
+            stroke-linecap:round;stroke-linejoin:round;
         }
 
-        .menu-icon svg,
-        .card-icon svg {
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .sidebar-nav a:hover .menu-icon {
-            color: #36C9B0;
-        }
-
-        .sidebar-nav a.active .menu-icon {
-            color: #36C9B0;
-        }
+        .sidebar-nav a:hover .menu-icon,
+        .sidebar-nav a.active .menu-icon {color:#36C9B0;}
 
         .sidebar-brand h2 {
-            background: linear-gradient(
-                110deg,
-                #FFFFFF,
-                #36C9B0,
-                #9873D5
-            );
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
+            background:linear-gradient(110deg,#FFF,#36C9B0,#9873D5);
+            background-clip:text;-webkit-background-clip:text;color:transparent;
         }
-
-        /* SIDEBAR ALIGNMENT */
 
         .dashboard-sidebar {
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            box-sizing: border-box;
+            display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
         }
 
-        .sidebar-brand {
-            width: 100%;
-            box-sizing: border-box;
-        }
+        .sidebar-brand {width:100%;box-sizing:border-box;}
 
         .sidebar-nav {
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            width: 100%;
-            box-sizing: border-box;
-            gap: 5px;
+            display:flex;flex-direction:column;align-items:stretch;
+            width:100%;box-sizing:border-box;gap:5px;
         }
 
         .sidebar-nav .nav-heading {
-            width: 100%;
-            box-sizing: border-box;
-            margin: 20px 0 7px;
-            padding: 0 14px;
-            font-weight: 750;
-            line-height: 1.4;
+            width:100%;box-sizing:border-box;margin:20px 0 7px;
+            padding:0 14px;font-weight:750;line-height:1.4;
         }
 
         .sidebar-nav a {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 12px;
-            width: 100%;
-            min-width: 0;
-            min-height: 45px;
-            box-sizing: border-box;
-            padding: 10px 14px;
-            margin: 0;
-            text-align: left;
-            line-height: 1.3;
+            display:flex;align-items:center;justify-content:flex-start;gap:12px;
+            width:100%;min-width:0;min-height:45px;box-sizing:border-box;
+            padding:10px 14px;margin:0;text-align:left;line-height:1.3;
         }
 
-        .sidebar-nav a > span:first-child {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 22px;
-            width: 22px;
-            height: 22px;
+        .sidebar-nav a>span:first-child {
+            display:inline-flex;align-items:center;justify-content:center;
+            flex:0 0 22px;width:22px;height:22px;
         }
 
-        .sidebar-nav a.active {
-            color: #36C9B0;
-        }
+        .sidebar-nav a.active {color:#36C9B0;}
+        .sidebar-nav a .menu-icon {flex:0 0 22px;}
+        .sidebar-bottom {margin-top:auto;width:100%;box-sizing:border-box;}
 
-        .sidebar-nav a .menu-icon {
-            flex: 0 0 22px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        /* QUESTS ICON COLOUR */
-
-        .quests-menu-link .menu-icon {
-            color: #9299A5;
-            transition: color 0.2s ease;
-        }
-
+        .quests-menu-link .menu-icon {color:#9299A5;transition:color .2s ease;}
         .quests-menu-link:hover .menu-icon,
-        .quests-menu-link.active .menu-icon {
-            color: #36C9B0;
-        }
+        .quests-menu-link.active .menu-icon {color:#36C9B0;}
 
-        .dashboard-card[href="quests.html"] .card-icon {
-            color: #9299A5;
-        }
-
-        .dashboard-card[href="quests.html"]:hover .card-icon {
-            color: #9299A5;
-        }
-
-        /* STAFF DASHBOARD BUTTON */
+        .dashboard-card[href="quests.html"] .card-icon,
+        .dashboard-card[href="quests.html"]:hover .card-icon {color:#9299A5;}
 
         #staffDashboardLink {
-            display: none;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 12px;
-            min-width: 0;
-            width: 100%;
-            padding-right: 14px;
+            display:none;align-items:center;justify-content:flex-start;gap:12px;
+            min-width:0;width:100%;padding-right:14px;
         }
 
         #staffDashboardIcon {
-            width: 22px;
-            height: 22px;
-            flex: 0 0 22px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            width:22px;height:22px;flex:0 0 22px;
+            display:inline-flex;align-items:center;justify-content:center;
         }
 
         #staffDashboardIcon svg {
-            width: 20px;
-            height: 20px;
-            display: block;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+            width:20px;height:20px;display:block;fill:none;stroke:currentColor;
+            stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
         }
 
         #staffDashboardIcon .staff-rank-symbol {
-            font-family: Georgia, serif;
-            font-size: 25px;
-            line-height: 1;
-            display: block;
+            font-family:Georgia,serif;font-size:25px;line-height:1;display:block;
         }
 
         #staffDashboardText {
-            display: block;
-            flex: 1 1 auto;
-            min-width: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            line-height: 1.3;
-            font-size: 0.88rem;
-            font-weight: 650;
+            display:block;flex:1 1 auto;min-width:0;white-space:nowrap;
+            overflow:hidden;text-overflow:ellipsis;line-height:1.3;
+            font-size:.88rem;font-weight:650;
         }
 
         /* STUDENTHUB LOGO */
 
         .welcome-decoration {
-            width: 126px;
-            height: 126px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 32px;
-            background: linear-gradient(
-                145deg,
-                rgba(54, 201, 176, 0.16),
-                rgba(73, 48, 120, 0.34)
-            );
-            border: 1px solid rgba(120, 220, 207, 0.28);
-            box-shadow:
-                0 0 28px rgba(54, 201, 176, 0.12),
-                inset 0 0 24px rgba(255, 255, 255, 0.035);
+            width:126px;height:126px;display:flex;align-items:center;
+            justify-content:center;border-radius:32px;
+            background:linear-gradient(145deg,rgba(54,201,176,.16),rgba(73,48,120,.34));
+            border:1px solid rgba(120,220,207,.28);
+            box-shadow:0 0 28px rgba(54,201,176,.12),inset 0 0 24px rgba(255,255,255,.035);
+            position:relative;
         }
 
         .welcome-decoration svg {
-            width: 76px;
-            height: 76px;
-            display: block;
-            filter: drop-shadow(0 0 12px rgba(54, 201, 176, 0.28));
-        }
-
-        .dashboard-card {
-            min-height: 215px;
-        }
-
-        .dashboard-card:hover .card-icon {
-            background: rgba(54, 201, 176, 0.2);
-            box-shadow: 0 0 22px rgba(54, 201, 176, 0.15);
-        }
-
-        .dashboard-card[href="quests.html"]:hover .card-icon {
-            color: #9299A5;
-        }
-
-        .dashboard-welcome {
-            isolation: isolate;
-        }
-
-        .dashboard-welcome::after {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            width: 340px;
-            height: 340px;
-            right: 3%;
-            top: -150px;
-            border-radius: 50%;
-            background: radial-gradient(
-                circle,
-                rgba(54, 201, 176, 0.12),
-                rgba(73, 48, 120, 0.08) 45%,
-                transparent 70%
-            );
-            pointer-events: none;
-        }
-
-        .welcome-decoration {
-            position: relative;
+            width:91px;height:91px;display:block;
+            overflow:visible;
+            filter:drop-shadow(0 0 12px rgba(54,201,176,.25));
         }
 
         .welcome-decoration::before {
-            content: "";
-            position: absolute;
-            inset: -12px;
-            border: 1px solid rgba(54, 201, 176, 0.15);
-            border-radius: 40px;
-            transform: rotate(-12deg);
+            content:"";position:absolute;inset:-12px;
+            border:1px solid rgba(54,201,176,.15);
+            border-radius:40px;transform:rotate(-12deg);
         }
 
-        .dashboard-topbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
+        .dashboard-card {min-height:215px;}
+
+        .dashboard-card:hover .card-icon {
+            background:rgba(54,201,176,.2);
+            box-shadow:0 0 22px rgba(54,201,176,.15);
         }
 
-        .topbar-account {
-            flex-wrap: wrap;
+        .dashboard-card[href="quests.html"]:hover .card-icon {color:#9299A5;}
+
+        .dashboard-welcome {isolation:isolate;}
+
+        .dashboard-welcome::after {
+            content:"";position:absolute;z-index:-1;width:340px;height:340px;
+            right:3%;top:-150px;border-radius:50%;
+            background:radial-gradient(circle,rgba(54,201,176,.12),rgba(73,48,120,.08) 45%,transparent 70%);
+            pointer-events:none;
         }
 
-        .topbar-account #studentName {
-            color: #C4D0D3;
-        }
+        .dashboard-topbar {position:sticky;top:0;z-index:20;}
+        .topbar-account {flex-wrap:wrap;}
+        .topbar-account #studentName {color:#C4D0D3;}
 
         .dashboard-footer {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
+            display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
         }
 
         /* XP AND LEVEL */
 
-        .progress-section {
-            margin: 30px 0;
-        }
+        .progress-section {margin:30px 0;}
 
         .progress-content {
-            padding: 25px 0;
-            border-top: 1px solid rgba(255,255,255,0.09);
-            border-bottom: 1px solid rgba(255,255,255,0.09);
+            padding:25px 0;border-top:1px solid rgba(255,255,255,.09);
+            border-bottom:1px solid rgba(255,255,255,.09);
         }
 
         .progress-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 22px;
+            display:flex;align-items:center;justify-content:space-between;
+            gap:20px;flex-wrap:wrap;margin-bottom:22px;
         }
 
-        .progress-level {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .progress-level {display:flex;align-items:center;gap:16px;}
 
         .level-icon {
-            width: 58px;
-            height: 58px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 17px;
-            background: linear-gradient(
-                145deg,
-                rgba(54, 201, 176, 0.18),
-                rgba(73, 48, 120, 0.28)
-            );
-            border: 1px solid rgba(54, 201, 176, 0.22);
-            color: #36C9B0;
-            font-size: 25px;
-            font-weight: 800;
+            width:58px;height:58px;display:flex;align-items:center;
+            justify-content:center;border-radius:17px;
+            background:linear-gradient(145deg,rgba(54,201,176,.18),rgba(73,48,120,.28));
+            border:1px solid rgba(54,201,176,.22);color:#36C9B0;
+            font-size:25px;font-weight:800;
         }
 
-        .level-details p {
-            margin: 0 0 5px;
-            color: #9BAEB0;
-            font-size: 0.85rem;
-        }
-
-        .level-details h2 {
-            margin: 0;
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-
-        .xp-total {
-            text-align: right;
-        }
-
-        .xp-total strong {
-            display: block;
-            color: #36C9B0;
-            font-size: 1.5rem;
-            font-weight: 800;
-        }
-
-        .xp-total span {
-            color: #9BAEB0;
-            font-size: 0.82rem;
-        }
+        .level-details p {margin:0 0 5px;color:#9BAEB0;font-size:.85rem;}
+        .level-details h2 {margin:0;font-size:1.65rem;font-weight:800;color:#FFF;}
+        .xp-total {text-align:right;}
+        .xp-total strong {display:block;color:#36C9B0;font-size:1.5rem;font-weight:800;}
+        .xp-total span {color:#9BAEB0;font-size:.82rem;}
 
         .xp-bar-heading {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 10px;
-            color: #B8C6C8;
-            font-size: 0.85rem;
+            display:flex;justify-content:space-between;gap:12px;
+            margin-bottom:10px;color:#B8C6C8;font-size:.85rem;
         }
 
         .xp-bar-track {
-            height: 10px;
-            width: 100%;
-            overflow: hidden;
-            border-radius: 20px;
-            background: rgba(255,255,255,0.09);
+            height:10px;width:100%;overflow:hidden;border-radius:20px;
+            background:rgba(255,255,255,.09);
         }
 
         .xp-bar-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: inherit;
-            background: linear-gradient(
-                90deg,
-                #36C9B0,
-                #9873D5
-            );
-            box-shadow: 0 0 12px rgba(54,201,176,0.25);
-            transition: width 0.6s ease;
+            height:100%;width:0%;border-radius:inherit;
+            background:linear-gradient(90deg,#36C9B0,#9873D5);
+            box-shadow:0 0 12px rgba(54,201,176,.25);
+            transition:width .6s ease;
         }
 
-        .xp-next-level {
-            margin: 10px 0 0;
-            color: #84999B;
-            font-size: 0.8rem;
+        .xp-next-level {margin:10px 0 0;color:#84999B;font-size:.8rem;}
+        .progress-error {color:#C4D0D3;font-size:.9rem;}
+
+        /* HOMEPAGE ANNOUNCEMENTS */
+
+        .announcements-section {margin:38px 0 45px;}
+
+        .announcements-heading {
+            display:flex;align-items:center;justify-content:space-between;
+            gap:15px;flex-wrap:wrap;margin-bottom:18px;
         }
 
-        .progress-error {
-            color: #C4D0D3;
-            font-size: 0.9rem;
+        .announcements-heading h2 {
+            margin:0 0 5px;color:#FFF;font-size:1.5rem;
         }
 
-        @media (max-width: 700px) {
-            .dashboard-topbar {
-                position: relative;
-            }
-
-            .dashboard-welcome::after {
-                right: -100px;
-            }
-
-            .dashboard-footer {
-                justify-content: center;
-                text-align: center;
-            }
+        .announcements-heading p {
+            margin:0;color:#9299A5;font-size:.9rem;
         }
 
-        @media (max-width: 450px) {
-            .progress-top {
-                align-items: flex-start;
-            }
-
-            .progress-level {
-                gap: 11px;
-            }
-
-            .level-icon {
-                width: 48px;
-                height: 48px;
-                font-size: 21px;
-            }
-
-            .level-details h2 {
-                font-size: 1.35rem;
-            }
-
-            .xp-total strong {
-                font-size: 1.25rem;
-            }
+        .announcement-manage-button,
+        .announcement-submit-button {
+            border:1px solid rgba(54,201,176,.35);
+            background:rgba(54,201,176,.12);color:#36C9B0;
+            padding:11px 16px;border-radius:10px;font-weight:700;
+            cursor:pointer;transition:.2s ease;
         }
 
-        @media (max-width: 380px) {
-            #staffDashboardText {
-                font-size: 0.82rem;
-            }
+        .announcement-manage-button:hover,
+        .announcement-submit-button:hover {
+            background:rgba(54,201,176,.22);
+            box-shadow:0 0 18px rgba(54,201,176,.12);
+        }
 
-            #staffDashboardLink {
-                gap: 8px;
-            }
+        .announcement-panel {
+            position:relative;overflow:hidden;min-height:230px;
+            border:1px solid rgba(255,255,255,.1);
+            border-radius:18px;
+            background:linear-gradient(135deg,rgba(20,29,39,.98),rgba(17,19,32,.98));
+            box-shadow:0 12px 35px rgba(0,0,0,.15);
+        }
+
+        .announcement-content {padding:28px 30px 24px;}
+
+        .announcement-topline {
+            display:flex;align-items:center;justify-content:space-between;
+            gap:12px;flex-wrap:wrap;margin-bottom:18px;
+        }
+
+        .announcement-tag {
+            display:inline-flex;align-items:center;gap:7px;
+            color:#36C9B0;font-size:.72rem;font-weight:800;
+            letter-spacing:1.2px;text-transform:uppercase;
+        }
+
+        .announcement-date {color:#819092;font-size:.78rem;}
+
+        .announcement-title {
+            margin:0 0 12px;color:#FFF;font-size:1.55rem;
+            line-height:1.3;overflow-wrap:anywhere;
+        }
+
+        .announcement-text {
+            margin:0;color:#B8C6C8;line-height:1.75;
+            white-space:pre-wrap;overflow-wrap:anywhere;
+        }
+
+        .announcement-image {
+            display:block;width:100%;max-height:520px;
+            object-fit:contain;background:#080B10;
+        }
+
+        .announcement-image-caption {
+            padding:20px 30px 24px;
+        }
+
+        .announcement-image-caption .announcement-title {font-size:1.3rem;}
+
+        .announcement-controls {
+            display:flex;align-items:center;justify-content:space-between;
+            gap:15px;padding:15px 20px;
+            border-top:1px solid rgba(255,255,255,.07);
+        }
+
+        .announcement-arrows {display:flex;gap:8px;}
+
+        .announcement-arrow {
+            width:38px;height:38px;border-radius:10px;
+            border:1px solid rgba(255,255,255,.12);
+            background:rgba(255,255,255,.04);color:#D8E1E2;
+            cursor:pointer;font-size:1.1rem;
+        }
+
+        .announcement-arrow:hover {
+            border-color:rgba(54,201,176,.45);color:#36C9B0;
+        }
+
+        .announcement-arrow:disabled {opacity:.3;cursor:not-allowed;}
+
+        .announcement-dots {
+            display:flex;align-items:center;justify-content:center;
+            gap:7px;flex-wrap:wrap;
+        }
+
+        .announcement-dot {
+            width:7px;height:7px;padding:0;border:0;border-radius:20px;
+            background:#536064;cursor:pointer;transition:.2s ease;
+        }
+
+        .announcement-dot.active {
+            width:22px;background:#36C9B0;
+        }
+
+        .announcement-delete {
+            border:1px solid rgba(255,100,100,.25);
+            background:rgba(255,80,80,.08);color:#FF9292;
+            padding:8px 11px;border-radius:8px;font-size:.78rem;
+            font-weight:700;cursor:pointer;
+        }
+
+        .announcement-delete:hover {background:rgba(255,80,80,.16);}
+
+        .announcement-empty {
+            padding:48px 25px;text-align:center;
+        }
+
+        .announcement-empty-icon {
+            font-size:2rem;color:#36C9B0;margin-bottom:12px;
+        }
+
+        .announcement-empty h3 {margin:0 0 8px;color:#FFF;}
+        .announcement-empty p {margin:0;color:#9299A5;font-size:.9rem;}
+
+        .announcement-status {
+            margin:12px 0 0;color:#9BAEB0;font-size:.85rem;
+        }
+
+        .announcement-status.error {color:#FF9292;}
+        .announcement-status.success {color:#36C9B0;}
+
+        /* CREATE ANNOUNCEMENT FORM */
+
+        .announcement-create {
+            display:none;margin-top:18px;padding:24px;
+            border:1px solid rgba(54,201,176,.2);
+            border-radius:16px;background:rgba(16,25,32,.9);
+        }
+
+        .announcement-create.open {display:block;}
+
+        .announcement-create h3 {
+            margin:0 0 18px;color:#FFF;font-size:1.15rem;
+        }
+
+        .announcement-form-grid {
+            display:grid;grid-template-columns:1fr 1fr;gap:15px;
+        }
+
+        .announcement-field {
+            display:flex;flex-direction:column;gap:8px;
+            margin-bottom:15px;
+        }
+
+        .announcement-field.full {grid-column:1/-1;}
+
+        .announcement-field label {
+            color:#B8C6C8;font-size:.85rem;font-weight:650;
+        }
+
+        .announcement-field input,
+        .announcement-field textarea,
+        .announcement-field select {
+            width:100%;box-sizing:border-box;
+            padding:12px 13px;border-radius:9px;
+            border:1px solid rgba(255,255,255,.13);
+            background:#0B1119;color:#FFF;font:inherit;
+            outline:none;
+        }
+
+        .announcement-field input:focus,
+        .announcement-field textarea:focus,
+        .announcement-field select:focus {
+            border-color:#36C9B0;
+        }
+
+        .announcement-field textarea {
+            min-height:115px;resize:vertical;
+        }
+
+        .announcement-field input[type="file"] {font-size:.82rem;}
+
+        .announcement-preview {
+            display:none;max-width:100%;max-height:220px;
+            object-fit:contain;border-radius:10px;
+            border:1px solid rgba(255,255,255,.1);
+        }
+
+        .announcement-form-actions {
+            display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+        }
+
+        .announcement-cancel-button {
+            border:1px solid rgba(255,255,255,.14);
+            background:rgba(255,255,255,.04);color:#C4D0D3;
+            padding:11px 16px;border-radius:10px;cursor:pointer;
+        }
+
+        .announcement-submit-button:disabled {
+            opacity:.5;cursor:not-allowed;
+        }
+
+        .announcement-help {
+            color:#819092;font-size:.78rem;margin:0 0 14px;
+        }
+
+        @media(max-width:700px) {
+            .dashboard-topbar {position:relative;}
+            .dashboard-welcome::after {right:-100px;}
+            .dashboard-footer {justify-content:center;text-align:center;}
+            .announcement-content {padding:23px 20px 20px;}
+            .announcement-image-caption {padding:18px 20px;}
+            .announcement-title {font-size:1.3rem;}
+        }
+
+        @media(max-width:450px) {
+            .progress-top {align-items:flex-start;}
+            .progress-level {gap:11px;}
+            .level-icon {width:48px;height:48px;font-size:21px;}
+            .level-details h2 {font-size:1.35rem;}
+            .xp-total strong {font-size:1.25rem;}
+            .announcement-form-grid {grid-template-columns:1fr;}
+            .announcement-field.full {grid-column:auto;}
+            .announcement-create {padding:17px;}
+            .announcement-controls {padding:12px;}
+        }
+
+        @media(max-width:380px) {
+            #staffDashboardText {font-size:.82rem;}
+            #staffDashboardLink {gap:8px;}
         }
     </style>
 </head>
 
 <body class="dashboard-page">
 
-    <!-- SIDEBAR -->
-
     <aside class="dashboard-sidebar">
-
         <div class="sidebar-brand">
             <h2>Student<span>Hub</span></h2>
             <p>YOUR STUDENT SPACE</p>
         </div>
 
         <nav class="sidebar-nav">
-
             <p class="nav-heading">MAIN MENU</p>
 
             <a href="index.html" class="active">
@@ -530,9 +486,7 @@
             <a href="general.html">
                 <span class="menu-icon">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 5h16"/>
-                        <path d="M4 12h16"/>
-                        <path d="M4 19h16"/>
+                        <path d="M4 5h16M4 12h16M4 19h16"/>
                     </svg>
                 </span>
                 General
@@ -559,8 +513,6 @@
                 </span>
                 Friends
             </a>
-
-            <!-- QUESTS -->
 
             <a href="quests.html" class="quests-menu-link">
                 <span class="menu-icon">
@@ -602,9 +554,7 @@
                 <span class="menu-icon">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="2.5" y="5" width="19" height="15" rx="2.5"/>
-                        <path d="M2.5 9h19"/>
-                        <path d="M16 14h2"/>
-                        <path d="M6 5V3.5h12V5"/>
+                        <path d="M2.5 9h19M16 14h2M6 5V3.5h12V5"/>
                     </svg>
                 </span>
                 Plans
@@ -624,8 +574,7 @@
                 <span class="menu-icon">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 3v18"/>
-                        <path d="M12 3a9 9 0 0 0 0 18"/>
+                        <path d="M12 3v18M12 3a9 9 0 0 0 0 18"/>
                     </svg>
                 </span>
                 Appearance
@@ -635,23 +584,17 @@
                 <span class="menu-icon" id="staffDashboardIcon"></span>
                 <span id="staffDashboardText">Staff Dashboard</span>
             </a>
-
         </nav>
 
         <div class="sidebar-bottom">
             <p>STUDENT HUB 2.0</p>
             <span>Learn. Connect. Achieve.</span>
         </div>
-
     </aside>
 
 
-    <!-- MAIN DASHBOARD -->
-
     <div class="dashboard-content">
-
         <header class="dashboard-topbar">
-
             <div>
                 <h2>Dashboard</h2>
                 <p>Your StudentHub overview</p>
@@ -661,24 +604,16 @@
                 <span id="studentName">Loading...</span>
                 <button id="logoutButton">Log Out</button>
             </div>
-
         </header>
 
 
         <main class="dashboard-main">
 
             <section class="dashboard-welcome">
-
                 <div>
+                    <p class="welcome-label">✦ WELCOME TO STUDENTHUB 2.0</p>
 
-                    <p class="welcome-label">
-                        ✦ WELCOME TO STUDENTHUB 2.0
-                    </p>
-
-                    <h1>
-                        Your space to
-                        <span>learn and grow.</span>
-                    </h1>
+                    <h1>Your space to <span>learn and grow.</span></h1>
 
                     <p class="welcome-description">
                         Everything you need to study, connect with friends
@@ -688,75 +623,100 @@
                     <a href="homework.html" class="primary-link">
                         Open Homework Bot →
                     </a>
-
                 </div>
 
+                <!-- NEW STUDENTHUB SH + PENCIL LOGO -->
                 <div class="welcome-decoration" aria-label="StudentHub logo">
-                    <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
+                    <svg viewBox="0 0 120 120" role="img"
+                        aria-labelledby="studentHubLogoTitle">
+                        <title id="studentHubLogoTitle">StudentHub SH pencil logo</title>
+
                         <defs>
-                            <linearGradient id="studentHubLogoGradient" x1="12%" y1="8%" x2="88%" y2="92%">
+                            <linearGradient id="studentHubLogoGradient"
+                                x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#FFFFFF"/>
                                 <stop offset="48%" stop-color="#36C9B0"/>
                                 <stop offset="100%" stop-color="#9873D5"/>
                             </linearGradient>
+
+                            <linearGradient id="studentHubPencilGradient"
+                                x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#36C9B0"/>
+                                <stop offset="55%" stop-color="#FFFFFF"/>
+                                <stop offset="100%" stop-color="#9873D5"/>
+                            </linearGradient>
                         </defs>
 
-                        <path
-                            d="M50 5 88 27v46L50 95 12 73V27L50 5Z"
-                            fill="none"
-                            stroke="url(#studentHubLogoGradient)"
-                            stroke-width="3"
-                            stroke-linejoin="round"
-                        />
+                        <!-- SH monogram -->
+                        <text x="60" y="78"
+                            text-anchor="middle"
+                            font-family="Georgia, 'Times New Roman', serif"
+                            font-size="67"
+                            font-weight="bold"
+                            letter-spacing="-8"
+                            fill="url(#studentHubLogoGradient)">SH</text>
 
-                        <path
-                            d="M67 31c-5-5-12-7-19-7-11 0-18 6-18 15 0 8 6 12 18 14l5 1c8 1 12 4 12 9 0 7-7 11-17 11-8 0-15-3-21-9"
-                            fill="none"
-                            stroke="url(#studentHubLogoGradient)"
-                            stroke-width="7"
+                        <!-- Pencil running through the monogram -->
+                        <g transform="rotate(-39 60 60)"
                             stroke-linecap="round"
-                        />
+                            stroke-linejoin="round">
 
-                        <path
-                            d="M50 31v39M50 50h20M70 31v39"
-                            fill="none"
-                            stroke="url(#studentHubLogoGradient)"
-                            stroke-width="6"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
+                            <!-- Pencil body -->
+                            <rect x="17" y="54" width="86" height="12"
+                                rx="2"
+                                fill="url(#studentHubPencilGradient)"
+                                stroke="#FFFFFF"
+                                stroke-width="1.2"/>
+
+                            <!-- Pencil highlight -->
+                            <path d="M23 57h73"
+                                stroke="rgba(255,255,255,.75)"
+                                stroke-width="1.5"/>
+
+                            <!-- Pencil tip -->
+                            <path d="M17 54 7 60 17 66Z"
+                                fill="#D9E7E5"
+                                stroke="#36C9B0"
+                                stroke-width="1.2"/>
+
+                            <!-- Graphite tip -->
+                            <path d="M7 60 12 59 12 61Z"
+                                fill="#303B46"/>
+
+                            <!-- Pencil end -->
+                            <path d="M103 54h5v12h-5"
+                                fill="#9873D5"
+                                stroke="#FFFFFF"
+                                stroke-width="1"/>
+
+                            <!-- Pencil eraser -->
+                            <path d="M108 55h5v10h-5"
+                                fill="#D9B6F4"
+                                stroke="#9873D5"
+                                stroke-width="1"/>
+                        </g>
                     </svg>
                 </div>
-
             </section>
 
 
             <!-- XP AND LEVEL -->
 
             <section class="progress-section" aria-label="Your level and XP">
-
                 <div class="progress-content" id="progressContent">
-
                     <div class="progress-top">
-
                         <div class="progress-level">
-
-                            <div class="level-icon">
-                                <span id="levelNumber">1</span>
-                            </div>
-
+                            <div class="level-icon"><span id="levelNumber">1</span></div>
                             <div class="level-details">
                                 <p>YOUR PROGRESS</p>
                                 <h2 id="levelTitle">Level 1</h2>
                             </div>
-
                         </div>
 
                         <div class="xp-total">
                             <strong id="xpTotal">0 XP</strong>
                             <span>Total experience</span>
                         </div>
-
                     </div>
 
                     <div class="xp-bar-heading">
@@ -764,38 +724,115 @@
                         <span id="xpProgressText">0 / 100 XP</span>
                     </div>
 
-                    <div
-                        class="xp-bar-track"
-                        role="progressbar"
-                        id="xpProgressBar"
-                        aria-label="Progress towards next level"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        aria-valuenow="0"
-                    >
+                    <div class="xp-bar-track" role="progressbar"
+                        id="xpProgressBar" aria-label="Progress towards next level"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="xp-bar-fill" id="xpProgressFill"></div>
                     </div>
 
                     <p class="xp-next-level" id="xpNextLevel">
                         100 XP needed for Level 2
                     </p>
-
                 </div>
-
             </section>
 
 
-            <section class="dashboard-section">
+            <!-- HOMEPAGE ANNOUNCEMENTS -->
 
-                <div class="section-heading">
+            <section class="announcements-section" aria-label="StudentHub announcements">
+                <div class="announcements-heading">
                     <div>
-                        <h2>Your StudentHub</h2>
-                        <p>
-                            Quick access to your favourite features.
-                        </p>
+                        <h2>Announcements</h2>
+                        <p>News, updates and important notices from StudentHub.</p>
+                    </div>
+
+                    <button id="announcementManageButton"
+                        class="announcement-manage-button" type="button"
+                        style="display:none;">
+                        + Create announcement
+                    </button>
+                </div>
+
+                <div class="announcement-panel" id="announcementPanel">
+                    <div class="announcement-empty">
+                        <div class="announcement-empty-icon">✦</div>
+                        <h3>Loading announcements...</h3>
+                        <p>Just a moment.</p>
                     </div>
                 </div>
 
+                <p id="announcementStatus" class="announcement-status"
+                    role="status" aria-live="polite"></p>
+
+                <div class="announcement-create" id="announcementCreate">
+                    <h3>Create an announcement</h3>
+
+                    <form id="announcementForm">
+                        <div class="announcement-form-grid">
+
+                            <div class="announcement-field full">
+                                <label for="announcementTitle">Announcement title</label>
+                                <input id="announcementTitle" type="text"
+                                    maxlength="120" required
+                                    placeholder="e.g. StudentHub update">
+                            </div>
+
+                            <div class="announcement-field">
+                                <label for="announcementType">Announcement type</label>
+                                <select id="announcementType" required>
+                                    <option value="text">Text announcement</option>
+                                    <option value="image">Image / poster</option>
+                                </select>
+                            </div>
+
+                            <div class="announcement-field full"
+                                id="announcementTextField">
+                                <label for="announcementText">Announcement message</label>
+                                <textarea id="announcementText"
+                                    maxlength="5000"
+                                    placeholder="Write your announcement here..."></textarea>
+                            </div>
+
+                            <div class="announcement-field full"
+                                id="announcementImageField" style="display:none;">
+                                <label for="announcementImageFile">Upload poster image</label>
+                                <input id="announcementImageFile" type="file"
+                                    accept="image/jpeg,image/png,image/webp">
+                                <p class="announcement-help">
+                                    JPG, PNG or WebP. Maximum file size: 8 MB.
+                                </p>
+                                <img id="announcementPreview"
+                                    class="announcement-preview"
+                                    alt="Poster preview">
+                            </div>
+
+                        </div>
+
+                        <div class="announcement-form-actions">
+                            <button type="submit" id="announcementSubmit"
+                                class="announcement-submit-button">
+                                Publish announcement
+                            </button>
+
+                            <button type="button" id="announcementCancel"
+                                class="announcement-cancel-button">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+
+            <!-- DASHBOARD FEATURES -->
+
+            <section class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Your StudentHub</h2>
+                        <p>Quick access to your favourite features.</p>
+                    </div>
+                </div>
 
                 <div class="dashboard-grid">
 
@@ -812,9 +849,6 @@
                         <span class="card-link">Open feature →</span>
                     </a>
 
-
-                    <!-- QUESTS DASHBOARD CARD -->
-
                     <a href="quests.html" class="dashboard-card">
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -827,14 +861,11 @@
                         <span class="card-link">View quests →</span>
                     </a>
 
-
                     <a href="plans.html" class="dashboard-card">
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <rect x="2.5" y="5" width="19" height="15" rx="2.5"/>
-                                <path d="M2.5 9h19"/>
-                                <path d="M16 14h2"/>
-                                <path d="M6 5V3.5h12V5"/>
+                                <path d="M2.5 9h19M16 14h2M6 5V3.5h12V5"/>
                             </svg>
                         </span>
                         <h3>My Plans</h3>
@@ -842,20 +873,16 @@
                         <span class="card-link">View plans →</span>
                     </a>
 
-
                     <a href="general.html" class="dashboard-card">
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M4 5h16"/>
-                                <path d="M4 12h16"/>
-                                <path d="M4 19h16"/>
+                                <path d="M4 5h16M4 12h16M4 19h16"/>
                             </svg>
                         </span>
                         <h3>General Channel</h3>
                         <p>Join the shared StudentHub discussion.</p>
                         <span class="card-link">Open channel →</span>
                     </a>
-
 
                     <a href="communities.html" class="dashboard-card">
                         <span class="card-icon">
@@ -868,7 +895,6 @@
                         <p>Discover and create study communities.</p>
                         <span class="card-link">Explore →</span>
                     </a>
-
 
                     <a href="friends.html" class="dashboard-card">
                         <span class="card-icon">
@@ -884,7 +910,6 @@
                         <span class="card-link">Find friends →</span>
                     </a>
 
-
                     <a href="giveaways.html" class="dashboard-card">
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -899,7 +924,6 @@
                         <span class="card-link">View giveaways →</span>
                     </a>
 
-
                     <a href="tickets.html" class="dashboard-card">
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -911,7 +935,6 @@
                         <p>Contact the staff team if you need help.</p>
                         <span class="card-link">Get support →</span>
                     </a>
-
 
                     <a href="account.html" class="dashboard-card">
                         <span class="card-icon">
@@ -926,9 +949,7 @@
                     </a>
 
                 </div>
-
             </section>
-
 
             <footer class="dashboard-footer">
                 <p>© StudentHub. Made for students.</p>
@@ -936,7 +957,6 @@
             </footer>
 
         </main>
-
     </div>
 
 
@@ -949,6 +969,14 @@
         );
 
         const client = window.studentHubClient;
+
+        let currentUser = null;
+        let currentStaffRole = "student";
+        let canManageAnnouncements = false;
+
+        let announcements = [];
+        let announcementIndex = 0;
+        let previewObjectUrl = null;
 
 
         // LOAD XP AND LEVEL
@@ -971,60 +999,33 @@
                     .eq("user_id", userId)
                     .maybeSingle();
 
-                if (error) {
-                    throw error;
-                }
-
-                if (!data) {
-                    throw new Error("No progression record was found.");
-                }
+                if (error) throw error;
+                if (!data) throw new Error("No progression record was found.");
 
                 const xp = Math.max(0, Number(data.xp) || 0);
-                const level = Math.max(
-                    1,
-                    Number(data.current_level) || 1
-                );
+                const level = Math.max(1, Number(data.current_level) || 1);
 
-                const currentLevelStart =
-                    50 * (level - 1) * level;
+                const currentLevelStart = 50 * (level - 1) * level;
+                const nextLevelTarget = 50 * level * (level + 1);
 
-                const nextLevelTarget =
-                    50 * level * (level + 1);
-
-                const xpIntoLevel = Math.max(
-                    0,
-                    xp - currentLevelStart
-                );
-
-                const xpNeededForLevel =
-                    nextLevelTarget - currentLevelStart;
-
-                const remainingXP = Math.max(
-                    0,
-                    nextLevelTarget - xp
-                );
+                const xpIntoLevel = Math.max(0, xp - currentLevelStart);
+                const xpNeededForLevel = nextLevelTarget - currentLevelStart;
+                const remainingXP = Math.max(0, nextLevelTarget - xp);
 
                 const percentage = Math.min(
                     100,
-                    Math.max(
-                        0,
-                        (xpIntoLevel / xpNeededForLevel) * 100
-                    )
+                    Math.max(0, (xpIntoLevel / xpNeededForLevel) * 100)
                 );
 
                 elements.levelNumber.textContent = level;
                 elements.levelTitle.textContent = "Level " + level;
-                elements.xpTotal.textContent =
-                    xp.toLocaleString() + " XP";
+                elements.xpTotal.textContent = xp.toLocaleString() + " XP";
 
                 elements.progressText.textContent =
-                    xpIntoLevel.toLocaleString() +
-                    " / " +
-                    xpNeededForLevel.toLocaleString() +
-                    " XP";
+                    xpIntoLevel.toLocaleString() + " / " +
+                    xpNeededForLevel.toLocaleString() + " XP";
 
-                elements.progressFill.style.width =
-                    percentage + "%";
+                elements.progressFill.style.width = percentage + "%";
 
                 elements.progressBar.setAttribute(
                     "aria-valuenow",
@@ -1033,8 +1034,7 @@
 
                 elements.nextLevel.textContent =
                     remainingXP.toLocaleString() +
-                    " XP needed for Level " +
-                    (level + 1);
+                    " XP needed for Level " + (level + 1);
 
             } catch (error) {
                 console.error("Could not load student progress:", error);
@@ -1044,6 +1044,526 @@
             }
         }
 
+
+        // ANNOUNCEMENT STATUS MESSAGE
+
+        function setAnnouncementStatus(message, type = "") {
+            const element = document.getElementById("announcementStatus");
+            element.textContent = message;
+            element.className = "announcement-status" + (type ? " " + type : "");
+        }
+
+
+        // CHECK ANNOUNCEMENT PERMISSIONS
+
+        async function checkAnnouncementPermissions(userId, role) {
+            if (role === "owner") return true;
+            if (role !== "admin") return false;
+
+            const { data, error } = await client
+                .from("admin_permissions")
+                .select("manage_announcements")
+                .eq("admin_id", userId)
+                .maybeSingle();
+
+            if (error) {
+                console.error("Could not check announcement permissions:", error);
+                return false;
+            }
+
+            return data?.manage_announcements === true;
+        }
+
+
+        // LOAD ANNOUNCEMENTS
+
+        async function loadAnnouncements() {
+            const panel = document.getElementById("announcementPanel");
+
+            panel.replaceChildren();
+
+            const loading = document.createElement("div");
+            loading.className = "announcement-empty";
+
+            const loadingTitle = document.createElement("h3");
+            loadingTitle.textContent = "Loading announcements...";
+
+            const loadingText = document.createElement("p");
+            loadingText.textContent = "Just a moment.";
+
+            loading.append(loadingTitle, loadingText);
+            panel.appendChild(loading);
+
+            const { data, error } = await client
+                .from("homepage_announcements")
+                .select("id, title, content, announcement_type, image_path, author_id, created_at")
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                console.error("Could not load announcements:", error);
+
+                panel.replaceChildren();
+
+                const empty = document.createElement("div");
+                empty.className = "announcement-empty";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Announcements unavailable";
+
+                const message = document.createElement("p");
+                message.textContent = "Please refresh the page to try again.";
+
+                empty.append(heading, message);
+                panel.appendChild(empty);
+
+                return;
+            }
+
+            announcements = data || [];
+            announcementIndex = 0;
+
+            renderAnnouncement();
+        }
+
+
+        // RENDER CURRENT ANNOUNCEMENT
+
+        function renderAnnouncement() {
+            const panel = document.getElementById("announcementPanel");
+            panel.replaceChildren();
+
+            if (!announcements.length) {
+                const empty = document.createElement("div");
+                empty.className = "announcement-empty";
+
+                const icon = document.createElement("div");
+                icon.className = "announcement-empty-icon";
+                icon.textContent = "✦";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Nothing to announce just yet";
+
+                const message = document.createElement("p");
+                message.textContent = "Check back here for the latest StudentHub news and updates.";
+
+                empty.append(icon, heading, message);
+                panel.appendChild(empty);
+                return;
+            }
+
+            if (announcementIndex >= announcements.length) {
+                announcementIndex = announcements.length - 1;
+            }
+
+            const item = announcements[announcementIndex];
+
+            const content = document.createElement("div");
+            content.className = "announcement-content";
+
+            const topline = document.createElement("div");
+            topline.className = "announcement-topline";
+
+            const tag = document.createElement("span");
+            tag.className = "announcement-tag";
+            tag.textContent = "✦ STUDENTHUB UPDATE";
+
+            const date = document.createElement("span");
+            date.className = "announcement-date";
+
+            const parsedDate = new Date(item.created_at);
+
+            date.textContent = Number.isNaN(parsedDate.getTime())
+                ? ""
+                : parsedDate.toLocaleDateString(undefined, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                });
+
+            topline.append(tag, date);
+            content.appendChild(topline);
+
+            const title = document.createElement("h3");
+            title.className = "announcement-title";
+            title.textContent = item.title || "Announcement";
+
+            if (item.announcement_type === "image" && item.image_path) {
+                const { data: imageData } = client.storage
+                    .from("homepage-announcements")
+                    .getPublicUrl(item.image_path);
+
+                const image = document.createElement("img");
+                image.className = "announcement-image";
+                image.src = imageData.publicUrl;
+                image.alt = item.title || "StudentHub announcement poster";
+                image.loading = "lazy";
+
+                const caption = document.createElement("div");
+                caption.className = "announcement-image-caption";
+                caption.appendChild(title);
+
+                if (item.content) {
+                    const text = document.createElement("p");
+                    text.className = "announcement-text";
+                    text.textContent = item.content;
+                    caption.appendChild(text);
+                }
+
+                panel.append(image, caption);
+            } else {
+                content.appendChild(title);
+
+                const text = document.createElement("p");
+                text.className = "announcement-text";
+                text.textContent = item.content || "";
+
+                content.appendChild(text);
+                panel.appendChild(content);
+            }
+
+            if (canManageAnnouncements) {
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "announcement-delete";
+                deleteButton.textContent = "Delete announcement";
+                deleteButton.addEventListener("click", () => {
+                    deleteAnnouncement(item);
+                });
+
+                if (item.announcement_type === "image" && item.image_path) {
+                    const caption = panel.querySelector(".announcement-image-caption");
+                    if (caption) {
+                        caption.appendChild(deleteButton);
+                    }
+                } else {
+                    content.appendChild(deleteButton);
+                }
+            }
+
+            const controls = document.createElement("div");
+            controls.className = "announcement-controls";
+
+            const arrows = document.createElement("div");
+            arrows.className = "announcement-arrows";
+
+            const previous = document.createElement("button");
+            previous.type = "button";
+            previous.className = "announcement-arrow";
+            previous.textContent = "←";
+            previous.setAttribute("aria-label", "Previous announcement");
+            previous.disabled = announcements.length < 2;
+            previous.addEventListener("click", () => {
+                announcementIndex =
+                    (announcementIndex - 1 + announcements.length) % announcements.length;
+                renderAnnouncement();
+            });
+
+            const next = document.createElement("button");
+            next.type = "button";
+            next.className = "announcement-arrow";
+            next.textContent = "→";
+            next.setAttribute("aria-label", "Next announcement");
+            next.disabled = announcements.length < 2;
+            next.addEventListener("click", () => {
+                announcementIndex = (announcementIndex + 1) % announcements.length;
+                renderAnnouncement();
+            });
+
+            arrows.append(previous, next);
+
+            const dots = document.createElement("div");
+            dots.className = "announcement-dots";
+
+            announcements.forEach((announcement, index) => {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "announcement-dot" +
+                    (index === announcementIndex ? " active" : "");
+
+                dot.setAttribute("aria-label", "Show announcement " + (index + 1));
+
+                dot.addEventListener("click", () => {
+                    announcementIndex = index;
+                    renderAnnouncement();
+                });
+
+                dots.appendChild(dot);
+            });
+
+            const counter = document.createElement("span");
+            counter.className = "announcement-date";
+            counter.textContent =
+                (announcementIndex + 1) + " / " + announcements.length;
+
+            controls.append(arrows, dots, counter);
+            panel.appendChild(controls);
+        }
+
+
+        // DELETE ANNOUNCEMENT
+
+        async function deleteAnnouncement(item) {
+            if (!canManageAnnouncements) return;
+
+            const confirmed = confirm(
+                "Are you sure you want to delete this announcement?"
+            );
+
+            if (!confirmed) return;
+
+            setAnnouncementStatus("Deleting announcement...");
+
+            const { error } = await client
+                .from("homepage_announcements")
+                .delete()
+                .eq("id", item.id);
+
+            if (error) {
+                console.error("Announcement deletion failed:", error);
+                setAnnouncementStatus(
+                    "Could not delete the announcement. Please try again.",
+                    "error"
+                );
+                return;
+            }
+
+            if (item.image_path) {
+                const { error: storageError } = await client.storage
+                    .from("homepage-announcements")
+                    .remove([item.image_path]);
+
+                if (storageError) {
+                    console.warn("Could not remove announcement image:", storageError);
+                }
+            }
+
+            setAnnouncementStatus("Announcement deleted.", "success");
+            await loadAnnouncements();
+        }
+
+
+        // SHOW OR HIDE THE CREATE FORM
+
+        const announcementCreate = document.getElementById("announcementCreate");
+        const announcementManageButton =
+            document.getElementById("announcementManageButton");
+
+        announcementManageButton.addEventListener("click", () => {
+            announcementCreate.classList.toggle("open");
+
+            announcementManageButton.textContent =
+                announcementCreate.classList.contains("open")
+                    ? "Close form"
+                    : "+ Create announcement";
+        });
+
+        document.getElementById("announcementCancel")
+            .addEventListener("click", () => {
+                announcementCreate.classList.remove("open");
+                announcementManageButton.textContent = "+ Create announcement";
+                resetAnnouncementForm();
+            });
+
+
+        // SWITCH BETWEEN TEXT AND IMAGE
+
+        const announcementType = document.getElementById("announcementType");
+
+        function updateAnnouncementType() {
+            const isImage = announcementType.value === "image";
+
+            document.getElementById("announcementTextField").style.display =
+                isImage ? "none" : "flex";
+
+            document.getElementById("announcementImageField").style.display =
+                isImage ? "flex" : "none";
+
+            document.getElementById("announcementText").required = !isImage;
+            document.getElementById("announcementImageFile").required = isImage;
+        }
+
+        announcementType.addEventListener("change", updateAnnouncementType);
+
+
+        // IMAGE PREVIEW
+
+        document.getElementById("announcementImageFile")
+            .addEventListener("change", event => {
+                const file = event.target.files[0];
+                const preview = document.getElementById("announcementPreview");
+
+                if (previewObjectUrl) {
+                    URL.revokeObjectURL(previewObjectUrl);
+                    previewObjectUrl = null;
+                }
+
+                preview.removeAttribute("src");
+                preview.style.display = "none";
+
+                if (!file) return;
+
+                if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                    setAnnouncementStatus("Please choose a JPG, PNG or WebP image.", "error");
+                    event.target.value = "";
+                    return;
+                }
+
+                if (file.size > 8 * 1024 * 1024) {
+                    setAnnouncementStatus("Your image must be smaller than 8 MB.", "error");
+                    event.target.value = "";
+                    return;
+                }
+
+                previewObjectUrl = URL.createObjectURL(file);
+                preview.src = previewObjectUrl;
+                preview.style.display = "block";
+                setAnnouncementStatus("");
+            });
+
+
+        // RESET FORM
+
+        function resetAnnouncementForm() {
+            document.getElementById("announcementForm").reset();
+
+            const preview = document.getElementById("announcementPreview");
+
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+
+            updateAnnouncementType();
+        }
+
+
+        // PUBLISH ANNOUNCEMENT
+
+        document.getElementById("announcementForm")
+            .addEventListener("submit", async event => {
+                event.preventDefault();
+
+                if (!currentUser || !canManageAnnouncements) {
+                    setAnnouncementStatus(
+                        "You do not have permission to publish announcements.",
+                        "error"
+                    );
+                    return;
+                }
+
+                const title = document.getElementById("announcementTitle")
+                    .value.trim();
+
+                const type = announcementType.value;
+
+                const text = document.getElementById("announcementText")
+                    .value.trim();
+
+                const fileInput = document.getElementById("announcementImageFile");
+                const file = fileInput.files[0];
+
+                if (!title) {
+                    setAnnouncementStatus("Please enter a title.", "error");
+                    return;
+                }
+
+                if (type === "text" && !text) {
+                    setAnnouncementStatus("Please enter an announcement message.", "error");
+                    return;
+                }
+
+                if (type === "image" && !file) {
+                    setAnnouncementStatus("Please choose an image.", "error");
+                    return;
+                }
+
+                if (file && file.size > 8 * 1024 * 1024) {
+                    setAnnouncementStatus("Your image must be smaller than 8 MB.", "error");
+                    return;
+                }
+
+                const submitButton = document.getElementById("announcementSubmit");
+                submitButton.disabled = true;
+                submitButton.textContent = "Publishing...";
+
+                let imagePath = null;
+
+                try {
+                    if (type === "image") {
+                        const allowedTypes = {
+                            "image/jpeg": "jpg",
+                            "image/png": "png",
+                            "image/webp": "webp"
+                        };
+
+                        const extension = allowedTypes[file.type];
+
+                        if (!extension) {
+                            throw new Error("Please upload a JPG, PNG or WebP image.");
+                        }
+
+                        const uniqueName =
+                            crypto.randomUUID() + "." + extension;
+
+                        imagePath = currentUser.id + "/" + uniqueName;
+
+                        const { error: uploadError } = await client.storage
+                            .from("homepage-announcements")
+                            .upload(imagePath, file, {
+                                cacheControl: "3600",
+                                upsert: false,
+                                contentType: file.type
+                            });
+
+                        if (uploadError) throw uploadError;
+                    }
+
+                    const { error: insertError } = await client
+                        .from("homepage_announcements")
+                        .insert({
+                            title: title,
+                            content: type === "text" ? text : "",
+                            announcement_type: type,
+                            image_path: imagePath,
+                            author_id: currentUser.id
+                        });
+
+                    if (insertError) {
+                        if (imagePath) {
+                            await client.storage
+                                .from("homepage-announcements")
+                                .remove([imagePath]);
+                        }
+
+                        throw insertError;
+                    }
+
+                    setAnnouncementStatus("Announcement published successfully.", "success");
+
+                    resetAnnouncementForm();
+                    announcementCreate.classList.remove("open");
+                    announcementManageButton.textContent = "+ Create announcement";
+
+                    await loadAnnouncements();
+
+                } catch (error) {
+                    console.error("Could not publish announcement:", error);
+
+                    setAnnouncementStatus(
+                        error.message || "Could not publish the announcement.",
+                        "error"
+                    );
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Publish announcement";
+                }
+            });
+
+
+        // LOAD STUDENT AND STAFF DETAILS
 
         async function loadStudent() {
             const staffDashboardLink =
@@ -1067,32 +1587,30 @@
                 return;
             }
 
+            currentUser = user;
+
             const username = user.user_metadata?.username;
 
             document.getElementById("studentName").textContent =
-                username
-                    ? "Welcome, " + username
-                    : "Welcome, Student";
+                username ? "Welcome, " + username : "Welcome, Student";
 
             await loadStudentProgress(user.id);
 
-            const { data: profile, error: profileError } =
-                await client
-                    .from("profiles")
-                    .select("staff_role")
-                    .eq("id", user.id)
-                    .maybeSingle();
+            const { data: profile, error: profileError } = await client
+                .from("profiles")
+                .select("staff_role")
+                .eq("id", user.id)
+                .maybeSingle();
 
             if (profileError) {
-                console.error(
-                    "Could not load staff role:",
-                    profileError.message
-                );
+                console.error("Could not load staff role:", profileError.message);
+                await loadAnnouncements();
                 return;
             }
 
             if (!profile) {
                 console.error("No profile found for logged-in user.");
+                await loadAnnouncements();
                 return;
             }
 
@@ -1100,11 +1618,11 @@
                 .trim()
                 .toLowerCase();
 
+            currentStaffRole = role;
+
             const staffRanks = {
                 owner: {
-                    icon: `
-                        <span class="staff-rank-symbol" aria-hidden="true">♛</span>
-                    `,
+                    icon: '<span class="staff-rank-symbol" aria-hidden="true">♛</span>',
                     name: "Owner Dashboard"
                 },
 
@@ -1127,21 +1645,24 @@
                 }
             };
 
-            const rank = Object.prototype.hasOwnProperty.call(
-                staffRanks,
-                role
-            )
+            const rank = Object.prototype.hasOwnProperty.call(staffRanks, role)
                 ? staffRanks[role]
                 : null;
 
-            if (!rank) {
-                staffDashboardLink.style.display = "none";
-                return;
+            if (rank) {
+                staffDashboardIcon.innerHTML = rank.icon;
+                staffDashboardText.textContent = rank.name;
+                staffDashboardLink.style.display = "flex";
             }
 
-            staffDashboardIcon.innerHTML = rank.icon;
-            staffDashboardText.textContent = rank.name;
-            staffDashboardLink.style.display = "flex";
+            canManageAnnouncements =
+                await checkAnnouncementPermissions(user.id, role);
+
+            if (canManageAnnouncements) {
+                announcementManageButton.style.display = "inline-flex";
+            }
+
+            await loadAnnouncements();
         }
 
 
@@ -1164,12 +1685,10 @@
 
         loadStudent().catch(error => {
             console.error("Dashboard loading error:", error);
+            setAnnouncementStatus("There was a problem loading your dashboard.", "error");
         });
 
     </script>
-
-
-    <!-- MESSAGES SIDEBAR -->
 
     <script src="messages-sidebar.js"></script>
 

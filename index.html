@@ -78,34 +78,96 @@
             color: transparent;
         }
 
+        /* SIDEBAR ALIGNMENT */
+
+        .dashboard-sidebar {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            box-sizing: border-box;
+        }
+
+        .sidebar-brand {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            box-sizing: border-box;
+            gap: 5px;
+        }
+
+        .sidebar-nav .nav-heading {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 20px 0 7px;
+            padding: 0 14px;
+            font-weight: 750;
+            line-height: 1.4;
+        }
+
         .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
             min-height: 45px;
+            box-sizing: border-box;
+            padding: 10px 14px;
+            margin: 0;
+            text-align: left;
+            line-height: 1.3;
+        }
+
+        .sidebar-nav a > span:first-child {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
         }
 
         .sidebar-nav a.active {
             color: #36C9B0;
         }
 
-        .sidebar-nav a span:first-child {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .sidebar-nav a .menu-icon {
+            flex: 0 0 22px;
         }
 
-        .sidebar-nav .nav-heading {
-            font-weight: 750;
+        .sidebar-bottom {
+            margin-top: auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* QUESTS SIDEBAR ICON */
+
+        .quests-menu-link .menu-icon {
+            color: #36C9B0;
+        }
+
+        .quests-menu-link:hover .menu-icon {
+            color: #36C9B0;
         }
 
         /* STAFF DASHBOARD BUTTON */
 
         #staffDashboardLink {
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: flex-start;
-            gap: 11px;
+            gap: 12px;
             min-width: 0;
             width: 100%;
-            padding-right: 12px;
+            padding-right: 14px;
         }
 
         #staffDashboardIcon {
@@ -475,6 +537,18 @@
                 Friends
             </a>
 
+            <!-- QUESTS -->
+
+            <a href="quests.html" class="quests-menu-link">
+                <span class="menu-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 3h14v18l-7-4-7 4V3Z"/>
+                        <path d="m9 10 2 2 4-4"/>
+                    </svg>
+                </span>
+                Quests
+            </a>
+
             <p class="nav-heading">EXTRAS</p>
 
             <a href="giveaways.html">
@@ -716,6 +790,21 @@
                     </a>
 
 
+                    <!-- QUESTS DASHBOARD CARD -->
+
+                    <a href="quests.html" class="dashboard-card">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 3h14v18l-7-4-7 4V3Z"/>
+                                <path d="m9 10 2 2 4-4"/>
+                            </svg>
+                        </span>
+                        <h3>Quests</h3>
+                        <p>Complete challenges, earn XP and unlock badges.</p>
+                        <span class="card-link">View quests →</span>
+                    </a>
+
+
                     <a href="plans.html" class="dashboard-card">
                         <span class="card-icon">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -873,11 +962,9 @@
                     Number(data.current_level) || 1
                 );
 
-                // XP required to reach the current level.
                 const currentLevelStart =
                     50 * (level - 1) * level;
 
-                // XP required to reach the next level.
                 const nextLevelTarget =
                     50 * level * (level + 1);
 
@@ -964,10 +1051,8 @@
                     ? "Welcome, " + username
                     : "Welcome, Student";
 
-            // Load the student's own XP and level.
             await loadStudentProgress(user.id);
 
-            // Fetch the role belonging to this authenticated user.
             const { data: profile, error: profileError } =
                 await client
                     .from("profiles")

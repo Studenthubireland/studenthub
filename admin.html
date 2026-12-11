@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -317,11 +318,37 @@
 }
 .announcement-field textarea {resize:vertical;min-height:120px;}
 .announcement-field input[type="file"] {width:100%;box-sizing:border-box;color:var(--admin-muted);padding:10px 0;}
-.announcement-field small {color:var(--admin-muted);}
 .announcement-preview-wrap {margin-top:8px;max-width:560px;}
 .announcement-preview {display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid var(--admin-border);}
 .announcement-form-actions {display:flex;gap:10px;flex-wrap:wrap;}
 #announcementStatus {min-height:1.4em;color:var(--admin-mint);overflow-wrap:anywhere;}
+
+.announcement-reactions-option {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:13px 15px;
+    background:rgba(16,43,44,.25);
+    border:1px solid var(--admin-border);
+    border-radius:9px;
+    cursor:pointer;
+}
+.announcement-reactions-option input[type="checkbox"] {
+    width:17px;
+    height:17px;
+    flex-shrink:0;
+    margin:0;
+    accent-color:var(--admin-mint);
+}
+.announcement-reactions-option span {
+    color:var(--admin-text);
+    font-weight:650;
+}
+.announcement-reactions-help {
+    color:var(--admin-muted);
+    font-size:12px;
+    margin-top:-7px;
+}
 
 </style>
 </head>
@@ -427,6 +454,16 @@
                 <div class="announcement-preview-wrap" id="announcementPreviewWrap" hidden>
                     <img id="announcementPreview" class="announcement-preview" alt="Announcement image preview">
                 </div>
+            </div>
+
+            <div class="announcement-field">
+                <label class="announcement-reactions-option" for="announcementAllowReactions">
+                    <input type="checkbox" id="announcementAllowReactions">
+                    <span>Allow students to react to this announcement</span>
+                </label>
+                <small class="announcement-reactions-help">
+                    If enabled, students will be able to react to this announcement on the homepage.
+                </small>
             </div>
 
             <div class="announcement-form-actions">
@@ -2497,6 +2534,7 @@ announcementForm.addEventListener("submit",async event=>{
     const type=announcementType.value;
     const content=byId("announcementText").value.trim();
     const file=announcementImageFile.files?.[0]||null;
+    const allowReactions=byId("announcementAllowReactions").checked;
 
     if(title.length<1||title.length>100){
         setAnnouncementStatus("Enter a title between 1 and 100 characters.",true);return;
@@ -2533,7 +2571,8 @@ announcementForm.addEventListener("submit",async event=>{
             content:type==="text"?content:"",
             announcement_type:type,
             image_path:imagePath,
-            author_id:currentUser.id
+            author_id:currentUser.id,
+            allow_reactions:allowReactions
         });
         if(error){
             if(imagePath)await client.storage.from("homepage-announcements").remove([imagePath]);

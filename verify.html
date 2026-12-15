@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Hub - Verify Email</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+</head>
+<body>
+    <main>
+        <section class="welcome" style="max-width:500px;margin:40px auto;">
+            <h1>Student Hub</h1>
+            <h2>Verify Your Email</h2>
+
+            <p>We've sent a verification code to:</p>
+            <p id="emailDisplay" style="font-weight:bold;"></p>
+
+            <br>
+
+            <input
+                id="verificationCode"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="10"
+                placeholder="Enter your verification code"
+                required
+            >
+
+            <br><br>
+
+            <button id="verifyButton" type="button">Verify Email</button>
+
+            <p style="margin-top:20px;">
+                Didn't receive a code?
+                <a href="#" id="resendButton">Resend code</a>
+            </p>
+
+            <p>
+                <a href="auth.html">Back to Login</a>
+            </p>
+
+            <p id="message" style="margin-top:20px;"></p>
+        </section>
+    </main>
+
+    <script>
+        const client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const email = sessionStorage.getItem(
+            "studentHubPendingVerificationEmail"
+        );
+
+        const message = document.getElementById("message");
+
+        document.getElementById("emailDisplay").textContent =
+            email || "No pending verification";
+
+        if (!email) {
+            message.textContent =
+                "No pending verification was found. Please sign up again.";
+            document.getElementById("verifyButton").disabled = true;
+        }
+
+        async function checkSuspension() {
+            const { data, error } = await client.rpc("get_my_account_status");
+
+            if (error) {
+                message.textContent = "Account status error: " + error.message;
+                await client.auth.signOut();
+                return false;
+            }
+
+            const status = Array.isArray(data) ? data[0] : data;
+
+            if (!status) {
+                message.textContent = "Your account profile could not be found.";
+                await client.auth.signOut();
+                return false;
+            }
+
+            if (status.is_suspended) {
+                message.textContent =
+                    "Your Student Hub account is currently suspended. " +
+                    (status.suspension_reason ||
+                    "Please contact the Student Hub Owner.");
+
+                await client.auth.signOut();
+                return false;
+            }
+
+            return true;
+        }
+
+        document.getElementById("verifyButton").addEventListener("click", async () => {
+            const token = document.getElementById("verificationCode").value.trim();
+
+            if (!email) {
+                message.textContent = "Please sign up again.";
+                return;
+            }
+
+            if (!/^[0-9]{6,10}$/.test(token)) {
+                message.textContent =
+                    "Enter the verification code from your email.";
+                return;
+            }
+
+            message.textContent = "Verifying your email...";
+
+            const { data, error } = await client.auth.verifyOtp({
+                email: email,
+                token: token,
+                type: "signup"
+            });
+
+            if (error) {
+                message.textContent = "Verification error: " + error.message;
+                return;
+            }
+
+            if (!data.session) {
+                message.textContent =
+                    "Your email was verified, but a login session was not created. Please log in.";
+                sessionStorage.removeItem("studentHubPendingVerificationEmail");
+                window.location.href = "auth.html";
+                return;
+            }
+
+            message.textContent = "Email verified! Checking your account...";
+
+            sessionStorage.removeItem("studentHubPendingVerificationEmail");
+
+            const active = await checkSuspension();
+
+            if (active) {
+                window.location.href = "index.html";
+            }
+        });
+
+        document.getElementById("resendButton").addEventListener("click", async event => {
+            event.preventDefault();
+
+            if (!email) {
+                message.textContent = "Please sign up again.";
+                return;
+            }
+
+            message.textContent = "Sending a new code...";
+
+            const { error } = await client.auth.resend({
+                type: "signup",
+                email: email
+            });
+
+            if (error) {
+                message.textContent = "Could not resend code: " + error.message;
+                return;
+            }
+
+            message.textContent =
+                "A new verification code has been sent. Check your inbox.";
+        });
+    </script>
+</body>
+</html>

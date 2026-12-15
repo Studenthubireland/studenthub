@@ -1,17 +1,35 @@
-
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta name="theme-color" content="#090D13">
+
     <title>Student Hub - Homework Bot</title>
 
     <link rel="stylesheet" href="style.css">
 
+    <!-- KaTeX maths styling -->
+    <link
+        rel="stylesheet"
+        href="vendor/katex/katex.min.css"
+    >
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+    <!-- Markdown, HTML sanitisation and maths rendering -->
+    <script src="vendor/marked.min.js"></script>
+    <script src="vendor/purify.min.js"></script>
+    <script src="vendor/katex/katex.min.js"></script>
+    <script src="vendor/katex/contrib/auto-render.min.js"></script>
+
     <script src="supabase.js"></script>
 
     <style>
@@ -275,6 +293,109 @@
             background: #080808;
             border: 1px solid #444;
             color: #eee;
+            white-space: normal;
+        }
+
+        .chat-message.assistant p {
+            margin: 0 0 12px;
+        }
+
+        .chat-message.assistant p:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-message.assistant ul,
+        .chat-message.assistant ol {
+            padding-left: 24px;
+            margin: 10px 0;
+        }
+
+        .chat-message.assistant li {
+            margin: 5px 0;
+        }
+
+        .chat-message.assistant h1,
+        .chat-message.assistant h2,
+        .chat-message.assistant h3,
+        .chat-message.assistant h4 {
+            color: #36C9B0;
+            margin: 15px 0 8px;
+        }
+
+        .chat-message.assistant h1:first-child,
+        .chat-message.assistant h2:first-child,
+        .chat-message.assistant h3:first-child {
+            margin-top: 0;
+        }
+
+        .chat-message.assistant blockquote {
+            border-left: 3px solid #36C9B0;
+            padding-left: 12px;
+            margin: 12px 0;
+            color: #bbb;
+        }
+
+        .chat-message.assistant code {
+            background: #202020;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .chat-message.assistant pre {
+            background: #151515;
+            border: 1px solid #333;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .chat-message.assistant pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .chat-message.assistant table {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        .chat-message.assistant th,
+        .chat-message.assistant td {
+            border: 1px solid #444;
+            padding: 7px 10px;
+            text-align: left;
+        }
+
+        .chat-message.assistant th {
+            background: #202020;
+            color: #36C9B0;
+        }
+
+        .chat-message.assistant a {
+            color: #36C9B0;
+            overflow-wrap: anywhere;
+        }
+
+        .chat-message.assistant img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .chat-message.assistant .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px 0;
+            margin: 10px 0;
+        }
+
+        .chat-message.assistant .katex {
+            font-size: 1.05em;
         }
 
         .message-label {
@@ -332,13 +453,12 @@
         <a href="index.html">Dashboard</a>
         <a href="homework.html">Homework Bot</a>
     </nav>
-
     <button id="logoutButton">Log Out</button>
+
 </header>
 
 <main>
     <section class="homework-layout">
-
         <aside class="history-panel">
             <div class="history-heading">
                 <h2>Chat History</h2>
@@ -353,7 +473,6 @@
         </aside>
 
         <div class="homework-panel">
-
             <h1>Homework Bot</h1>
 
             <p style="color:#aaa; margin-top:10px;">
@@ -391,7 +510,6 @@
             </button>
 
             <p id="status"></p>
-
         </div>
     </section>
 </main>
@@ -564,17 +682,175 @@
         });
     }
 
+    // Convert plain square-bracketed maths lines into KaTeX display maths.
+    // Examples: [ 9 ], [ 1 + 2 = 3 ], [ 6 \div 2 \times 3 ].
+    function normaliseLatex(answer) {
+        let formatted = String(answer || "");
+
+        // Convert square-bracketed maths on their own lines, without touching Markdown links.
+        formatted = formatted.replace(
+            /(^|\n)([ \t]*)\[\s*([^\]\n]+?)\s*\]([ \t]*)(?=\r?\n|$)/g,
+            (match, lineStart, indent, expression, trailing) => {
+                const value = expression.trim();
+                const looksLikeMath =
+                    /\\[a-zA-Z]+/.test(value) ||
+                    /[=+*/^]/.test(value) ||
+                    /^\d+(?:\.\d+)?$/.test(value) ||
+                    /\d\s*-\s*\d/.test(value);
+
+                return looksLikeMath
+                    ? lineStart + indent + "\\[" + value + "\\]" + trailing
+                    : match;
+            }
+        );
+
+        // Gemini may use a trailing backslash to indicate a prose line break.
+        formatted = formatted.replace(/\\(?=\r?\n)/g, "  ");
+
+        return formatted;
+    }
+
+    // Protect bare LaTeX fractions before Markdown processes backslashes.
+    // This also supports answers such as: The fraction is (\frac{1}{3}).
+    function protectBareLatex(answer) {
+        const protectedMath = [];
+        const text = String(answer || "").replace(
+            /\\(?:frac|dfrac|tfrac)\{[^{}\n]+\}\{[^{}\n]+\}/g,
+            (latex, offset, wholeText) => {
+                const before = wholeText.slice(0, offset);
+                const lastInlineOpen = before.lastIndexOf("\\(");
+                const lastInlineClose = before.lastIndexOf("\\)");
+                const lastDisplayOpen = before.lastIndexOf("\\[");
+                const lastDisplayClose = before.lastIndexOf("\\]");
+                const dollarDelimiterCount = (before.match(/\$\$/g) || []).length;
+
+                const alreadyInsideMath =
+                    lastInlineOpen > lastInlineClose ||
+                    lastDisplayOpen > lastDisplayClose ||
+                    dollarDelimiterCount % 2 === 1;
+
+                if (alreadyInsideMath) return latex;
+
+                const token = "SH_MATH_TOKEN_" + protectedMath.length + "_END";
+                protectedMath.push({ token, latex });
+                return token;
+            }
+        );
+
+        return { text, protectedMath };
+    }
+
+    // Render Markdown safely, then restore and render LaTeX with KaTeX.
+    function renderAssistantAnswer(element, answer) {
+        if (!element) return;
+
+        const rawAnswer = String(answer || "");
+
+        try {
+            if (
+                typeof marked === "undefined" ||
+                typeof DOMPurify === "undefined"
+            ) {
+                console.error("Markdown renderer libraries did not load.");
+                element.textContent = rawAnswer;
+                return;
+            }
+
+            const protectedAnswer = protectBareLatex(
+                normaliseLatex(rawAnswer)
+            );
+
+            const markdownHTML = marked.parse(protectedAnswer.text, {
+                breaks: true,
+                gfm: true
+            });
+
+            const safeHTML = DOMPurify.sanitize(markdownHTML, {
+                RETURN_DOM_FRAGMENT: true
+            });
+
+            element.replaceChildren(safeHTML);
+
+            // Restore LaTeX as text nodes after Markdown parsing, so Markdown
+            // cannot remove the backslashes from its math delimiters.
+            if (protectedAnswer.protectedMath.length) {
+                const walker = document.createTreeWalker(
+                    element,
+                    NodeFilter.SHOW_TEXT
+                );
+                const textNodes = [];
+                let currentNode;
+
+                while ((currentNode = walker.nextNode())) {
+                    textNodes.push(currentNode);
+                }
+
+                for (const textNode of textNodes) {
+                    let pieces = [textNode.textContent];
+
+                    for (const item of protectedAnswer.protectedMath) {
+                        pieces = pieces.flatMap(piece =>
+                            piece.split(item.token).flatMap((part, index, array) => {
+                                const result = [part];
+                                if (index < array.length - 1) {
+                                    result.push("\\(" + item.latex + "\\)");
+                                }
+                                return result;
+                            })
+                        );
+                    }
+
+                    if (pieces.length > 1) {
+                        const fragment = document.createDocumentFragment();
+                        for (const piece of pieces) {
+                            fragment.appendChild(document.createTextNode(piece));
+                        }
+                        textNode.replaceWith(fragment);
+                    }
+                }
+            }
+
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "\\[", right: "\\]", display: true },
+                        { left: "\\(", right: "\\)", display: false }
+                    ],
+                    throwOnError: false,
+                    strict: "ignore",
+                    ignoredTags: [
+                        "script", "noscript", "style", "textarea", "pre", "code"
+                    ]
+                });
+            } else {
+                console.error("KaTeX auto-render did not load.");
+            }
+        } catch (error) {
+            console.error("Answer rendering error:", error);
+            element.textContent = rawAnswer;
+        }
+    }
+
     function addMessage(role, content) {
         const message = document.createElement("div");
-        message.className = "chat-message " + role;
+
+        const safeRole = role === "assistant" ? "assistant" : "user";
+        message.className = "chat-message " + safeRole;
 
         const label = document.createElement("div");
         label.className = "message-label";
         label.textContent =
-            role === "user" ? "You" : "Homework Bot";
+            safeRole === "user" ? "You" : "Homework Bot";
 
         const text = document.createElement("div");
-        text.textContent = content;
+
+        if (safeRole === "assistant") {
+            renderAssistantAnswer(text, content);
+        } else {
+            // User messages are always inserted as plain text.
+            text.textContent = String(content || "");
+        }
 
         message.appendChild(label);
         message.appendChild(text);
@@ -737,8 +1013,7 @@
         if (sending) return;
 
         setStatus("Loading conversation...");
-
-        const { data, error } = await client
+                const { data, error } = await client
             .from("homework_messages")
             .select("id, role, content, created_at")
             .eq("conversation_id", conversationId)
@@ -1106,7 +1381,7 @@
         sending = true;
         askButton.disabled = true;
         askButton.textContent = "Working...";
-        
+
         try {
             const { data: { session }, error: sessionError } =
                 await client.auth.getSession();
@@ -1207,4 +1482,5 @@
 </script>
 
 </body>
+
 </html>

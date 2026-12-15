@@ -6,68 +6,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Hub - Login</title>
     <link rel="stylesheet" href="style.css">
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase.js"></script>
 </head>
 <body>
-
     <main>
-        <section class="welcome" style="max-width: 500px; margin: 40px auto;">
+        <section class="welcome" style="max-width:500px;margin:40px auto;">
             <h1>Student Hub</h1>
             <p>Your space to learn, connect and achieve more.</p>
 
             <div id="loginForm">
                 <h2>Welcome Back</h2>
                 <br>
-
-                <input id="loginEmail" type="email"
-                    placeholder="Email address" required>
-
+                <input id="loginEmail" type="email" placeholder="Email address" required>
                 <br><br>
-
-                <input id="loginPassword" type="password"
-                    placeholder="Password" required>
-
+                <input id="loginPassword" type="password" placeholder="Password" required>
                 <br><br>
-
                 <button id="loginButton" type="button">Log In</button>
-
-                <p style="margin-top: 20px;">
+                <p style="margin-top:20px;">
                     Don't have an account?
-                    <a href="#" onclick="showSignup(); return false;">Sign Up</a>
+                    <a href="#" id="showSignup">Sign Up</a>
                 </p>
             </div>
 
-            <div id="signupForm" style="display: none;">
+            <div id="signupForm" style="display:none;">
                 <h2>Create Your Account</h2>
                 <br>
-
                 <input id="signupUsername" type="text"
                     placeholder="Username" minlength="3" maxlength="20" required>
-
                 <br><br>
-
                 <input id="signupEmail" type="email"
                     placeholder="Email address" required>
-
                 <br><br>
-
                 <input id="signupPassword" type="password"
                     placeholder="Password (at least 8 characters)"
                     minlength="8" required>
-
                 <br><br>
-
                 <button id="signupButton" type="button">Sign Up</button>
-
-                <p style="margin-top: 20px;">
+                <p style="margin-top:20px;">
                     Already have an account?
-                    <a href="#" onclick="showLogin(); return false;">Log In</a>
+                    <a href="#" id="showLogin">Log In</a>
                 </p>
             </div>
 
-            <p id="message" style="margin-top: 20px;"></p>
+            <p id="message" style="margin-top:20px;"></p>
         </section>
     </main>
 
@@ -91,15 +73,21 @@
             message.textContent = "";
         }
 
+        document.getElementById("showSignup").addEventListener("click", event => {
+            event.preventDefault();
+            showSignup();
+        });
+
+        document.getElementById("showLogin").addEventListener("click", event => {
+            event.preventDefault();
+            showLogin();
+        });
+
         async function checkSuspension() {
-            const { data, error } = await client.rpc(
-                "get_my_account_status"
-            );
+            const { data, error } = await client.rpc("get_my_account_status");
 
             if (error) {
-                message.textContent =
-                    "Account status error: " + error.message;
-
+                message.textContent = "Account status error: " + error.message;
                 await client.auth.signOut();
                 return false;
             }
@@ -107,9 +95,7 @@
             const status = Array.isArray(data) ? data[0] : data;
 
             if (!status) {
-                message.textContent =
-                    "Your account profile could not be found.";
-
+                message.textContent = "Your account profile could not be found.";
                 await client.auth.signOut();
                 return false;
             }
@@ -155,9 +141,13 @@
                 return;
             }
 
+            if (!email || !email.includes("@")) {
+                message.textContent = "Enter a valid email address.";
+                return;
+            }
+
             if (password.length < 8) {
-                message.textContent =
-                    "Password must be at least 8 characters.";
+                message.textContent = "Password must be at least 8 characters.";
                 return;
             }
 
@@ -184,11 +174,19 @@
                 if (active) {
                     window.location.href = "index.html";
                 }
-            } else {
-                message.textContent =
-                    "Account created! Check your email if confirmation is required, then log in.";
-                showLogin();
+
+                return;
             }
+
+            if (!data.user) {
+                message.textContent =
+                    "Account creation could not be confirmed. Please try again.";
+                return;
+            }
+
+            sessionStorage.setItem("studentHubPendingVerificationEmail", email);
+
+            window.location.href = "verify.html";
         });
 
         document.getElementById("loginButton").addEventListener("click", async () => {
@@ -217,13 +215,11 @@
             const active = await checkSuspension();
 
             if (active) {
-                message.textContent = "Login successful! Redirecting...";
                 window.location.href = "index.html";
             }
         });
 
         checkExistingSession();
     </script>
-
 </body>
 </html>

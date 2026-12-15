@@ -1,0 +1,67 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#151D2B"/>
+      <stop offset="100%" stop-color="#090D13"/>
+    </linearGradient>
+
+    <linearGradient id="letters" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#36C9B0"/>
+      <stop offset="50%" stop-color="#A18BFF"/>
+      <stop offset="100%" stop-color="#D5A9FF"/>
+    </linearGradient>
+
+    <linearGradient id="pencil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="20%" stop-color="#36C9B0"/>
+      <stop offset="45%" stop-color="#B9A0FF"/>
+      <stop offset="70%" stop-color="#F3B9FF"/>
+      <stop offset="100%" stop-color="#36C9B0"/>
+    </linearGradient>
+
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <rect x="12" y="12" width="488" height="488" rx="100"
+        fill="none" stroke="#36C9B0" stroke-opacity=".2" stroke-width="4"/>
+
+  <!-- Clear SH lettering -->
+  <text x="256" y="325"
+        font-family="Arial, sans-serif"
+        font-size="218"
+        font-weight="900"
+        text-anchor="middle"
+        letter-spacing="-13"
+        fill="url(#letters)">SH</text>
+
+  <!-- Slim holographic pencil -->
+  <g transform="rotate(-43 256 256)" filter="url(#glow)">
+    <rect x="247" y="95" width="18" height="322" rx="7"
+          fill="url(#pencil)" stroke="#FFFFFF" stroke-width="2"/>
+
+    <path d="M247 95 L256 65 L265 95 Z"
+          fill="#F2F7F7"/>
+
+    <path d="M247 417 L265 417 L256 448 Z"
+          fill="url(#pencil)"/>
+
+    <path d="M250 115 V395"
+          stroke="#FFFFFF" stroke-opacity=".65" stroke-width="2"/>
+
+    <rect x="247" y="105" width="18" height="12"
+          fill="#FFFFFF" fill-opacity=".7"/>
+  </g>
+
+  <!-- Small holographic sparkle -->
+  <path d="M390 105 L398 126 L419 134 L398 142 L390 163 L382 142 L361 134 L382 126 Z"
+        fill="#A18BFF" opacity=".9"/>
+</svg>

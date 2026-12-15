@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "StudentHub",
+  "short_name": "StudentHub",
+  "description": "Your student space. Learn, connect and achieve.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090D13",
+  "theme_color": "#090D13",
+  "icons": [
+    {
+      "src": "./studenthub-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

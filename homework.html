@@ -1,30 +1,19 @@
+
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#090D13">
-
     <title>Student Hub - Homework Bot</title>
 
     <link rel="stylesheet" href="style.css">
-
-    <!-- KaTeX maths styling -->
-    <link
-        rel="stylesheet"
-        href="vendor/katex/katex.min.css"
-    >
+    <link rel="stylesheet" href="vendor/katex/katex.min.css">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
-    <!-- Markdown, HTML sanitisation and maths rendering -->
     <script src="vendor/marked.min.js"></script>
     <script src="vendor/purify.min.js"></script>
     <script src="vendor/katex/katex.min.js"></script>
@@ -445,16 +434,13 @@
 </head>
 
 <body>
-
 <header>
     <h2>Student Hub</h2>
-
     <nav>
         <a href="index.html">Dashboard</a>
         <a href="homework.html">Homework Bot</a>
     </nav>
     <button id="logoutButton">Log Out</button>
-
 </header>
 
 <main>
@@ -462,11 +448,8 @@
         <aside class="history-panel">
             <div class="history-heading">
                 <h2>Chat History</h2>
-                <button class="new-chat-button" id="newChatButton">
-                    + New
-                </button>
+                <button class="new-chat-button" id="newChatButton">+ New</button>
             </div>
-
             <div id="historyList">
                 <p class="history-empty">Loading conversations...</p>
             </div>
@@ -474,7 +457,6 @@
 
         <div class="homework-panel">
             <h1>Homework Bot</h1>
-
             <p style="color:#aaa; margin-top:10px;">
                 Ask a question or attach your homework.
             </p>
@@ -485,10 +467,8 @@
                 </div>
             </div>
 
-            <textarea
-                id="question"
-                placeholder="Type your homework question here..."
-            ></textarea>
+            <textarea id="question"
+                placeholder="Type your homework question here..."></textarea>
 
             <label class="upload-button" for="attachmentInput">
                 📎 Attach files
@@ -505,10 +485,7 @@
             <div id="attachmentList"></div>
             <p id="attachmentCount"></p>
 
-            <button id="askButton" type="button">
-                Ask Homework Bot
-            </button>
-
+            <button id="askButton" type="button">Ask Homework Bot</button>
             <p id="status"></p>
         </div>
     </section>
@@ -595,7 +572,6 @@
         for (const url of previewUrls) {
             URL.revokeObjectURL(url);
         }
-
         previewUrls = [];
     }
 
@@ -641,7 +617,6 @@
             } else {
                 const icon = document.createElement("div");
                 icon.className = "attachment-file-icon";
-
                 icon.textContent =
                     mimeType === "application/pdf" ? "PDF" :
                     mimeType === DOCX_MIME_TYPE ? "DOC" :
@@ -677,21 +652,22 @@
 
             item.appendChild(info);
             item.appendChild(removeButton);
-
             attachmentList.appendChild(item);
         });
     }
 
-    // Convert plain square-bracketed maths lines into KaTeX display maths.
-    // Examples: [ 9 ], [ 1 + 2 = 3 ], [ 6 \div 2 \times 3 ].
+    /*
+     * Convert standalone square-bracket maths into display delimiters.
+     * This avoids changing ordinary Markdown links.
+     */
     function normaliseLatex(answer) {
         let formatted = String(answer || "");
 
-        // Convert square-bracketed maths on their own lines, without touching Markdown links.
         formatted = formatted.replace(
             /(^|\n)([ \t]*)\[\s*([^\]\n]+?)\s*\]([ \t]*)(?=\r?\n|$)/g,
             (match, lineStart, indent, expression, trailing) => {
                 const value = expression.trim();
+
                 const looksLikeMath =
                     /\\[a-zA-Z]+/.test(value) ||
                     /[=+*/^]/.test(value) ||
@@ -704,43 +680,133 @@
             }
         );
 
-        // Gemini may use a trailing backslash to indicate a prose line break.
+        // A trailing backslash used as a line break by some AI responses.
         formatted = formatted.replace(/\\(?=\r?\n)/g, "  ");
 
         return formatted;
     }
 
-    // Protect bare LaTeX fractions before Markdown processes backslashes.
-    // This also supports answers such as: The fraction is (\frac{1}{3}).
-    function protectBareLatex(answer) {
+    /*
+     * Protect maths BEFORE Markdown parses the answer.
+     *
+     * Marked treats some backslash sequences as Markdown escapes.
+     * Replacing maths with safe placeholders first prevents it from
+     * removing the backslashes from commands such as \div and \frac.
+     */
+    function protectMathForMarkdown(answer) {
+        let text = normaliseLatex(answer);
         const protectedMath = [];
-        const text = String(answer || "").replace(
-            /\\(?:frac|dfrac|tfrac)\{[^{}\n]+\}\{[^{}\n]+\}/g,
-            (latex, offset, wholeText) => {
-                const before = wholeText.slice(0, offset);
-                const lastInlineOpen = before.lastIndexOf("\\(");
-                const lastInlineClose = before.lastIndexOf("\\)");
-                const lastDisplayOpen = before.lastIndexOf("\\[");
-                const lastDisplayClose = before.lastIndexOf("\\]");
-                const dollarDelimiterCount = (before.match(/\$\$/g) || []).length;
 
-                const alreadyInsideMath =
-                    lastInlineOpen > lastInlineClose ||
-                    lastDisplayOpen > lastDisplayClose ||
-                    dollarDelimiterCount % 2 === 1;
+        function saveMath(match) {
+            const token =
+                "STUDENTHUBMATHTOKEN" +
+                protectedMath.length +
+                "ENDTOKEN";
 
-                if (alreadyInsideMath) return latex;
+            protectedMath.push({
+                token,
+                value: match
+            });
 
-                const token = "SH_MATH_TOKEN_" + protectedMath.length + "_END";
-                protectedMath.push({ token, latex });
+            return token;
+        }
+
+        /*
+         * Protect fenced code blocks and inline code first.
+         * Maths-looking text inside code should remain code.
+         */
+        const protectedCode = [];
+
+        function saveCode(match) {
+            const token =
+                "STUDENTHUBCODETOKEN" +
+                protectedCode.length +
+                "ENDTOKEN";
+
+            protectedCode.push({
+                token,
+                value: match
+            });
+
+            return token;
+        }
+
+        text = text.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, saveCode);
+        text = text.replace(/(`+)(?!`)([^\n]*?)\1/g, saveCode);
+
+        /*
+         * Protect display maths and inline maths.
+         * These are handled before Markdown can interpret their slashes.
+         */
+        text = text.replace(
+            /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g,
+            saveMath
+        );
+
+        /*
+         * Support bare LaTeX fractions when the AI forgets delimiters.
+         * For example: The answer is \frac{1}{3}.
+         */
+        text = text.replace(
+            /\\(?:dfrac|tfrac|frac)\s*\{[^{}\n]+\}\s*\{[^{}\n]+\}/g,
+            match => {
+                const token = saveMath("\\(" + match + "\\)");
                 return token;
             }
         );
 
-        return { text, protectedMath };
+        /*
+         * Support simple arithmetic containing raw LaTeX commands,
+         * for example: 6 \div 2 = 3.
+         */
+        text = text.replace(
+            /(?<![A-Za-z0-9_])\d+(?:\.\d+)?(?:\s*(?:\\(?:div|times|cdot|pm|mp|neq|leq|geq)|[+\-*/=])\s*\d+(?:\.\d+)?)+(?![A-Za-z0-9_])/g,
+            match => saveMath("\\(" + match + "\\)")
+        );
+
+        return {
+            text,
+            protectedMath,
+            protectedCode
+        };
     }
 
-    // Render Markdown safely, then restore and render LaTeX with KaTeX.
+    /*
+     * Restore protected placeholders as text nodes after Markdown parsing.
+     * This keeps the original LaTeX intact for KaTeX.
+     */
+    function restoreProtectedContent(element, protectedItems) {
+        if (!protectedItems.length) return;
+
+        const walker = document.createTreeWalker(
+            element,
+            NodeFilter.SHOW_TEXT
+        );
+
+        const nodes = [];
+        let node;
+
+        while ((node = walker.nextNode())) {
+            nodes.push(node);
+        }
+
+        for (const textNode of nodes) {
+            let value = textNode.textContent;
+            let changed = false;
+
+            for (const item of protectedItems) {
+                if (value.includes(item.token)) {
+                    value = value.split(item.token).join(item.value);
+                    changed = true;
+                }
+            }
+
+            if (changed) {
+                textNode.textContent = value;
+            }
+        }
+    }
+
     function renderAssistantAnswer(element, answer) {
         if (!element) return;
 
@@ -756,9 +822,7 @@
                 return;
             }
 
-            const protectedAnswer = protectBareLatex(
-                normaliseLatex(rawAnswer)
-            );
+            const protectedAnswer = protectMathForMarkdown(rawAnswer);
 
             const markdownHTML = marked.parse(protectedAnswer.text, {
                 breaks: true,
@@ -771,44 +835,16 @@
 
             element.replaceChildren(safeHTML);
 
-            // Restore LaTeX as text nodes after Markdown parsing, so Markdown
-            // cannot remove the backslashes from its math delimiters.
-            if (protectedAnswer.protectedMath.length) {
-                const walker = document.createTreeWalker(
-                    element,
-                    NodeFilter.SHOW_TEXT
-                );
-                const textNodes = [];
-                let currentNode;
+            // Restore code first, then maths.
+            restoreProtectedContent(
+                element,
+                protectedAnswer.protectedCode
+            );
 
-                while ((currentNode = walker.nextNode())) {
-                    textNodes.push(currentNode);
-                }
-
-                for (const textNode of textNodes) {
-                    let pieces = [textNode.textContent];
-
-                    for (const item of protectedAnswer.protectedMath) {
-                        pieces = pieces.flatMap(piece =>
-                            piece.split(item.token).flatMap((part, index, array) => {
-                                const result = [part];
-                                if (index < array.length - 1) {
-                                    result.push("\\(" + item.latex + "\\)");
-                                }
-                                return result;
-                            })
-                        );
-                    }
-
-                    if (pieces.length > 1) {
-                        const fragment = document.createDocumentFragment();
-                        for (const piece of pieces) {
-                            fragment.appendChild(document.createTextNode(piece));
-                        }
-                        textNode.replaceWith(fragment);
-                    }
-                }
-            }
+            restoreProtectedContent(
+                element,
+                protectedAnswer.protectedMath
+            );
 
             if (typeof renderMathInElement === "function") {
                 renderMathInElement(element, {
@@ -820,11 +856,19 @@
                     throwOnError: false,
                     strict: "ignore",
                     ignoredTags: [
-                        "script", "noscript", "style", "textarea", "pre", "code"
+                        "script",
+                        "noscript",
+                        "style",
+                        "textarea",
+                        "pre",
+                        "code"
                     ]
                 });
             } else {
-                console.error("KaTeX auto-render did not load.");
+                console.error(
+                    "KaTeX auto-render did not load. Check the vendor/katex files."
+                );
+                element.textContent = rawAnswer;
             }
         } catch (error) {
             console.error("Answer rendering error:", error);
@@ -848,7 +892,6 @@
         if (safeRole === "assistant") {
             renderAssistantAnswer(text, content);
         } else {
-            // User messages are always inserted as plain text.
             text.textContent = String(content || "");
         }
 
@@ -936,7 +979,8 @@
             openButton.className = "history-open";
             openButton.textContent =
                 conversation.title || "New conversation";
-            openButton.title = conversation.title || "New conversation";
+            openButton.title =
+                conversation.title || "New conversation";
 
             openButton.addEventListener("click", () => {
                 openConversation(conversation.id);
@@ -955,7 +999,6 @@
 
             item.appendChild(openButton);
             item.appendChild(deleteButton);
-
             historyList.appendChild(item);
         });
     }
@@ -1013,7 +1056,8 @@
         if (sending) return;
 
         setStatus("Loading conversation...");
-                const { data, error } = await client
+
+        const { data, error } = await client
             .from("homework_messages")
             .select("id, role, content, created_at")
             .eq("conversation_id", conversationId)
@@ -1233,7 +1277,6 @@
             .sort((a, b) => {
                 const numberA = Number(a.match(/slide(\d+)\.xml$/)[1]);
                 const numberB = Number(b.match(/slide(\d+)\.xml$/)[1]);
-
                 return numberA - numberB;
             });
 
@@ -1326,7 +1369,6 @@
 
             if (mimeType === DOCX_MIME_TYPE) {
                 setStatus("Reading Word document: " + file.name + "...");
-
                 const documentText = await extractWordText(file);
 
                 attachments.push({
@@ -1391,7 +1433,6 @@
             }
 
             const filesForRequest = [...selectedFiles];
-
             const attachments = await prepareAttachments();
 
             const title = getConversationTitle(
@@ -1413,7 +1454,6 @@
                 );
 
             await saveMessage("user", savedUserMessage);
-
             addMessage("user", savedUserMessage);
 
             questionInput.value = "";
@@ -1457,7 +1497,6 @@
             }
 
             await saveMessage("assistant", data.answer);
-
             addMessage("assistant", data.answer);
 
             await loadHistory();
@@ -1480,7 +1519,5 @@
 
     checkLogin();
 </script>
-
 </body>
-
 </html>

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+release/
+audit-report.json
+studenthub-desktop/

@@ -1,0 +1,53 @@
+
+{
+  "name": "studenthub-desktop",
+  "version": "1.0.0",
+  "description": "StudentHub Windows Desktop Application",
+  "main": "main.js",
+  "author": "StudentHub",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-packager . StudentHub --platform=win32 --arch=x64 --out=dist --overwrite --ignore=^/dist$",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.7.0": true
+  },
+  "overrides": {
+    "tar": "8.1.8"
+  },
+  "build": {
+    "appId": "ie.studenthub.desktop",
+    "productName": "StudentHub",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StudentHub"
+    }
+  }
+}

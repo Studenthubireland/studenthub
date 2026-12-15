@@ -174,6 +174,69 @@
             opacity: 1;
         }
 
+        /* GRADUATION CAP ART */
+
+        .membership-art {
+            height: 155px;
+            width: 100%;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            margin-bottom: 22px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .membership-art::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(255,255,255,0.10),
+                transparent 55%
+            );
+            pointer-events: none;
+        }
+
+        .membership-art svg {
+            width: 190px;
+            height: 140px;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.3));
+            position: relative;
+            z-index: 1;
+        }
+
+        .basic-art {
+            background:
+                radial-gradient(
+                    circle at 50% 45%,
+                    #315BA8,
+                    #101D3B 78%
+                );
+            border: 1px solid rgba(112,168,255,0.2);
+        }
+
+        .premium-art {
+            background:
+                radial-gradient(
+                    circle at 50% 45%,
+                    #6743A0,
+                    #24143E 78%
+                );
+            border: 1px solid rgba(168,138,227,0.25);
+        }
+
+        .founder-art {
+            background:
+                radial-gradient(
+                    circle at 50% 45%,
+                    #A87928,
+                    #38250D 78%
+                );
+            border: 1px solid rgba(255,205,105,0.25);
+        }
+
         .plan-tag {
             display: inline-flex;
             align-items: center;
@@ -280,6 +343,59 @@
             transform: none;
         }
 
+        /* ON-HAND TRANSACTIONS */
+
+        .onhand-notice {
+            max-width: 850px;
+            margin: 35px auto 0;
+            padding: 20px 24px;
+
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            background:
+                radial-gradient(
+                    circle at 0% 50%,
+                    rgba(54, 201, 176, 0.12),
+                    transparent 65%
+                ),
+                var(--surface);
+
+            border: 1px solid rgba(54, 201, 176, 0.25);
+            border-radius: var(--radius-lg);
+        }
+
+        .onhand-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 12px;
+            color: var(--primary);
+            background: rgba(54, 201, 176, 0.1);
+            border: 1px solid rgba(54, 201, 176, 0.2);
+        }
+
+        .onhand-icon svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .onhand-text h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .onhand-text p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
         /* MESSAGE AND FOOTER */
 
         #message {
@@ -355,6 +471,11 @@
             #trialCountdown {
                 font-size: 18px;
             }
+
+            .onhand-notice {
+                align-items: flex-start;
+                padding: 18px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -412,6 +533,43 @@
 
         <article class="plan-card">
 
+            <div class="membership-art basic-art">
+                <svg viewBox="0 0 220 150" fill="none"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img" aria-label="Basic graduation cap">
+
+                    <path
+                        d="M25 55 L110 20 L195 55 L110 90 Z"
+                        fill="#172F65"
+                        stroke="#70A8FF"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                    />
+
+                    <path
+                        d="M65 76 V103 Q110 133 155 103 V76 L110 96 Z"
+                        fill="#244A91"
+                        stroke="#70A8FF"
+                        stroke-width="2"
+                    />
+
+                    <path
+                        d="M195 55 V100"
+                        stroke="#70A8FF"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                    />
+
+                    <circle
+                        cx="195"
+                        cy="105"
+                        r="5"
+                        fill="#70A8FF"
+                    />
+
+                </svg>
+            </div>
+
             <span class="plan-tag">GET STARTED</span>
 
             <h2>Basic</h2>
@@ -443,6 +601,43 @@
         <!-- PREMIUM -->
 
         <article class="plan-card featured">
+
+            <div class="membership-art premium-art">
+                <svg viewBox="0 0 220 150" fill="none"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img" aria-label="Premium graduation cap">
+
+                    <path
+                        d="M25 55 L110 20 L195 55 L110 90 Z"
+                        fill="#39235E"
+                        stroke="#B99AEF"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                    />
+
+                    <path
+                        d="M65 76 V103 Q110 133 155 103 V76 L110 96 Z"
+                        fill="#563580"
+                        stroke="#B99AEF"
+                        stroke-width="2"
+                    />
+
+                    <path
+                        d="M195 55 V100"
+                        stroke="#D0B7FF"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                    />
+
+                    <circle
+                        cx="195"
+                        cy="105"
+                        r="5"
+                        fill="#D0B7FF"
+                    />
+
+                </svg>
+            </div>
 
             <span class="plan-tag">MOST FEATURES</span>
 
@@ -476,6 +671,43 @@
 
         <article class="plan-card">
 
+            <div class="membership-art founder-art">
+                <svg viewBox="0 0 220 150" fill="none"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img" aria-label="Lifetime Premium graduation cap">
+
+                    <path
+                        d="M25 55 L110 20 L195 55 L110 90 Z"
+                        fill="#684516"
+                        stroke="#FFD477"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                    />
+
+                    <path
+                        d="M65 76 V103 Q110 133 155 103 V76 L110 96 Z"
+                        fill="#95651F"
+                        stroke="#FFD477"
+                        stroke-width="2"
+                    />
+
+                    <path
+                        d="M195 55 V100"
+                        stroke="#FFE1A0"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                    />
+
+                    <circle
+                        cx="195"
+                        cy="105"
+                        r="5"
+                        fill="#FFE1A0"
+                    />
+
+                </svg>
+            </div>
+
             <span class="plan-tag">LIMITED AVAILABILITY</span>
 
             <h2>Lifetime Premium</h2>
@@ -503,6 +735,30 @@
             </button>
 
         </article>
+
+    </section>
+
+    <!-- ON-HAND TRANSACTION NOTICE -->
+
+    <section class="onhand-notice">
+
+        <div class="onhand-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <rect x="3" y="6" width="18" height="13" rx="2"/>
+                <path d="M3 10h18"/>
+                <path d="M7 15h3"/>
+            </svg>
+        </div>
+
+        <div class="onhand-text">
+            <h3>On-hand transactions</h3>
+            <p>
+                On-hand transactions are possible if you are a member of TC.
+            </p>
+        </div>
 
     </section>
 
